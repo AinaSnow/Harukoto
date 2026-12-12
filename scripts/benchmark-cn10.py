@@ -51,6 +51,14 @@ def compare(groups):
             else:
                 require(without['fresh']['cases'][key]['sha256'] == with_ff14['fresh']['cases'][key]['sha256'],
                         f'FF14 changed an unrelated reading: {key}')
+        # These two full Chinese names already rank ahead of the FF14 direct
+        # choices. Promoting them must not demote them, or cost a Japanese slot.
+        for key in ('warrior', 'knight'):
+            base = without['fresh']['cases'][key]
+            themed = with_ff14['fresh']['cases'][key]
+            require(0 < themed['rank'] <= base['rank'] <= 7,
+                    f'FF14 lost or demoted an existing Chinese name: {key}')
+            require(0 < themed['theme_rank'] <= 7, f'FF14 direct choice left page one: {key}')
     for theme in ('base', 'ff14'):
         off, on = groups[f'{theme}_off'], groups[f'{theme}_on']
         for key in CASES:

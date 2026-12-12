@@ -83,6 +83,17 @@ try {
     $old = @(Export-At $live ($hour + 336 * 5))
     Check ($old.Count -eq 2 -and @($old | Where-Object Kind -ne '选词').Count -eq 0) 'decay removed phrase memory'
 
+    # Whole-phrase recall is separate from word-level scoring. Exercise both
+    # inclusive journal limits (128 ASCII keys and 192 UTF-8 text bytes).
+    $longReading = 'si' * 64
+    $mistake = '思' * 64
+    $correction = '丝' * 64
+    [IO.File]::AppendAllText($journal, "2`ts`t$longReading`t$mistake`n1`ts`t$longReading`t$correction`n", $utf8)
+    Check ((First $live $longReading) -ceq $mistake) 'long phrase frequency'
+    [IO.File]::AppendAllText($journal, "-`ts`t$longReading`t$mistake`n", $utf8)
+    Check ((First $live $longReading) -ceq $correction) 'long phrase forget'
+    Check ((First $live $longReading '--hans' 0) -ceq ('司' * 64)) 'disabled long phrase recall'
+
     & $manage @common -AddWord 'zhang san' -Text '张珊' -Traditional '張珊' | Out-Null
     Check ((First $live zhangsan '--hans' 0) -ceq '张珊') 'manual word requires learning'
     $table = Join-Path $root 'words.tsv'
@@ -110,8 +121,12 @@ try {
                (Get-FileHash -LiteralPath (Join-Path $next $name)).Hash) 'restore changed journal bytes'
     }
     Check ((First $next gongsi) -ceq '公私' -and (First $next zhangsan '--hant') -ceq '張珊') 'restored first choices'
+    Check ((First $next $longReading) -ceq $correction) 'restored long phrase'
     $after = @(Export-At $next ($hour + 336))
     Check ((Weight $after '公私') -eq 0.5 -and (Weight $after '攻丝') -eq 0.25) 'restored decay clock'
+    $survivors = @($after | Where-Object Reading -ceq $longReading)
+    Check ($survivors.Count -eq 1 -and $survivors[0].Text -ceq $correction -and
+           $survivors[0].Count -eq 1) 'forgotten long phrase returned in export'
     $bad = Join-Path $root 'bad'
     $extra = Join-Path $backup 'extra'
     [IO.File]::WriteAllText($extra,'unexpected')
