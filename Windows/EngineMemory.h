@@ -61,7 +61,9 @@ inline PersonalTable buildPersonal(const selection_memory::WordModel *words, int
     for (const auto &entry : user.entries())
         mpn_personal_add_word(table.get(), entry.reading.c_str(), entry.text.c_str(), entry.traditional.c_str());
     if (words) words->each(hour, [&](bool script, std::string_view reading, const std::string &text, double bonus) {
-        mpn_personal_set(table.get(), script, std::string(reading).c_str(), text.c_str(), bonus);
+        // WordModel visits readings and alternatives in lexical order for
+        // each script. The core still checks order and accepts other callers.
+        mpn_personal_set_sorted(table.get(), script, std::string(reading).c_str(), text.c_str(), bonus);
     });
     return table;
 }

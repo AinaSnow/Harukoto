@@ -3317,29 +3317,54 @@ MPNPersonal *mpn_personal_create(void) {
     try { return new MPNPersonal; } catch (...) { return nullptr; }
 }
 void mpn_personal_destroy(MPNPersonal *personal) { delete personal; }
-int mpn_personal_set(MPNPersonal *personal, int simplified, const char *reading, const char *text, double bonus) {
+namespace {
+template<bool Sorted>
+int set_personal_bonus(MPNPersonal *personal, int simplified, const char *reading, const char *text, double bonus) {
     if (!personal || !reading || !*reading || std::strlen(reading) > max_input) return 0;
     const std::string_view key(reading);
     if (!std::all_of(key.begin(), key.end(), [](char c) { return c >= 'a' && c <= 'z'; })) return 0;
     try {
         auto &table = personal->value->readings[simplified ? 1 : 0];
-        auto group = table.find(key);
         if (!text) {
+            const auto group = table.find(key);
             if (group != table.end()) table.erase(group);
             return 1;
         }
         if (!*text || !(bonus == bonus)) return 0;
         bonus = std::min(personal_cap, bonus);
         if (bonus <= 0) {
+            const auto group = table.find(key);
             if (group == table.end()) return 1;
             if (const auto found = group->second.find(std::string_view(text)); found != group->second.end()) group->second.erase(found);
             if (group->second.empty()) table.erase(group);
             return 1;
         }
+        if constexpr (Sorted) {
+            // PERF-04e: an ordered rebuild usually appends a reading or
+            // continues its last group. No cursor survives a mutation.
+            const int order = table.empty() ? 1 : key.compare(table.rbegin()->first);
+            if (order >= 0) {
+                auto &texts = order == 0 ? table.rbegin()->second
+                                         : table.try_emplace(table.end(), std::string(key))->second;
+                // The hint is optional: replacements and out-of-order texts
+                // still use normal map semantics.
+                texts.insert_or_assign(texts.end(), text, bonus);
+                return 1;
+            }
+        }
+        auto group = table.find(key);
         if (group == table.end()) group = table.emplace(std::string(key), Personal::Texts{}).first;
         group->second[text] = bonus;
         return 1;
     } catch (...) { return 0; }
+}
+} // namespace
+
+int mpn_personal_set(MPNPersonal *personal, int simplified, const char *reading, const char *text, double bonus) {
+    return set_personal_bonus<false>(personal, simplified, reading, text, bonus);
+}
+int mpn_personal_set_sorted(MPNPersonal *personal, int simplified, const char *reading, const char *text, double bonus) {
+    return set_personal_bonus<true>(personal, simplified, reading, text, bonus);
 }
 void mpn_personal_clear(MPNPersonal *personal) {
     if (personal) for (auto &table : personal->value->readings) table.clear();

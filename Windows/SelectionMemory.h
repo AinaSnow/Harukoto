@@ -8,6 +8,8 @@
 #include <cstring>
 #include <filesystem>
 #include <map>
+#include <memory>
+#include <utility>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -201,8 +203,16 @@ class WordModel {
 public:
     struct Entry { double weight = 0; int64_t hour = 0; uint64_t order = 0; };
 private:
-    // reading + '\t' + script -> text -> entry
-    std::map<std::string, std::map<std::string, Entry>> readings_;
+    // PERF-04e: copied models share immutable text groups. Keep the ordered
+    // reading + script index so traversal and state() remain byte-identical.
+    // Writers build a private replacement (at most MaxPerReading entries);
+    // readers of old snapshots never depend on a reference-count check.
+    using Texts = std::map<std::string, Entry>;
+    using Readings = std::map<std::string, std::shared_ptr<const Texts>>;
+    Readings readings_;
+    std::shared_ptr<Texts> copyForWrite(Readings::const_iterator it) const {
+        return it == readings_.end() ? std::make_shared<Texts>() : std::make_shared<Texts>(*it->second);
+    }
     uint64_t clock_ = 0, revision_ = stamp();
     int64_t latest_ = 0;
     size_t entries_ = 0;
@@ -215,24 +225,32 @@ private:
     static void age(Entry &entry, int64_t hour) {
         if (hour > entry.hour) { entry.weight = decayed(entry, hour); entry.hour = hour; }
     }
-    Entry *slot(std::map<std::string, Entry> &texts, std::string_view text, int64_t hour) {
+    Entry *slot(Texts &texts, std::string_view text, int64_t hour) {
         auto found = texts.find(std::string(text));
         if (found != texts.end()) return &found->second;
         if (texts.size() == MaxPerReading) {
             auto weakest = std::min_element(texts.begin(), texts.end(), [&](const auto &a, const auto &b) {
                 return decayed(a.second, hour) < decayed(b.second, hour);
             });
-            texts.erase(weakest); --entries_;
+            texts.erase(weakest);
         }
-        ++entries_;
         return &texts.emplace(std::string(text), Entry{}).first->second;
     }
-    void settle(std::map<std::string, Entry> &texts, const std::string &group) {
-        for (auto it = texts.begin(); it != texts.end();) {
-            if (it->second.weight < MinWeight) { it = texts.erase(it); --entries_; }
+    void settle(std::shared_ptr<Texts> texts, const std::string &group, Readings::iterator prior, int64_t hour) {
+        for (auto it = texts->begin(); it != texts->end();) {
+            if (it->second.weight < MinWeight) it = texts->erase(it);
             else ++it;
         }
-        if (texts.empty()) readings_.erase(group);
+        // Do not advance counters if allocating a new index entry fails.
+        const auto before = prior == readings_.end() ? 0 : prior->second->size();
+        const auto after = texts->size();
+        if (prior == readings_.end()) {
+            if (after) readings_.emplace(group, std::move(texts));
+        } else if (after) prior->second = std::move(texts);
+        else readings_.erase(prior);
+        entries_ = entries_ - before + after;
+        latest_ = (std::max)(latest_, hour);
+        ++clock_;
         if (entries_ > MaxEntries) evict();
         revision_ = stamp();
     }
@@ -241,15 +259,24 @@ private:
     static uint64_t stamp() { static std::atomic<uint64_t> next{0}; return ++next; }
     void evict() {
         std::vector<uint64_t> orders;
-        for (const auto &reading : readings_) for (const auto &text : reading.second) orders.push_back(text.second.order);
+        for (const auto &reading : readings_) for (const auto &text : *reading.second) orders.push_back(text.second.order);
         std::nth_element(orders.begin(), orders.begin() + orders.size() / 10, orders.end());
         const auto threshold = orders[orders.size() / 10];
+        const auto expired = [threshold](const auto &text) { return text.second.order <= threshold; };
         for (auto reading = readings_.begin(); reading != readings_.end();) {
-            for (auto text = reading->second.begin(); text != reading->second.end();) {
-                if (text->second.order <= threshold) { text = reading->second.erase(text); --entries_; }
-                else ++text;
+            const auto &texts = *reading->second;
+            const auto removed = static_cast<size_t>(std::count_if(texts.begin(), texts.end(), expired));
+            if (removed == texts.size()) {
+                reading = readings_.erase(reading);
+            } else {
+                if (removed) {
+                    auto kept = std::make_shared<Texts>();
+                    for (const auto &text : texts) if (!expired(text)) kept->insert(kept->end(), text);
+                    reading->second = std::move(kept);
+                }
+                ++reading;
             }
-            reading = reading->second.empty() ? readings_.erase(reading) : std::next(reading);
+            entries_ -= removed;
         }
     }
 public:
@@ -263,34 +290,34 @@ public:
     // One confirmed selection of text for reading at hour.
     bool select(std::string_view reading, std::string_view text, bool simplified, int64_t hour) {
         if (!acceptable(reading, text) || hour <= 0) return false;
-        latest_ = (std::max)(latest_, hour);
         const auto group = key(reading, simplified);
-        auto &texts = readings_[group];
-        for (auto &other : texts) {
+        const auto prior = readings_.find(group);
+        auto texts = copyForWrite(prior);
+        for (auto &other : *texts) {
             if (other.first == text) continue;
             age(other.second, hour);
             other.second.weight /= 2;
         }
-        auto *entry = slot(texts, text, hour);
+        auto *entry = slot(*texts, text, hour);
         age(*entry, hour);
         entry->weight = (std::min)(MaxWeight, entry->weight + 1);
         entry->hour = (std::max)(entry->hour, hour);
-        entry->order = ++clock_;
-        settle(texts, group);
+        entry->order = clock_ + 1;
+        settle(std::move(texts), group, prior, hour);
         return true;
     }
     // A compacted row: the weight as it stood at hour.
     bool restore(std::string_view reading, std::string_view text, bool simplified, double weight, int64_t hour) {
         if (!acceptable(reading, text) || hour <= 0 || !(weight > 0)) return false;
-        latest_ = (std::max)(latest_, hour);
         const auto group = key(reading, simplified);
-        auto &texts = readings_[group];
-        auto *entry = slot(texts, text, hour);
+        const auto prior = readings_.find(group);
+        auto texts = copyForWrite(prior);
+        auto *entry = slot(*texts, text, hour);
         age(*entry, hour);
         entry->weight = (std::min)(MaxWeight, entry->weight + weight);
         entry->hour = (std::max)(entry->hour, hour);
-        entry->order = ++clock_;
-        settle(texts, group);
+        entry->order = clock_ + 1;
+        settle(std::move(texts), group, prior, hour);
         return true;
     }
     // CN-07 batch 5: the user forgot this word; its bonus is gone and a later
@@ -299,11 +326,16 @@ public:
         if (hour <= 0) return false;
         const auto group = readings_.find(key(reading, simplified));
         if (group == readings_.end()) return false;
-        const auto found = group->second.find(std::string(text));
-        if (found == group->second.end()) return false;
+        const auto found = group->second->find(std::string(text));
+        if (found == group->second->end()) return false;
+        if (group->second->size() == 1) readings_.erase(group);
+        else {
+            auto texts = std::make_shared<Texts>(*group->second);
+            texts->erase(found->first);
+            group->second = std::move(texts);
+        }
         latest_ = (std::max)(latest_, hour);
-        group->second.erase(found); --entries_;
-        if (group->second.empty()) readings_.erase(group);
+        --entries_;
         revision_ = stamp();
         return true;
     }
@@ -313,8 +345,8 @@ public:
     double weight(std::string_view reading, std::string_view text, bool simplified, int64_t hour) const {
         const auto group = readings_.find(key(reading, simplified));
         if (group == readings_.end()) return 0;
-        const auto found = group->second.find(std::string(text));
-        return found == group->second.end() ? 0 : decayed(found->second, hour);
+        const auto found = group->second->find(std::string(text));
+        return found == group->second->end() ? 0 : decayed(found->second, hour);
     }
     double bonus(std::string_view reading, std::string_view text, bool simplified, int64_t hour) const {
         return bonus(weight(reading, text, simplified, hour));
@@ -325,7 +357,7 @@ public:
             const auto tab = group.first.rfind('\t');
             const auto reading = std::string_view(group.first).substr(0, tab);
             const bool simplified = group.first.back() == 's';
-            for (const auto &text : group.second)
+            for (const auto &text : *group.second)
                 if (const double value = bonus(decayed(text.second, hour)); value > 0) f(simplified, reading, text.first, value);
         }
     }
@@ -333,7 +365,7 @@ public:
     template<class F> void each(std::string_view reading, bool simplified, int64_t hour, F f) const {
         const auto group = readings_.find(key(reading, simplified));
         if (group == readings_.end()) return;
-        for (const auto &text : group->second)
+        for (const auto &text : *group->second)
             if (const double value = bonus(decayed(text.second, hour)); value > 0) f(text.first, value);
     }
     // Journal rows. A selection: +<TAB>s|t<TAB>reading<TAB>text<TAB>hour.
@@ -392,7 +424,7 @@ public:
         number(latest_, ' ');
         number(entries_, '\n');
         for (const auto &group : readings_)
-            for (const auto &text : group.second) {
+            for (const auto &text : *group.second) {
                 uint64_t bits = 0;
                 static_assert(sizeof(bits) == sizeof(text.second.weight), "double layout");
                 std::memcpy(&bits, &text.second.weight, sizeof(bits));
@@ -413,7 +445,7 @@ public:
         for (const auto &group : readings_) {
             const auto tab = group.first.rfind('\t');
             const bool simplified = group.first.back() == 's';
-            for (const auto &text : group.second) {
+            for (const auto &text : *group.second) {
                 const auto hundredths = static_cast<int64_t>(decayed(text.second, latest_) * 100 + 0.5);
                 if (hundredths < MinWeight * 100) continue;
                 items.push_back({text.second.order, "=" + std::to_string(hundredths) + (simplified ? "\ts\t" : "\tt\t") +

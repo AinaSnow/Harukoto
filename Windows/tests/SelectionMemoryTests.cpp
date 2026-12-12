@@ -1,10 +1,13 @@
 #include "../SelectionMemory.h"
+#include "../BaseDictionaryFiles.h"
 #include <cassert>
 #include <chrono>
 #include <cmath>
 #include <fstream>
+#include <future>
 #include <iostream>
 #include <optional>
+#include <tuple>
 
 using namespace selection_memory;
 using Texts = std::vector<std::string>;
@@ -81,6 +84,7 @@ static void wordState() {
         "shi\ts\t式\t4608308318706860032\t480000\t3\n"
         "shi\ts\t是\t4587366580439587226\t480000\t2\n"
         "shi\tt\t試\t4626322717216342016\t480001\t1\n");
+    assert(base_dictionary::sha256(m.state())=="0fe4b116e2bee2ea26d19999e2d7442dc5bf233faaf66462704d9c7d67b7a674");
     assert(m.forget("shi", "是", true, INT64_MAX));
     assert(m.state() ==
         "words 4 9223372036854775807 3\n"
@@ -89,6 +93,56 @@ static void wordState() {
         "shi\tt\t試\t4626322717216342016\t480001\t1\n");
     m.clear();
     assert(m.state() == "words 0 0 0\n");
+}
+
+// A published word model may be serving a reader while the journal mutates
+// another copy. All mutation paths must detach just the affected groups.
+static void wordCopies() {
+    constexpr int64_t hour=480000;
+    WordModel live;
+    assert(live.restore("shi","是",true,4,hour));
+    assert(live.restore("shi","式",true,2,hour));
+    assert(live.restore("shi","時",false,3,hour));
+    const WordModel history=live;
+    const auto state=history.state(), snapshot=history.snapshot(), hash=base_dictionary::sha256(state);
+    const auto entries=[&](const WordModel &model) {
+        std::vector<std::tuple<bool,std::string,std::string,double>> result;
+        model.each(hour,[&](bool script,std::string_view reading,const std::string &text,double bonus) {
+            result.emplace_back(script,std::string(reading),text,bonus);
+        });
+        return result;
+    };
+    const auto expected=entries(history);
+    assert(expected.size()==3);
+    const auto verify=[&] {
+        assert(history.state()==state && history.snapshot()==snapshot && entries(history)==expected);
+        assert(base_dictionary::sha256(history.state())==hash);
+    };
+    std::promise<void> start;
+    auto gate=start.get_future();
+    auto reader=std::async(std::launch::async,[&] {
+        gate.wait();
+        for(int i=0;i<64;++i) verify();
+    });
+    start.set_value();
+    assert(live.select("shi","式",true,hour));
+    assert(live.weight("shi","式",true,hour)==3 && live.weight("shi","是",true,hour)==2);
+    assert(live.weight("shi","時",false,hour)==3);
+    live=history;
+    assert(live.forget("shi","是",true,hour) && live.size()==2);
+    assert(live.forget("shi","式",true,hour) && live.size()==1);
+    assert(live.weight("shi","時",false,hour)==3);
+    live=history;
+    assert(live.restore("shi","是",true,7,hour) && live.weight("shi","是",true,hour)==11);
+    live=history;
+    const auto journal=WordModel::event("shi","式",true,hour,'-')+WordModel::event("shi","时",true,hour);
+    assert(live.replay(journal)==journal.size());
+    assert(live.weight("shi","式",true,hour)==0 && live.weight("shi","时",true,hour)==1);
+    live=history;
+    live.clear();
+    assert(live.size()==0 && live.replay(snapshot)==snapshot.size() && entries(live)==expected);
+    reader.get();
+    verify();
 }
 
 // CN-06c word weights: growth, cap, correction, decay, bounds and rows.
@@ -135,11 +189,19 @@ static void words() {
     for (size_t i = 0; i < MaxPerReading + 3; ++i) bounded.select("yi", "text" + std::to_string(i), true, hour);
     assert(bounded.size() <= MaxPerReading && bounded.bonus("yi", "text" + std::to_string(MaxPerReading + 2), true, hour) > 0);
     WordModel large;
-    for (size_t i = 0; i <= MaxEntries; ++i) {
+    for (size_t i = 0; i < MaxEntries - 1; ++i) {
         std::string reading;
         for (size_t value = i; reading.size() < 4; value /= 26) reading += static_cast<char>('a' + value % 26);
         large.select(reading, "x", true, hour);
     }
+    // Keep both an entirely evicted group and a partially evicted group alive.
+    assert(large.select("aaaa","y",true,hour));
+    const WordModel full=large;
+    const auto before=base_dictionary::sha256(full.state());
+    assert(large.select("zzzzz","z",true,hour));
+    assert(large.bonus("aaaa","y",true,hour)>0 && !large.bonus("baaa","x",true,hour));
+    assert(full.size()==MaxEntries && full.bonus("aaaa","x",true,hour)>0 && full.bonus("aaaa","y",true,hour)>0);
+    assert(full.bonus("baaa","x",true,hour)>0 && base_dictionary::sha256(full.state())==before);
     assert(large.size() < MaxEntries && large.size() > MaxEntries * 8 / 10 && large.bonus("aaaa", "x", true, hour) == 0);
     // Every bonus at an hour, for the core's table.
     size_t listed = 0;
@@ -531,7 +593,7 @@ static void forgetting(const std::filesystem::path &folder) {
 
 int wmain(int argc, wchar_t **argv) {
     assert(argc == 2);
-    model(); wordState(); words(); candidates(); preference();
+    model(); wordState(); wordCopies(); words(); candidates(); preference();
     const auto folder = std::filesystem::path(argv[1]) / (L"selection-memory-" + std::to_wstring(GetCurrentProcessId()));
     std::filesystem::create_directories(folder);
     store(folder);

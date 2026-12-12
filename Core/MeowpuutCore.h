@@ -116,6 +116,9 @@ typedef struct MPNPersonal MPNPersonal;
 MPNPersonal *mpn_personal_create(void);
 void mpn_personal_destroy(MPNPersonal *personal);
 int mpn_personal_set(MPNPersonal *personal, int simplified, const char *reading, const char *text, double bonus);
+// Same contract as mpn_personal_set. Faster for ascending (reading, text)
+// byte order within each script; arbitrary order and mixed calls are valid.
+int mpn_personal_set_sorted(MPNPersonal *personal, int simplified, const char *reading, const char *text, double bonus);
 void mpn_personal_clear(MPNPersonal *personal);
 // NULL detaches. A session keeps an attached table alive after its handle is destroyed.
 void mpn_set_personal(MPNSession *session, const MPNPersonal *personal);
