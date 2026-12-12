@@ -270,28 +270,62 @@ def host_memory_summary(event):
                 peak_growth_mib=mib(peak - before), idle_growth_mib=mib(idle - before))
 
 
+def soak_timeout(rounds, idle_ms):
+    if (type(rounds) is not int or not 2 <= rounds <= 60 or
+            type(idle_ms) is not int or not 1000 <= idle_ms <= 30000):
+        raise ValueError('同进程循环需要 2～60 轮及 1000～30000 ms 空闲')
+    # Native loop: idle time + 600 s. Allow at least another 600 s for
+    # preparation, in-process control, resident startup and verified cleanup.
+    return max(1800, 1200 + math.ceil(rounds * idle_ms / 1000))
+
+
 def soak_summary(events, rounds, idle_ms):
+    soak_timeout(rounds, idle_ms)
     if [ev.get('type') for ev in events] != (
             ['large_personal', 'soak_start'] + ['soak_round'] * rounds + ['done']):
         raise ValueError('同进程循环输出不完整')
+    if events[-1].get('cleanup_verified') is not True:
+        raise ValueError('同进程循环未确认清理')
     initial = events[1]['initial']
     samples = [initial]
     for i, row in enumerate(events[2:-1], start=1):
-        if row['round'] != i or row['result']['mode'] != 'engine':
+        if type(row['round']) is not int or row['round'] != i or row['result']['mode'] != 'engine':
             raise ValueError('同进程循环次序或引擎模式错误')
         validate_large({'large_personal': [events[0], row]})
         if (row['end']['elapsed_ms'] <= samples[-1]['elapsed_ms'] or
                 row['idle']['elapsed_ms'] - row['end']['elapsed_ms'] < idle_ms):
             raise ValueError('同进程循环计时不完整')
         samples.extend((row['end'], row['idle']))
+    if any(type(item['elapsed_ms']) is not int or item['elapsed_ms'] < 0 for item in samples) or (
+            samples[-1]['elapsed_ms'] > rounds * idle_ms + 600000):
+        raise ValueError('同进程循环时间超出预算')
+    if initial.get('owner_pid') == initial.get('host_pid'):
+        raise ValueError('同进程循环角色重复')
     roles = {}
     for role in ('host', 'owner'):
+        key = role + '_pid'
+        if any(type(item.get(key)) is not int or item[key] <= 0 or item[key] != initial[key] for item in samples):
+            raise ValueError('同进程循环 PID 发生变化')
         items = [point[role] for point in samples]
         for item in items:
             if any(type(item[name]) is not int or item[name] <= 0
                    for name in ('private', 'working_set', 'peak_working_set', 'handles')):
                 raise ValueError('同进程资源采样无效')
+        # Compare like-for-like idle endpoints, not the active sample in the
+        # same round. Keep the final short window explicit for arbitrary runs.
+        idle = items[2::2]
+        windows = []
+        for offset in range(0, rounds, 10):
+            block = idle[offset:offset + 10]
+            windows.append(dict(first=offset + 1, last=offset + len(block),
+                                private_median_mib=mib(statistics.median(x['private'] for x in block)),
+                                private_end_mib=mib(block[-1]['private']),
+                                growth_from_first_idle_mib=mib(block[-1]['private'] - idle[0]['private']),
+                                working_set_end_mib=mib(block[-1]['working_set']),
+                                handles_min=min(x['handles'] for x in block),
+                                handles_max=max(x['handles'] for x in block)))
         roles[role] = dict(
+            pid=initial[key], idle_windows=windows,
             private_start_mib=mib(items[0]['private']),
             private_first_idle_mib=mib(items[2]['private']),
             private_last_idle_mib=mib(items[-1]['private']),
@@ -302,7 +336,8 @@ def soak_summary(events, rounds, idle_ms):
             handles_start=items[0]['handles'], handles_first_idle=items[2]['handles'],
             handles_last_idle=items[-1]['handles'], handles_max=max(item['handles'] for item in items),
         )
-    return dict(rounds=rounds, idle_ms=idle_ms, elapsed_ms=samples[-1]['elapsed_ms'], **roles)
+    return dict(rounds=rounds, idle_ms=idle_ms, elapsed_ms=samples[-1]['elapsed_ms'],
+                cleanup_verified=True, **roles)
 
 
 def profile_summary(rows):
@@ -438,9 +473,9 @@ def file_hashes():
 def run(benchmark_exe, engine_exe, lexicon_dir, *, mode='resident', counts=(1, 2, 4, 8), standby=4,
         cold=5, warm=10, corpus_limit=None, themes=True, large_entries=5000, large_only=False, perf04=False,
         host_memory=False, soak_rounds=0, soak_idle_ms=10000):
-    if soak_rounds and (not large_only or perf04 or host_memory or not 2 <= soak_rounds <= 20
-                        or not 1000 <= soak_idle_ms <= 30000):
-        raise ValueError('同进程循环需要 --large-only、2～20 轮及 1000～30000 ms 空闲，不与其他采样混用')
+    if soak_rounds and (not large_only or perf04 or host_memory):
+        raise ValueError('同进程循环需要 --large-only，不与其他采样混用')
+    timeout = soak_timeout(soak_rounds, soak_idle_ms) if soak_rounds else 1800
     large_only = large_only or perf04
     if host_memory and not large_only:
         raise ValueError('--host-memory 仅用于 --large-only 或 --perf04')
@@ -489,7 +524,7 @@ def run(benchmark_exe, engine_exe, lexicon_dir, *, mode='resident', counts=(1, 2
             host = engine_exe.with_name('harukoto_perf04_host.exe' if perf04 else 'harukoto_engine_host.exe')
             binaries = {'benchmark': benchmark_exe, 'owner': engine_exe, 'host': host}
             binary_hashes = {k: hashlib.sha256(path.read_bytes()).hexdigest() for k, path in binaries.items()}
-        proc = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', timeout=1800)
+        proc = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', timeout=timeout)
         if proc.returncode != 0:
             raise RuntimeError(f'cn02 benchmark exited {proc.returncode}:\nSTDOUT:\n{proc.stdout[-2000:]}\nSTDERR:\n{proc.stderr[-3000:]}')
 
@@ -497,7 +532,7 @@ def run(benchmark_exe, engine_exe, lexicon_dir, *, mode='resident', counts=(1, 2
         if soak_rounds:
             if any(hashlib.sha256(path.read_bytes()).hexdigest() != binary_hashes[k] for k, path in binaries.items()):
                 raise ValueError('同进程循环期间测试程序发生变化')
-            return dict(format=1, step='PERF-06b/09b', mode=mode,
+            return dict(format=2, step='PERF-06c/09c', mode=mode,
                         timestamp=time.strftime('%Y-%m-%dT%H:%M:%S%z'), git=git_info(), hashes=file_hashes(),
                         config=dict(themes=themes, large=large_meta, binary_sha256=binary_hashes),
                         summary=soak_summary(events, soak_rounds, soak_idle_ms), events=events)
@@ -556,7 +591,7 @@ def main():
     group.add_argument('--large-only', action='store_true', help='只测大个人表（普通 CN-02 对照组）')
     group.add_argument('--perf04', action='store_true', help='只测大个人表首键分段（传 harukoto_perf04_benchmark.exe）')
     p.add_argument('--host-memory', action='store_true', help='配合 --large-only 或 --perf04 采样宿主私有内存')
-    p.add_argument('--soak-rounds', type=int, default=0, help='配合 --large-only；2～20 轮，同一宿主反复输入、学习、空闲')
+    p.add_argument('--soak-rounds', type=int, default=0, help='配合 --large-only；2～60 轮，同一宿主反复输入、学习、空闲')
     p.add_argument('--soak-idle-ms', type=int, default=10000, help='每轮空闲 1000～30000 ms')
     p.add_argument('--output', type=Path, default=None)
     args = p.parse_args()

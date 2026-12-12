@@ -1,0 +1,2197 @@
+{
+  "format": 2,
+  "fixture": "isolated resident owner/host; identity verified by original process handles, creation time, status and PID",
+  "note": "shared desktop; resource observations only; machine PIDs omitted",
+  "runs": {
+    "ff14": {
+      "config": {
+        "themes": true,
+        "large": {
+          "jp": 5000,
+          "phrases": 5000,
+          "words": 5000,
+          "user_words": 1000
+        },
+        "binary_sha256": {
+          "benchmark": "517f1a3b741c208275a89b9a9ff9604c242e19af1d49635435e447c61af61e73",
+          "owner": "f30c877e0064065fd6728bca7ff7a66e72545e9c83857b24cdae970d28ba2064",
+          "host": "f02597aa4582c982fdc59b0559585a7218807a86a71172fa1db86d0fbd035580"
+        }
+      },
+      "source": {
+        "revision": "b6f137a14ff8d4cdaf34f54df68638130d285569",
+        "dirty": true
+      },
+      "sha256": {
+        "Core/MeowpuutCore.cpp": "c62a8e4175641a3f42f5195953cecce0458ea056269cfe9f80eedabd4429c243",
+        "Windows/TextService.cpp": "f4172dc6410047acbe291f8ad1399f5d59ba9ec6333d115b96ae0dd0cd6cb2dd",
+        "Windows/EngineTsf.h": "eac5b0dd8523c1e3652bc4924bec0a05a9afc81216ef712bad3bf6689e467009",
+        "Windows/EngineTsfResident.h": "6317b9fac64dadf1beebfc422c91e695cde1777be0889c2917f5c03ff1a0cbdb",
+        "Windows/EngineMessages.h": "89001176aec94ccecd2eb41307e723c389e4471dbf96b6c8ea9740654a51365b",
+        "Windows/EngineServer.h": "24202f51a46d96e663175838f05b1eb04e81d5fadcfd664fd71cff3bff98b9dd",
+        "Windows/EngineWindows.h": "9b5793467145cc88f29f154157211774398db68df35a74c1e38ee7923d7821e0",
+        "Windows/EngineHost.h": "7e4b9174f5245328b5e9e10bc2cea6e4bbdf25b52e333947d5ee96eb0f594f8d",
+        "Windows/EngineOwner.h": "816a8ddc21c83c7eb7d583effdb824e2592b2967502e250dbc1b14c9dffbd826",
+        "Windows/EngineResident.h": "8ac37e183367a7734af81042c54388a71d6caaee7863e6115ab0d6460cc94b7f",
+        "Windows/tests/EngineCn02Benchmark.cpp": "b578f32a642c69f5d3620c8db41d4aae5c24fda7645398001a9a9ca30fa98e9a",
+        "scripts/benchmark-cn02.py": "764204363d1036c16c5dc2253d67795accac961fb98873aac90234045b055ec4"
+      },
+      "summary": {
+        "rounds": 60,
+        "idle_ms": 15000,
+        "elapsed_ms": 981149,
+        "cleanup_verified": true,
+        "host": {
+          "idle_windows": [
+            {
+              "first": 1,
+              "last": 10,
+              "private_median_mib": 225.23,
+              "private_end_mib": 226.1,
+              "growth_from_first_idle_mib": 4.65,
+              "working_set_end_mib": 224.82,
+              "handles_min": 97,
+              "handles_max": 97
+            },
+            {
+              "first": 11,
+              "last": 20,
+              "private_median_mib": 227.05,
+              "private_end_mib": 227.12,
+              "growth_from_first_idle_mib": 5.68,
+              "working_set_end_mib": 225.89,
+              "handles_min": 97,
+              "handles_max": 97
+            },
+            {
+              "first": 21,
+              "last": 30,
+              "private_median_mib": 227.76,
+              "private_end_mib": 227.86,
+              "growth_from_first_idle_mib": 6.42,
+              "working_set_end_mib": 226.64,
+              "handles_min": 97,
+              "handles_max": 97
+            },
+            {
+              "first": 31,
+              "last": 40,
+              "private_median_mib": 227.86,
+              "private_end_mib": 227.89,
+              "growth_from_first_idle_mib": 6.45,
+              "working_set_end_mib": 226.65,
+              "handles_min": 97,
+              "handles_max": 97
+            },
+            {
+              "first": 41,
+              "last": 50,
+              "private_median_mib": 227.34,
+              "private_end_mib": 226.82,
+              "growth_from_first_idle_mib": 5.38,
+              "working_set_end_mib": 225.62,
+              "handles_min": 97,
+              "handles_max": 97
+            },
+            {
+              "first": 51,
+              "last": 60,
+              "private_median_mib": 227.36,
+              "private_end_mib": 227.63,
+              "growth_from_first_idle_mib": 6.19,
+              "working_set_end_mib": 226.4,
+              "handles_min": 97,
+              "handles_max": 97
+            }
+          ],
+          "private_start_mib": 207.54,
+          "private_first_idle_mib": 221.45,
+          "private_last_idle_mib": 227.63,
+          "private_max_observed_mib": 227.89,
+          "idle_growth_from_first_mib": 6.19,
+          "working_set_start_mib": 206.5,
+          "working_set_last_idle_mib": 226.4,
+          "handles_start": 94,
+          "handles_first_idle": 97,
+          "handles_last_idle": 97,
+          "handles_max": 97
+        },
+        "owner": {
+          "idle_windows": [
+            {
+              "first": 1,
+              "last": 10,
+              "private_median_mib": 1.58,
+              "private_end_mib": 1.58,
+              "growth_from_first_idle_mib": -0.09,
+              "working_set_end_mib": 9.49,
+              "handles_min": 146,
+              "handles_max": 146
+            },
+            {
+              "first": 11,
+              "last": 20,
+              "private_median_mib": 1.58,
+              "private_end_mib": 1.64,
+              "growth_from_first_idle_mib": -0.02,
+              "working_set_end_mib": 9.63,
+              "handles_min": 146,
+              "handles_max": 146
+            },
+            {
+              "first": 21,
+              "last": 30,
+              "private_median_mib": 1.58,
+              "private_end_mib": 1.58,
+              "growth_from_first_idle_mib": -0.09,
+              "working_set_end_mib": 9.61,
+              "handles_min": 146,
+              "handles_max": 146
+            },
+            {
+              "first": 31,
+              "last": 40,
+              "private_median_mib": 1.58,
+              "private_end_mib": 1.64,
+              "growth_from_first_idle_mib": -0.03,
+              "working_set_end_mib": 9.66,
+              "handles_min": 146,
+              "handles_max": 146
+            },
+            {
+              "first": 41,
+              "last": 50,
+              "private_median_mib": 1.58,
+              "private_end_mib": 1.61,
+              "growth_from_first_idle_mib": -0.05,
+              "working_set_end_mib": 9.64,
+              "handles_min": 146,
+              "handles_max": 146
+            },
+            {
+              "first": 51,
+              "last": 60,
+              "private_median_mib": 1.58,
+              "private_end_mib": 1.58,
+              "growth_from_first_idle_mib": -0.09,
+              "working_set_end_mib": 9.61,
+              "handles_min": 146,
+              "handles_max": 146
+            }
+          ],
+          "private_start_mib": 1.67,
+          "private_first_idle_mib": 1.67,
+          "private_last_idle_mib": 1.58,
+          "private_max_observed_mib": 1.67,
+          "idle_growth_from_first_mib": -0.09,
+          "working_set_start_mib": 9.51,
+          "working_set_last_idle_mib": 9.61,
+          "handles_start": 146,
+          "handles_first_idle": 146,
+          "handles_last_idle": 146,
+          "handles_max": 146
+        }
+      },
+      "learned": 600,
+      "fallbacks": 0,
+      "memory_behind": 0,
+      "start": {
+        "elapsed_ms": 0,
+        "host": {
+          "private": 217616384,
+          "working_set": 216526848,
+          "peak_working_set": 221687808,
+          "handles": 94
+        },
+        "owner": {
+          "private": 1748992,
+          "working_set": 9973760,
+          "peak_working_set": 10035200,
+          "handles": 146
+        }
+      },
+      "rounds": [
+        {
+          "end": {
+            "elapsed_ms": 1248,
+            "host": {
+              "private": 232202240,
+              "working_set": 230723584,
+              "peak_working_set": 230727680,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1748992,
+              "working_set": 9986048,
+              "peak_working_set": 10035200,
+              "handles": 146
+            }
+          },
+          "idle": {
+            "elapsed_ms": 16261,
+            "host": {
+              "private": 232202240,
+              "working_set": 230723584,
+              "peak_working_set": 230727680,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1748992,
+              "working_set": 9990144,
+              "peak_working_set": 10035200,
+              "handles": 146
+            }
+          },
+          "round": 1
+        },
+        {
+          "end": {
+            "elapsed_ms": 17492,
+            "host": {
+              "private": 234270720,
+              "working_set": 232902656,
+              "peak_working_set": 232902656,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1748992,
+              "working_set": 9990144,
+              "peak_working_set": 10035200,
+              "handles": 146
+            }
+          },
+          "idle": {
+            "elapsed_ms": 32506,
+            "host": {
+              "private": 234217472,
+              "working_set": 232873984,
+              "peak_working_set": 232902656,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 9936896,
+              "peak_working_set": 10035200,
+              "handles": 146
+            }
+          },
+          "round": 2
+        },
+        {
+          "end": {
+            "elapsed_ms": 33742,
+            "host": {
+              "private": 235065344,
+              "working_set": 233693184,
+              "peak_working_set": 233693184,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 9936896,
+              "peak_working_set": 10035200,
+              "handles": 146
+            }
+          },
+          "idle": {
+            "elapsed_ms": 48748,
+            "host": {
+              "private": 235065344,
+              "working_set": 233693184,
+              "peak_working_set": 233693184,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 9945088,
+              "peak_working_set": 10035200,
+              "handles": 146
+            }
+          },
+          "round": 3
+        },
+        {
+          "end": {
+            "elapsed_ms": 50500,
+            "host": {
+              "private": 235065344,
+              "working_set": 233738240,
+              "peak_working_set": 233742336,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 9945088,
+              "peak_working_set": 10035200,
+              "handles": 146
+            }
+          },
+          "idle": {
+            "elapsed_ms": 65557,
+            "host": {
+              "private": 235032576,
+              "working_set": 233721856,
+              "peak_working_set": 233742336,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 9945088,
+              "peak_working_set": 10035200,
+              "handles": 146
+            }
+          },
+          "round": 4
+        },
+        {
+          "end": {
+            "elapsed_ms": 68637,
+            "host": {
+              "private": 236175360,
+              "working_set": 234819584,
+              "peak_working_set": 234819584,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 9945088,
+              "peak_working_set": 10035200,
+              "handles": 146
+            }
+          },
+          "idle": {
+            "elapsed_ms": 83652,
+            "host": {
+              "private": 236175360,
+              "working_set": 234819584,
+              "peak_working_set": 234819584,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 9945088,
+              "peak_working_set": 10035200,
+              "handles": 146
+            }
+          },
+          "round": 5
+        },
+        {
+          "end": {
+            "elapsed_ms": 86193,
+            "host": {
+              "private": 236175360,
+              "working_set": 234819584,
+              "peak_working_set": 234831872,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 9945088,
+              "peak_working_set": 10035200,
+              "handles": 146
+            }
+          },
+          "idle": {
+            "elapsed_ms": 101201,
+            "host": {
+              "private": 236175360,
+              "working_set": 234819584,
+              "peak_working_set": 234831872,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 9945088,
+              "peak_working_set": 10035200,
+              "handles": 146
+            }
+          },
+          "round": 6
+        },
+        {
+          "end": {
+            "elapsed_ms": 103355,
+            "host": {
+              "private": 236183552,
+              "working_set": 234868736,
+              "peak_working_set": 234868736,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 9945088,
+              "peak_working_set": 10035200,
+              "handles": 146
+            }
+          },
+          "idle": {
+            "elapsed_ms": 118369,
+            "host": {
+              "private": 236183552,
+              "working_set": 234868736,
+              "peak_working_set": 234868736,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 9945088,
+              "peak_working_set": 10035200,
+              "handles": 146
+            }
+          },
+          "round": 7
+        },
+        {
+          "end": {
+            "elapsed_ms": 119614,
+            "host": {
+              "private": 236609536,
+              "working_set": 235270144,
+              "peak_working_set": 235270144,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 9945088,
+              "peak_working_set": 10035200,
+              "handles": 146
+            }
+          },
+          "idle": {
+            "elapsed_ms": 134620,
+            "host": {
+              "private": 236515328,
+              "working_set": 235192320,
+              "peak_working_set": 235274240,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 9945088,
+              "peak_working_set": 10035200,
+              "handles": 146
+            }
+          },
+          "round": 8
+        },
+        {
+          "end": {
+            "elapsed_ms": 135844,
+            "host": {
+              "private": 236797952,
+              "working_set": 235474944,
+              "peak_working_set": 235479040,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 9945088,
+              "peak_working_set": 10035200,
+              "handles": 146
+            }
+          },
+          "idle": {
+            "elapsed_ms": 150844,
+            "host": {
+              "private": 236797952,
+              "working_set": 235474944,
+              "peak_working_set": 235479040,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 9945088,
+              "peak_working_set": 10035200,
+              "handles": 146
+            }
+          },
+          "round": 9
+        },
+        {
+          "end": {
+            "elapsed_ms": 152075,
+            "host": {
+              "private": 237080576,
+              "working_set": 235745280,
+              "peak_working_set": 235745280,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 9945088,
+              "peak_working_set": 10035200,
+              "handles": 146
+            }
+          },
+          "idle": {
+            "elapsed_ms": 167104,
+            "host": {
+              "private": 237080576,
+              "working_set": 235745280,
+              "peak_working_set": 235745280,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 9949184,
+              "peak_working_set": 10035200,
+              "handles": 146
+            }
+          },
+          "round": 10
+        },
+        {
+          "end": {
+            "elapsed_ms": 168954,
+            "host": {
+              "private": 237801472,
+              "working_set": 236437504,
+              "peak_working_set": 236437504,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 9949184,
+              "peak_working_set": 10035200,
+              "handles": 146
+            }
+          },
+          "idle": {
+            "elapsed_ms": 183965,
+            "host": {
+              "private": 237801472,
+              "working_set": 236437504,
+              "peak_working_set": 236437504,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 9953280,
+              "peak_working_set": 10035200,
+              "handles": 146
+            }
+          },
+          "round": 11
+        },
+        {
+          "end": {
+            "elapsed_ms": 185259,
+            "host": {
+              "private": 237801472,
+              "working_set": 236433408,
+              "peak_working_set": 236441600,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 9953280,
+              "peak_working_set": 10035200,
+              "handles": 146
+            }
+          },
+          "idle": {
+            "elapsed_ms": 200267,
+            "host": {
+              "private": 237801472,
+              "working_set": 236433408,
+              "peak_working_set": 236441600,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 9953280,
+              "peak_working_set": 10035200,
+              "handles": 146
+            }
+          },
+          "round": 12
+        },
+        {
+          "end": {
+            "elapsed_ms": 201535,
+            "host": {
+              "private": 237801472,
+              "working_set": 236449792,
+              "peak_working_set": 236462080,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 9953280,
+              "peak_working_set": 10035200,
+              "handles": 146
+            }
+          },
+          "idle": {
+            "elapsed_ms": 216538,
+            "host": {
+              "private": 237801472,
+              "working_set": 236449792,
+              "peak_working_set": 236462080,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 9953280,
+              "peak_working_set": 10035200,
+              "handles": 146
+            }
+          },
+          "round": 13
+        },
+        {
+          "end": {
+            "elapsed_ms": 217789,
+            "host": {
+              "private": 237801472,
+              "working_set": 236453888,
+              "peak_working_set": 236462080,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 9953280,
+              "peak_working_set": 10035200,
+              "handles": 146
+            }
+          },
+          "idle": {
+            "elapsed_ms": 232791,
+            "host": {
+              "private": 237801472,
+              "working_set": 236453888,
+              "peak_working_set": 236462080,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 9953280,
+              "peak_working_set": 10035200,
+              "handles": 146
+            }
+          },
+          "round": 14
+        },
+        {
+          "end": {
+            "elapsed_ms": 234066,
+            "host": {
+              "private": 238084096,
+              "working_set": 236732416,
+              "peak_working_set": 236732416,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 9953280,
+              "peak_working_set": 10035200,
+              "handles": 146
+            }
+          },
+          "idle": {
+            "elapsed_ms": 249068,
+            "host": {
+              "private": 238084096,
+              "working_set": 236732416,
+              "peak_working_set": 236732416,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 9953280,
+              "peak_working_set": 10035200,
+              "handles": 146
+            }
+          },
+          "round": 15
+        },
+        {
+          "end": {
+            "elapsed_ms": 250314,
+            "host": {
+              "private": 238084096,
+              "working_set": 236728320,
+              "peak_working_set": 236736512,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 9953280,
+              "peak_working_set": 10035200,
+              "handles": 146
+            }
+          },
+          "idle": {
+            "elapsed_ms": 265329,
+            "host": {
+              "private": 238084096,
+              "working_set": 236728320,
+              "peak_working_set": 236736512,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 9953280,
+              "peak_working_set": 10035200,
+              "handles": 146
+            }
+          },
+          "round": 16
+        },
+        {
+          "end": {
+            "elapsed_ms": 266572,
+            "host": {
+              "private": 238084096,
+              "working_set": 236728320,
+              "peak_working_set": 236736512,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 9953280,
+              "peak_working_set": 10035200,
+              "handles": 146
+            }
+          },
+          "idle": {
+            "elapsed_ms": 281576,
+            "host": {
+              "private": 238084096,
+              "working_set": 236728320,
+              "peak_working_set": 236736512,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 9953280,
+              "peak_working_set": 10035200,
+              "handles": 146
+            }
+          },
+          "round": 17
+        },
+        {
+          "end": {
+            "elapsed_ms": 283210,
+            "host": {
+              "private": 238084096,
+              "working_set": 236728320,
+              "peak_working_set": 236736512,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 9953280,
+              "peak_working_set": 10035200,
+              "handles": 146
+            }
+          },
+          "idle": {
+            "elapsed_ms": 298227,
+            "host": {
+              "private": 238084096,
+              "working_set": 236728320,
+              "peak_working_set": 236736512,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 9953280,
+              "peak_working_set": 10035200,
+              "handles": 146
+            }
+          },
+          "round": 18
+        },
+        {
+          "end": {
+            "elapsed_ms": 300054,
+            "host": {
+              "private": 238153728,
+              "working_set": 236859392,
+              "peak_working_set": 236875776,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1724416,
+              "working_set": 10096640,
+              "peak_working_set": 10100736,
+              "handles": 146
+            }
+          },
+          "idle": {
+            "elapsed_ms": 315064,
+            "host": {
+              "private": 238153728,
+              "working_set": 236859392,
+              "peak_working_set": 236875776,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1724416,
+              "working_set": 10096640,
+              "peak_working_set": 10100736,
+              "handles": 146
+            }
+          },
+          "round": 19
+        },
+        {
+          "end": {
+            "elapsed_ms": 316288,
+            "host": {
+              "private": 238153728,
+              "working_set": 236859392,
+              "peak_working_set": 236875776,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1724416,
+              "working_set": 10096640,
+              "peak_working_set": 10100736,
+              "handles": 146
+            }
+          },
+          "idle": {
+            "elapsed_ms": 331302,
+            "host": {
+              "private": 238153728,
+              "working_set": 236859392,
+              "peak_working_set": 236875776,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1724416,
+              "working_set": 10096640,
+              "peak_working_set": 10100736,
+              "handles": 146
+            }
+          },
+          "round": 20
+        },
+        {
+          "end": {
+            "elapsed_ms": 332526,
+            "host": {
+              "private": 238436352,
+              "working_set": 236974080,
+              "peak_working_set": 236974080,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1724416,
+              "working_set": 10096640,
+              "peak_working_set": 10100736,
+              "handles": 146
+            }
+          },
+          "idle": {
+            "elapsed_ms": 347538,
+            "host": {
+              "private": 238436352,
+              "working_set": 236974080,
+              "peak_working_set": 236974080,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1724416,
+              "working_set": 10096640,
+              "peak_working_set": 10100736,
+              "handles": 146
+            }
+          },
+          "round": 21
+        },
+        {
+          "end": {
+            "elapsed_ms": 348804,
+            "host": {
+              "private": 238436352,
+              "working_set": 236974080,
+              "peak_working_set": 236982272,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1724416,
+              "working_set": 10096640,
+              "peak_working_set": 10100736,
+              "handles": 146
+            }
+          },
+          "idle": {
+            "elapsed_ms": 363812,
+            "host": {
+              "private": 238436352,
+              "working_set": 236974080,
+              "peak_working_set": 236982272,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1724416,
+              "working_set": 10096640,
+              "peak_working_set": 10100736,
+              "handles": 146
+            }
+          },
+          "round": 22
+        },
+        {
+          "end": {
+            "elapsed_ms": 365038,
+            "host": {
+              "private": 238718976,
+              "working_set": 237379584,
+              "peak_working_set": 237379584,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1724416,
+              "working_set": 10096640,
+              "peak_working_set": 10100736,
+              "handles": 146
+            }
+          },
+          "idle": {
+            "elapsed_ms": 380040,
+            "host": {
+              "private": 238718976,
+              "working_set": 237379584,
+              "peak_working_set": 237379584,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1724416,
+              "working_set": 10096640,
+              "peak_working_set": 10100736,
+              "handles": 146
+            }
+          },
+          "round": 23
+        },
+        {
+          "end": {
+            "elapsed_ms": 381279,
+            "host": {
+              "private": 238718976,
+              "working_set": 237383680,
+              "peak_working_set": 237383680,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1724416,
+              "working_set": 10096640,
+              "peak_working_set": 10100736,
+              "handles": 146
+            }
+          },
+          "idle": {
+            "elapsed_ms": 396292,
+            "host": {
+              "private": 238718976,
+              "working_set": 237383680,
+              "peak_working_set": 237383680,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1724416,
+              "working_set": 10096640,
+              "peak_working_set": 10100736,
+              "handles": 146
+            }
+          },
+          "round": 24
+        },
+        {
+          "end": {
+            "elapsed_ms": 397524,
+            "host": {
+              "private": 238718976,
+              "working_set": 237400064,
+              "peak_working_set": 237400064,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1724416,
+              "working_set": 10096640,
+              "peak_working_set": 10100736,
+              "handles": 146
+            }
+          },
+          "idle": {
+            "elapsed_ms": 412535,
+            "host": {
+              "private": 238649344,
+              "working_set": 237367296,
+              "peak_working_set": 237408256,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 10072064,
+              "peak_working_set": 10108928,
+              "handles": 146
+            }
+          },
+          "round": 25
+        },
+        {
+          "end": {
+            "elapsed_ms": 413763,
+            "host": {
+              "private": 238931968,
+              "working_set": 237641728,
+              "peak_working_set": 237641728,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 10072064,
+              "peak_working_set": 10108928,
+              "handles": 146
+            }
+          },
+          "idle": {
+            "elapsed_ms": 428773,
+            "host": {
+              "private": 238931968,
+              "working_set": 237641728,
+              "peak_working_set": 237641728,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 10072064,
+              "peak_working_set": 10108928,
+              "handles": 146
+            }
+          },
+          "round": 26
+        },
+        {
+          "end": {
+            "elapsed_ms": 429997,
+            "host": {
+              "private": 238931968,
+              "working_set": 237654016,
+              "peak_working_set": 237654016,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 10072064,
+              "peak_working_set": 10108928,
+              "handles": 146
+            }
+          },
+          "idle": {
+            "elapsed_ms": 445001,
+            "host": {
+              "private": 238931968,
+              "working_set": 237654016,
+              "peak_working_set": 237654016,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 10072064,
+              "peak_working_set": 10108928,
+              "handles": 146
+            }
+          },
+          "round": 27
+        },
+        {
+          "end": {
+            "elapsed_ms": 446305,
+            "host": {
+              "private": 238931968,
+              "working_set": 237662208,
+              "peak_working_set": 237666304,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 10072064,
+              "peak_working_set": 10108928,
+              "handles": 146
+            }
+          },
+          "idle": {
+            "elapsed_ms": 461316,
+            "host": {
+              "private": 238931968,
+              "working_set": 237662208,
+              "peak_working_set": 237666304,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 10072064,
+              "peak_working_set": 10108928,
+              "handles": 146
+            }
+          },
+          "round": 28
+        },
+        {
+          "end": {
+            "elapsed_ms": 462914,
+            "host": {
+              "private": 238931968,
+              "working_set": 237645824,
+              "peak_working_set": 237666304,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 10072064,
+              "peak_working_set": 10108928,
+              "handles": 146
+            }
+          },
+          "idle": {
+            "elapsed_ms": 477923,
+            "host": {
+              "private": 238931968,
+              "working_set": 237645824,
+              "peak_working_set": 237666304,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 10072064,
+              "peak_working_set": 10108928,
+              "handles": 146
+            }
+          },
+          "round": 29
+        },
+        {
+          "end": {
+            "elapsed_ms": 479145,
+            "host": {
+              "private": 238931968,
+              "working_set": 237649920,
+              "peak_working_set": 237666304,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 10072064,
+              "peak_working_set": 10108928,
+              "handles": 146
+            }
+          },
+          "idle": {
+            "elapsed_ms": 494160,
+            "host": {
+              "private": 238931968,
+              "working_set": 237649920,
+              "peak_working_set": 237666304,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 10072064,
+              "peak_working_set": 10108928,
+              "handles": 146
+            }
+          },
+          "round": 30
+        },
+        {
+          "end": {
+            "elapsed_ms": 495383,
+            "host": {
+              "private": 238931968,
+              "working_set": 237674496,
+              "peak_working_set": 237674496,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 10072064,
+              "peak_working_set": 10108928,
+              "handles": 146
+            }
+          },
+          "idle": {
+            "elapsed_ms": 510390,
+            "host": {
+              "private": 238931968,
+              "working_set": 237674496,
+              "peak_working_set": 237674496,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 10072064,
+              "peak_working_set": 10108928,
+              "handles": 146
+            }
+          },
+          "round": 31
+        },
+        {
+          "end": {
+            "elapsed_ms": 511611,
+            "host": {
+              "private": 238931968,
+              "working_set": 237641728,
+              "peak_working_set": 237682688,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 10072064,
+              "peak_working_set": 10108928,
+              "handles": 146
+            }
+          },
+          "idle": {
+            "elapsed_ms": 526617,
+            "host": {
+              "private": 238931968,
+              "working_set": 237641728,
+              "peak_working_set": 237682688,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 10072064,
+              "peak_working_set": 10108928,
+              "handles": 146
+            }
+          },
+          "round": 32
+        },
+        {
+          "end": {
+            "elapsed_ms": 527846,
+            "host": {
+              "private": 238931968,
+              "working_set": 237649920,
+              "peak_working_set": 237682688,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 10072064,
+              "peak_working_set": 10108928,
+              "handles": 146
+            }
+          },
+          "idle": {
+            "elapsed_ms": 542857,
+            "host": {
+              "private": 238931968,
+              "working_set": 237649920,
+              "peak_working_set": 237682688,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 10072064,
+              "peak_working_set": 10108928,
+              "handles": 146
+            }
+          },
+          "round": 33
+        },
+        {
+          "end": {
+            "elapsed_ms": 544088,
+            "host": {
+              "private": 238931968,
+              "working_set": 237658112,
+              "peak_working_set": 237682688,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 10072064,
+              "peak_working_set": 10108928,
+              "handles": 146
+            }
+          },
+          "idle": {
+            "elapsed_ms": 559091,
+            "host": {
+              "private": 238931968,
+              "working_set": 237658112,
+              "peak_working_set": 237682688,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 10072064,
+              "peak_working_set": 10108928,
+              "handles": 146
+            }
+          },
+          "round": 34
+        },
+        {
+          "end": {
+            "elapsed_ms": 560313,
+            "host": {
+              "private": 238931968,
+              "working_set": 237645824,
+              "peak_working_set": 237682688,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 10072064,
+              "peak_working_set": 10108928,
+              "handles": 146
+            }
+          },
+          "idle": {
+            "elapsed_ms": 575328,
+            "host": {
+              "private": 238931968,
+              "working_set": 237645824,
+              "peak_working_set": 237682688,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 10072064,
+              "peak_working_set": 10108928,
+              "handles": 146
+            }
+          },
+          "round": 35
+        },
+        {
+          "end": {
+            "elapsed_ms": 576574,
+            "host": {
+              "private": 238931968,
+              "working_set": 237649920,
+              "peak_working_set": 237682688,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 10072064,
+              "peak_working_set": 10108928,
+              "handles": 146
+            }
+          },
+          "idle": {
+            "elapsed_ms": 591576,
+            "host": {
+              "private": 238931968,
+              "working_set": 237649920,
+              "peak_working_set": 237682688,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 10072064,
+              "peak_working_set": 10108928,
+              "handles": 146
+            }
+          },
+          "round": 36
+        },
+        {
+          "end": {
+            "elapsed_ms": 592799,
+            "host": {
+              "private": 238931968,
+              "working_set": 237649920,
+              "peak_working_set": 237682688,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 10072064,
+              "peak_working_set": 10108928,
+              "handles": 146
+            }
+          },
+          "idle": {
+            "elapsed_ms": 607802,
+            "host": {
+              "private": 238964736,
+              "working_set": 237670400,
+              "peak_working_set": 237682688,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1720320,
+              "working_set": 10125312,
+              "peak_working_set": 10125312,
+              "handles": 146
+            }
+          },
+          "round": 37
+        },
+        {
+          "end": {
+            "elapsed_ms": 609037,
+            "host": {
+              "private": 238964736,
+              "working_set": 237658112,
+              "peak_working_set": 237682688,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1720320,
+              "working_set": 10125312,
+              "peak_working_set": 10129408,
+              "handles": 146
+            }
+          },
+          "idle": {
+            "elapsed_ms": 624052,
+            "host": {
+              "private": 238964736,
+              "working_set": 237658112,
+              "peak_working_set": 237682688,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1720320,
+              "working_set": 10125312,
+              "peak_working_set": 10129408,
+              "handles": 146
+            }
+          },
+          "round": 38
+        },
+        {
+          "end": {
+            "elapsed_ms": 625277,
+            "host": {
+              "private": 238964736,
+              "working_set": 237674496,
+              "peak_working_set": 237686784,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1720320,
+              "working_set": 10125312,
+              "peak_working_set": 10129408,
+              "handles": 146
+            }
+          },
+          "idle": {
+            "elapsed_ms": 640285,
+            "host": {
+              "private": 238964736,
+              "working_set": 237674496,
+              "peak_working_set": 237686784,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1720320,
+              "working_set": 10125312,
+              "peak_working_set": 10129408,
+              "handles": 146
+            }
+          },
+          "round": 39
+        },
+        {
+          "end": {
+            "elapsed_ms": 641508,
+            "host": {
+              "private": 238964736,
+              "working_set": 237658112,
+              "peak_working_set": 237686784,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1720320,
+              "working_set": 10125312,
+              "peak_working_set": 10129408,
+              "handles": 146
+            }
+          },
+          "idle": {
+            "elapsed_ms": 656520,
+            "host": {
+              "private": 238964736,
+              "working_set": 237658112,
+              "peak_working_set": 237686784,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1720320,
+              "working_set": 10125312,
+              "peak_working_set": 10129408,
+              "handles": 146
+            }
+          },
+          "round": 40
+        },
+        {
+          "end": {
+            "elapsed_ms": 657741,
+            "host": {
+              "private": 238964736,
+              "working_set": 237666304,
+              "peak_working_set": 237686784,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1720320,
+              "working_set": 10125312,
+              "peak_working_set": 10129408,
+              "handles": 146
+            }
+          },
+          "idle": {
+            "elapsed_ms": 672745,
+            "host": {
+              "private": 238931968,
+              "working_set": 237645824,
+              "peak_working_set": 237686784,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 10092544,
+              "peak_working_set": 10129408,
+              "handles": 146
+            }
+          },
+          "round": 41
+        },
+        {
+          "end": {
+            "elapsed_ms": 673977,
+            "host": {
+              "private": 238931968,
+              "working_set": 237649920,
+              "peak_working_set": 237686784,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 10092544,
+              "peak_working_set": 10129408,
+              "handles": 146
+            }
+          },
+          "idle": {
+            "elapsed_ms": 688982,
+            "host": {
+              "private": 238931968,
+              "working_set": 237649920,
+              "peak_working_set": 237686784,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 10092544,
+              "peak_working_set": 10129408,
+              "handles": 146
+            }
+          },
+          "round": 42
+        },
+        {
+          "end": {
+            "elapsed_ms": 690208,
+            "host": {
+              "private": 238931968,
+              "working_set": 237658112,
+              "peak_working_set": 237686784,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 10092544,
+              "peak_working_set": 10129408,
+              "handles": 146
+            }
+          },
+          "idle": {
+            "elapsed_ms": 705210,
+            "host": {
+              "private": 238931968,
+              "working_set": 237658112,
+              "peak_working_set": 237686784,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 10092544,
+              "peak_working_set": 10129408,
+              "handles": 146
+            }
+          },
+          "round": 43
+        },
+        {
+          "end": {
+            "elapsed_ms": 706439,
+            "host": {
+              "private": 238931968,
+              "working_set": 237658112,
+              "peak_working_set": 237686784,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 10092544,
+              "peak_working_set": 10129408,
+              "handles": 146
+            }
+          },
+          "idle": {
+            "elapsed_ms": 721439,
+            "host": {
+              "private": 238931968,
+              "working_set": 237658112,
+              "peak_working_set": 237686784,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 10092544,
+              "peak_working_set": 10129408,
+              "handles": 146
+            }
+          },
+          "round": 44
+        },
+        {
+          "end": {
+            "elapsed_ms": 722656,
+            "host": {
+              "private": 238931968,
+              "working_set": 237670400,
+              "peak_working_set": 237686784,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 10092544,
+              "peak_working_set": 10129408,
+              "handles": 146
+            }
+          },
+          "idle": {
+            "elapsed_ms": 737666,
+            "host": {
+              "private": 238931968,
+              "working_set": 237670400,
+              "peak_working_set": 237686784,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 10092544,
+              "peak_working_set": 10129408,
+              "handles": 146
+            }
+          },
+          "round": 45
+        },
+        {
+          "end": {
+            "elapsed_ms": 738887,
+            "host": {
+              "private": 237555712,
+              "working_set": 236298240,
+              "peak_working_set": 237686784,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 10092544,
+              "peak_working_set": 10129408,
+              "handles": 146
+            }
+          },
+          "idle": {
+            "elapsed_ms": 753897,
+            "host": {
+              "private": 237555712,
+              "working_set": 236298240,
+              "peak_working_set": 237686784,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 10092544,
+              "peak_working_set": 10129408,
+              "handles": 146
+            }
+          },
+          "round": 46
+        },
+        {
+          "end": {
+            "elapsed_ms": 755121,
+            "host": {
+              "private": 237838336,
+              "working_set": 236576768,
+              "peak_working_set": 237686784,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 10092544,
+              "peak_working_set": 10129408,
+              "handles": 146
+            }
+          },
+          "idle": {
+            "elapsed_ms": 770135,
+            "host": {
+              "private": 237838336,
+              "working_set": 236576768,
+              "peak_working_set": 237686784,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 10092544,
+              "peak_working_set": 10129408,
+              "handles": 146
+            }
+          },
+          "round": 47
+        },
+        {
+          "end": {
+            "elapsed_ms": 771357,
+            "host": {
+              "private": 237838336,
+              "working_set": 236568576,
+              "peak_working_set": 237686784,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 10092544,
+              "peak_working_set": 10129408,
+              "handles": 146
+            }
+          },
+          "idle": {
+            "elapsed_ms": 786358,
+            "host": {
+              "private": 237838336,
+              "working_set": 236568576,
+              "peak_working_set": 237686784,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 10092544,
+              "peak_working_set": 10129408,
+              "handles": 146
+            }
+          },
+          "round": 48
+        },
+        {
+          "end": {
+            "elapsed_ms": 787580,
+            "host": {
+              "private": 237838336,
+              "working_set": 236568576,
+              "peak_working_set": 237686784,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 10092544,
+              "peak_working_set": 10129408,
+              "handles": 146
+            }
+          },
+          "idle": {
+            "elapsed_ms": 802587,
+            "host": {
+              "private": 237838336,
+              "working_set": 236568576,
+              "peak_working_set": 237686784,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1691648,
+              "working_set": 10108928,
+              "peak_working_set": 10129408,
+              "handles": 146
+            }
+          },
+          "round": 49
+        },
+        {
+          "end": {
+            "elapsed_ms": 803813,
+            "host": {
+              "private": 237838336,
+              "working_set": 236584960,
+              "peak_working_set": 237686784,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1691648,
+              "working_set": 10108928,
+              "peak_working_set": 10129408,
+              "handles": 146
+            }
+          },
+          "idle": {
+            "elapsed_ms": 818816,
+            "host": {
+              "private": 237838336,
+              "working_set": 236584960,
+              "peak_working_set": 237686784,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1691648,
+              "working_set": 10108928,
+              "peak_working_set": 10129408,
+              "handles": 146
+            }
+          },
+          "round": 50
+        },
+        {
+          "end": {
+            "elapsed_ms": 820041,
+            "host": {
+              "private": 237838336,
+              "working_set": 236589056,
+              "peak_working_set": 237686784,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1691648,
+              "working_set": 10108928,
+              "peak_working_set": 10129408,
+              "handles": 146
+            }
+          },
+          "idle": {
+            "elapsed_ms": 835048,
+            "host": {
+              "private": 237838336,
+              "working_set": 236589056,
+              "peak_working_set": 237686784,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1691648,
+              "working_set": 10108928,
+              "peak_working_set": 10129408,
+              "handles": 146
+            }
+          },
+          "round": 51
+        },
+        {
+          "end": {
+            "elapsed_ms": 836271,
+            "host": {
+              "private": 238125056,
+              "working_set": 236851200,
+              "peak_working_set": 237686784,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1691648,
+              "working_set": 10108928,
+              "peak_working_set": 10129408,
+              "handles": 146
+            }
+          },
+          "idle": {
+            "elapsed_ms": 851276,
+            "host": {
+              "private": 238125056,
+              "working_set": 236851200,
+              "peak_working_set": 237686784,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1691648,
+              "working_set": 10108928,
+              "peak_working_set": 10129408,
+              "handles": 146
+            }
+          },
+          "round": 52
+        },
+        {
+          "end": {
+            "elapsed_ms": 852498,
+            "host": {
+              "private": 238407680,
+              "working_set": 237109248,
+              "peak_working_set": 237686784,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1691648,
+              "working_set": 10108928,
+              "peak_working_set": 10129408,
+              "handles": 146
+            }
+          },
+          "idle": {
+            "elapsed_ms": 867513,
+            "host": {
+              "private": 238407680,
+              "working_set": 237109248,
+              "peak_working_set": 237686784,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1691648,
+              "working_set": 10108928,
+              "peak_working_set": 10129408,
+              "handles": 146
+            }
+          },
+          "round": 53
+        },
+        {
+          "end": {
+            "elapsed_ms": 868734,
+            "host": {
+              "private": 238407680,
+              "working_set": 237129728,
+              "peak_working_set": 237686784,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1691648,
+              "working_set": 10108928,
+              "peak_working_set": 10129408,
+              "handles": 146
+            }
+          },
+          "idle": {
+            "elapsed_ms": 883741,
+            "host": {
+              "private": 238407680,
+              "working_set": 237129728,
+              "peak_working_set": 237686784,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 10092544,
+              "peak_working_set": 10129408,
+              "handles": 146
+            }
+          },
+          "round": 54
+        },
+        {
+          "end": {
+            "elapsed_ms": 884965,
+            "host": {
+              "private": 238407680,
+              "working_set": 237137920,
+              "peak_working_set": 237686784,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 10092544,
+              "peak_working_set": 10129408,
+              "handles": 146
+            }
+          },
+          "idle": {
+            "elapsed_ms": 899975,
+            "host": {
+              "private": 238407680,
+              "working_set": 237137920,
+              "peak_working_set": 237686784,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 10092544,
+              "peak_working_set": 10129408,
+              "handles": 146
+            }
+          },
+          "round": 55
+        },
+        {
+          "end": {
+            "elapsed_ms": 901203,
+            "host": {
+              "private": 238407680,
+              "working_set": 237129728,
+              "peak_working_set": 237686784,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 10092544,
+              "peak_working_set": 10129408,
+              "handles": 146
+            }
+          },
+          "idle": {
+            "elapsed_ms": 916215,
+            "host": {
+              "private": 238407680,
+              "working_set": 237129728,
+              "peak_working_set": 237686784,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 10092544,
+              "peak_working_set": 10129408,
+              "handles": 146
+            }
+          },
+          "round": 56
+        },
+        {
+          "end": {
+            "elapsed_ms": 917438,
+            "host": {
+              "private": 238407680,
+              "working_set": 237133824,
+              "peak_working_set": 237686784,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 10092544,
+              "peak_working_set": 10129408,
+              "handles": 146
+            }
+          },
+          "idle": {
+            "elapsed_ms": 932440,
+            "host": {
+              "private": 238407680,
+              "working_set": 237133824,
+              "peak_working_set": 237686784,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 10092544,
+              "peak_working_set": 10129408,
+              "handles": 146
+            }
+          },
+          "round": 57
+        },
+        {
+          "end": {
+            "elapsed_ms": 933677,
+            "host": {
+              "private": 238690304,
+              "working_set": 237400064,
+              "peak_working_set": 237686784,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 10092544,
+              "peak_working_set": 10129408,
+              "handles": 146
+            }
+          },
+          "idle": {
+            "elapsed_ms": 948685,
+            "host": {
+              "private": 238690304,
+              "working_set": 237400064,
+              "peak_working_set": 237686784,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 10092544,
+              "peak_working_set": 10129408,
+              "handles": 146
+            }
+          },
+          "round": 58
+        },
+        {
+          "end": {
+            "elapsed_ms": 949908,
+            "host": {
+              "private": 238690304,
+              "working_set": 237412352,
+              "peak_working_set": 237686784,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 10092544,
+              "peak_working_set": 10129408,
+              "handles": 146
+            }
+          },
+          "idle": {
+            "elapsed_ms": 964909,
+            "host": {
+              "private": 238690304,
+              "working_set": 237412352,
+              "peak_working_set": 237686784,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 10092544,
+              "peak_working_set": 10129408,
+              "handles": 146
+            }
+          },
+          "round": 59
+        },
+        {
+          "end": {
+            "elapsed_ms": 966136,
+            "host": {
+              "private": 238690304,
+              "working_set": 237400064,
+              "peak_working_set": 237686784,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 10092544,
+              "peak_working_set": 10129408,
+              "handles": 146
+            }
+          },
+          "idle": {
+            "elapsed_ms": 981149,
+            "host": {
+              "private": 238690304,
+              "working_set": 237400064,
+              "peak_working_set": 237686784,
+              "handles": 97
+            },
+            "owner": {
+              "private": 1658880,
+              "working_set": 10076160,
+              "peak_working_set": 10129408,
+              "handles": 146
+            }
+          },
+          "round": 60
+        }
+      ]
+    }
+  }
+}

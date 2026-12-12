@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import runpy
 import sqlite3
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -59,6 +60,61 @@ def source_fixture(source):
 
 
 class Cn02BenchmarkTests(unittest.TestCase):
+    def test_soak_limits(self):
+        timeout = CN02['soak_timeout']
+        self.assertEqual(timeout(2, 1000), 1800)
+        self.assertEqual(timeout(20, 30000), 1800)
+        self.assertEqual(timeout(60, 30000), 3000)
+        for rounds, idle in ((1, 1000), (61, 1000), (60, 999), (60, 30001), (2.5, 1000)):
+            with self.assertRaises(ValueError):
+                timeout(rounds, idle)
+            # Invalid parameters must fail before the fixture even touches the paths.
+            result = subprocess.run([BENCHMARK, '--large-only', '-', '-', '-', '-', '--soak',
+                                     str(rounds), str(idle)], capture_output=True, timeout=10)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn(b'soak number', result.stderr)
+
+    def test_soak_trends(self):
+        mib = 1 << 20
+
+        def result(mode):
+            stats = dict(n=10, median=1, p95=2, p99=3, max=4, mean=1)
+            return dict(mode=mode, thin=mode == 'engine', fallbacks=0, memory_behind=0,
+                        steady_key_ms=stats, learn_commit_ms=stats, post_learn_first_key_ms=stats)
+
+        def sample(ms, size):
+            def role(private):
+                return dict(private=private * mib, working_set=mib, peak_working_set=mib, handles=90)
+            return dict(elapsed_ms=ms, host_pid=101, owner_pid=102, host=role(size), owner=role(2))
+
+        events = [dict(type='large_personal', result=result('inproc')),
+                  dict(type='soak_start', initial=sample(0, 1))]
+        events.extend(dict(type='soak_round', round=i, result=result('engine'),
+                           end=sample(i * 1100 - 1000, 200), idle=sample(i * 1100, i))
+                      for i in range(1, 61))
+        events.append(dict(type='done', cleanup_verified=True))
+        summarize = CN02['soak_summary']
+        report = summarize(events, 60, 1000)
+        self.assertEqual(report['host']['private_max_observed_mib'], 200)
+        windows = report['host']['idle_windows']
+        self.assertEqual(len(windows), 6)
+        self.assertEqual(windows[0]['private_median_mib'], 5.5)
+        self.assertEqual(windows[-1]['growth_from_first_idle_mib'], 59)
+        self.assertEqual(report['owner']['idle_growth_from_first_mib'], 0)
+        partial = summarize(events[:13] + events[-1:], 11, 1000)
+        self.assertEqual(partial['host']['idle_windows'][-1]['private_median_mib'], 11)
+        for group, key, value in (('idle', 'host_pid', 103), ('end', 'owner_pid', 103),
+                                  ('idle', 'elapsed_ms', 1099), ('result', 'fallbacks', 1),
+                                  ('result', 'memory_behind', 1)):
+            bad = copy.deepcopy(events)
+            bad[2][group][key] = value
+            with self.assertRaises(ValueError):
+                summarize(bad, 60, 1000)
+        events[-1].clear()
+        events[-1]['type'] = 'done'
+        with self.assertRaises(ValueError):
+            summarize(events, 60, 1000)
+
     def test_real_run_and_validation(self):
         mode = os.environ.get('HARUKOTO_CN02_MODE', 'resident')
         engine_exe = OWNER if mode == 'resident' else HOST

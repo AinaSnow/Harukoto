@@ -1,6 +1,6 @@
 # Windows 性能专项计划
 
-2026-12-13 · [PERF-01 基线](PERF_01.md)已归档。PERF-02a 自动回归通过，Apex 待实机。[PERF-02b 离屏基准](PERF_02B.md)已归档，实机呈现待测。[PERF-03 冷启动分解](PERF_03.md)已归档。[PERF-04](PERF_04.md)已实现日志快照复用，[PERF-04b](PERF_04B.md)已拆分常驻首键，[PERF-04f](PERF_04F.md)已共享短语组并验证回放，[PERF-04g](PERF_04G.md)已按组更新个人表，[PERF-05a](PERF_05A.md)已验证基础准备并行，[PERF-05b](PERF_05B.md)已减少主题解析和归并开销。本轮补充[阶段三同口径复测](PERF_01_REFRESH.md)、[内存分账](PERF_06A.md)、[深页分段](PERF_08A.md)和[短循环](PERF_09.md)。[PERF-05c](PERF_05C.md) 确认并行关键路径，[临时映射](PERF_05C_MAPPED.md)及[较小限额](PERF_05C_CAPS.md)暂不合；[PERF-04h 首原型](PERF_04H_INDEX_REJECTED.md)因乱序回放与压实回退未合；[第二版](PERF_04H_BULK_REJECTED.md)也未达非空增量门槛。阶段四首批新增[压力分段](PERF_04H_PROFILE.md)、[候选窗](PERF_07A.md)、[宿主深页分段](PERF_08B.md)、[核心搜索分段](PERF_08D.md)及[同进程循环](PERF_06B_09B.md)。进度见[开发状态](DEVELOPMENT_STATUS.md)，版本安排见[开发计划](DEVELOPMENT_PLAN.md)。
+2026-12-13 · [PERF-01 基线](PERF_01.md)已归档。PERF-02a 自动回归通过，Apex 待实机。[PERF-02b 离屏基准](PERF_02B.md)已归档，实机呈现待测。[PERF-03 冷启动分解](PERF_03.md)已归档。[PERF-04](PERF_04.md)已实现日志快照复用，[PERF-04b](PERF_04B.md)已拆分常驻首键，[PERF-04f](PERF_04F.md)已共享短语组并验证回放，[PERF-04g](PERF_04G.md)已按组更新个人表，[PERF-05a](PERF_05A.md)已验证基础准备并行，[PERF-05b](PERF_05B.md)已减少主题解析和归并开销。本轮补充[阶段三同口径复测](PERF_01_REFRESH.md)、[内存分账](PERF_06A.md)、[深页分段](PERF_08A.md)和[短循环](PERF_09.md)。[PERF-05c](PERF_05C.md) 确认并行关键路径，[临时映射](PERF_05C_MAPPED.md)及[较小限额](PERF_05C_CAPS.md)暂不合；[PERF-04h 首原型](PERF_04H_INDEX_REJECTED.md)因乱序回放与压实回退未合；[第二版](PERF_04H_BULK_REJECTED.md)也未达非空增量门槛。阶段四首批新增[压力分段](PERF_04H_PROFILE.md)、[候选窗](PERF_07A.md)、[宿主深页分段](PERF_08B.md)、[核心搜索分段](PERF_08D.md)及[同进程 20 轮循环](PERF_06B_09B.md)、[FF14 60 轮资源观察](PERF_06C_09C.md)。进度见[开发状态](DEVELOPMENT_STATUS.md)，版本安排见[开发计划](DEVELOPMENT_PLAN.md)。
 
 ## PERF-01 · 重建基线（P0，已完成基准）
 
@@ -60,7 +60,7 @@ if ($LASTEXITCODE -ne 0) { throw '主题组失败' }
 | PERF-06 | P1 | 已完成[进程级分账](PERF_06A.md)。继续分解词库、索引、缓存、历史视图及渲染器，并测空闲回落，防止开销转移 |
 | PERF-07 | P1 | 按 PERF-02 结果减少重复布局和同步等待，验证连打无旧帧覆盖、宽度抖动及多 DPI 错位 |
 | PERF-08 | P2 | [PERF-08a](PERF_08A.md) 已确定第三轮每次更新仅一次同步取词，[PERF-08b](PERF_08B.md)已分出重做和新增核心开销；[PERF-08d](PERF_08D.md)定位最大项是路径生成和全排序。优先验证等价的选取策略，不先做跨请求缓存；仍要核对退格、学习、切词库和设置失效 |
-| PERF-09 | P1 | [PERF-09](PERF_09.md) 首轮两组自动短循环通过；Beta 前继续做长时间循环输入、切换应用、换代、空闲与恢复。记录运行时长、内存趋势、句柄、线程及异常回退，排查持续增长 |
+| PERF-09 | P1 | [PERF-09](PERF_09.md) 首轮两组自动短循环与 [FF14 60 轮同进程合成测试](PERF_06C_09C.md)通过；基础长循环及实机分别待测。Beta 前继续做长时间循环输入、切换应用、换代、空闲与恢复。记录运行时长、内存趋势、句柄、线程及异常回退，排查持续增长 |
 
 ## 建议目标（待 PERF-01～03 校准）
 

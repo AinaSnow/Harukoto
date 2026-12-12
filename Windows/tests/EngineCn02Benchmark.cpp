@@ -945,10 +945,10 @@ struct Env {
         return std::move(*res->endpoint);
     }
 
-    void stopResidentOwner() {
-        if (!residentMode) return;
+    bool stopResidentOwner() {
+        if (!residentMode) return true;
         const auto st = status();
-        if (st.ownerPid && processAlive(st.ownerPid)) {
+        if (st.alive && st.ownerPid && processAlive(st.ownerPid)) {
             std::pair<DWORD, HWND> found(st.ownerPid, nullptr);
             EnumWindows([](HWND hwnd, LPARAM p) -> BOOL {
                 auto *f = reinterpret_cast<std::pair<DWORD, HWND> *>(p);
@@ -967,8 +967,10 @@ struct Env {
                         if (p) TerminateProcess(p.get(), 9);
                     }
                 }
+                return false;
             }
         }
+        return true;
     }
 
     void cleanup() noexcept {
@@ -1521,6 +1523,9 @@ void runLargePersonalSection(Env &e, const std::filesystem::path &largeDir, bool
         }
         if (soak.rounds) {
             const auto start = ep::now();
+            // Bound all active work, including delayed iterations. Keep the Python
+            // safety timeout well outside this deadline so the fixture can unwind.
+            const auto deadline = start + uint64_t(soak.rounds) * soak.idleMs + 600000;
             const auto ownerPid = GetProcessId(soakOwner.get());
             const auto hostPid = GetProcessId(watch->host.get());
             auto measure = [&]() {
@@ -1532,21 +1537,35 @@ void runLargePersonalSection(Env &e, const std::filesystem::path &largeDir, bool
                 const auto host = watch->sample();
                 require(owner.priv && owner.handles && host.handles, "soak sample unavailable");
                 return "{\"elapsed_ms\":" + std::to_string(ep::now() - start) +
+                       ",\"owner_pid\":" + std::to_string(ownerPid) + ",\"host_pid\":" + std::to_string(hostPid) +
                        ",\"owner\":" + memJson(owner) + ",\"host\":" + memJson(host) + "}";
             };
             std::cout << "{\"type\":\"soak_start\",\"initial\":" << measure() << "}\n";
             for (unsigned i = 1; i <= soak.rounds; ++i) {
+                const auto now = ep::now();
+                if (now + soak.idleMs >= deadline) throw std::runtime_error("soak deadline");
                 auto child = ChildProcess::spawn(args, inherit, idx);
-                child.waitSuccess(90000);
+                const auto limit = (std::min<uint64_t>)(90000, deadline - now - soak.idleMs);
+                if (WaitForSingleObject(child.process.get(), static_cast<DWORD>(limit)) != WAIT_OBJECT_0) {
+                    child.job.reset(); // KILL_ON_JOB_CLOSE applies only to the fixture's own worker.
+                    WaitForSingleObject(child.process.get(), 5000);
+                    throw std::runtime_error("soak worker timeout");
+                }
+                child.waitSuccess(0);
                 const auto worker = readWholeFile(outFile);
                 const auto end = measure();
                 require(WaitForSingleObject(watch->host.get(), soak.idleMs) == WAIT_TIMEOUT,
                         "soak host stopped during idle");
                 const auto idle = measure();
+                if (ep::now() > deadline) throw std::runtime_error("soak deadline");
                 std::cout << "{\"type\":\"soak_round\",\"round\":" << i
                           << ",\"result\":" << worker << ",\"end\":" << end
                           << ",\"idle\":" << idle << "}\n";
             }
+            if (!e.stopResidentOwner() || WaitForSingleObject(soakOwner.get(), 0) != WAIT_OBJECT_0 ||
+                WaitForSingleObject(watch->host.get(), 0) != WAIT_OBJECT_0)
+                throw std::runtime_error("soak engine shutdown");
+            e.tracked.clear(); // Both verified objects exited; don't reuse their numeric PIDs.
             return;
         }
         if (watch) watch->before = watch->sample().priv;
@@ -1611,13 +1630,13 @@ int wmain(int argc, wchar_t **argv) {
                               std::wstring(argv[6]) == L"--soak";
         if (soakOnly) {
             auto bounded = [](const std::wstring &s, unsigned minimum, unsigned maximum) {
-                require(!s.empty() && s.size() <= 5 && s.find_first_not_of(L"0123456789") == std::wstring::npos,
-                        "invalid soak number");
+                if (s.empty() || s.size() > 5 || s.find_first_not_of(L"0123456789") != std::wstring::npos)
+                    throw std::invalid_argument("invalid soak number");
                 const auto n = std::stoul(s);
-                require(n >= minimum && n <= maximum, "soak number out of range");
+                if (n < minimum || n > maximum) throw std::invalid_argument("soak number out of range");
                 return n;
             };
-            soak = {static_cast<unsigned>(bounded(argv[7], 2, 20)), bounded(argv[8], 1000, 30000)};
+            soak = {static_cast<unsigned>(bounded(argv[7], 2, 60)), bounded(argv[8], 1000, 30000)};
         }
         const bool startupOnly = argc == 8 && (std::wstring(argv[1]) == L"--perf03" || std::wstring(argv[1]) == L"--perf03-control");
 #ifdef HARUKOTO_PERF04_CLIENT
@@ -1644,7 +1663,11 @@ int wmain(int argc, wchar_t **argv) {
 
         gEnv = &e;
         std::signal(SIGABRT, [](int) { if (gEnv) gEnv->cleanup(); });
-        struct Guard { Env &env; ~Guard() { env.cleanup(); gEnv = nullptr; } } guard{e};
+        struct Guard {
+            Env &env;
+            void close() { if (gEnv) { env.cleanup(); gEnv = nullptr; } }
+            ~Guard() { close(); }
+        } guard{e};
 
         if (e.residentMode) {
             e.ownerExe = e.version / L"harukoto_engine_owner.exe";
@@ -1667,7 +1690,15 @@ int wmain(int argc, wchar_t **argv) {
 
         if (largeOnly) {
             runLargePersonalSection(e, argv[5], hostMemory, soak);
-            std::cout << "{\"type\":\"done\"}\n";
+            if (soak.rounds) {
+                guard.close();
+                HKEY key = nullptr;
+                const auto status = RegOpenKeyExW(HKEY_CURRENT_USER, e.testKey.c_str(), 0, KEY_READ, &key);
+                if (key) RegCloseKey(key);
+                if ((status != ERROR_FILE_NOT_FOUND && status != ERROR_PATH_NOT_FOUND) || std::filesystem::exists(e.root))
+                    throw std::runtime_error("soak fixture cleanup");
+                std::cout << "{\"type\":\"done\",\"cleanup_verified\":true}\n";
+            } else std::cout << "{\"type\":\"done\"}\n";
             return 0;
         }
         if (startupOnly) {
