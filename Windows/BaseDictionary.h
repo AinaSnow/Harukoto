@@ -4,13 +4,16 @@
 #include "ConjugationPanel.h"
 #include "JapanesePackages.h"
 #include "WordEvidence.h"
+#include <future>
 #include <memory>
 #include <regex>
+#include <system_error>
 
 namespace base_dictionary {
 inline constexpr const char *files[] = {
     "native-pinyin.tsv", "language-evidence.sqlite", "japanese.tsv", "japanese-conjugations.bin"
 };
+enum class Preparation { Serial, OverlapPinyin };
 using Lexicon = std::unique_ptr<MPNLexicon, decltype(&mpn_lexicon_destroy)>;
 using Session = std::unique_ptr<MPNSession, decltype(&mpn_session_destroy)>;
 
@@ -69,7 +72,8 @@ public:
         mpn_set_simplified(result.get(), simplified);
         return result;
     }
-    static std::unique_ptr<Snapshot> load(const std::filesystem::path &folder, const std::string &expected = {}) {
+    static std::unique_ptr<Snapshot> load(const std::filesystem::path &folder, const std::string &expected = {},
+                                          Preparation preparation = Preparation::Serial) {
         auto result = std::unique_ptr<Snapshot>(new Snapshot);
         result->guards.push_back(std::make_unique<StableFile>(folder / "base-dictionary.json", 65536));
         const auto manifest = MetadataParser(result->guards.back()->read()).parse();
@@ -95,7 +99,33 @@ public:
             if (file->size() != record.at("size").count()) throw std::runtime_error("base file size mismatch");
             result->guards.push_back(std::move(file));
         }
-        for (size_t i = 0; i < 4; ++i) {
+        // PERF-05a: one independent file per reader. Only the loading
+        // thread touches SQLite. The worker owns its bytes and lexicon;
+        // it borrows only the locked pinyin file, never the result pointer.
+        const auto preparePinyin = [&file = *result->guards[1], digest = members.at(files[0]).at("sha256").text()] {
+            const auto bytes = file.read();
+            if (sha256(bytes) != digest) throw std::runtime_error("base file hash mismatch: native-pinyin.tsv");
+            const std::string magic = "MEOWPUUT-PINYIN-2\n";
+#ifdef HARUKOTO_PERF03
+            perf03::mark(perf03::pinyinFile);
+#endif
+            if (bytes.compare(0, magic.size(), magic) != 0) throw std::runtime_error("unsupported pinyin header");
+            Lexicon lexicon(mpn_lexicon_create(bytes.data(), bytes.size()), &mpn_lexicon_destroy);
+            if (!lexicon) throw std::runtime_error("invalid native pinyin dictionary");
+#ifdef HARUKOTO_PERF03
+            perf03::mark(perf03::statistics);
+#endif
+            return lexicon;
+        };
+        // An outstanding launch::async future waits on destruction, including
+        // when another check throws, before result releases the file guards.
+        std::future<Lexicon> pending;
+        if (preparation == Preparation::OverlapPinyin) {
+            try { pending = std::async(std::launch::async, preparePinyin); }
+            catch (const std::system_error &) { /* No worker available: prepare inline. */ }
+        }
+        if (!pending.valid()) result->lexicon = preparePinyin();
+        for (size_t i = 1; i < 4; ++i) {
             auto &file = *result->guards[i + 1];
             if (i == 1) {
                 const auto header = file.prefix(20);
@@ -109,18 +139,7 @@ public:
 #ifdef HARUKOTO_PERF03
             if (i == 1) perf03::mark(perf03::databaseFile);
 #endif
-            if (i == 0) {
-                const std::string magic = "MEOWPUUT-PINYIN-2\n";
-#ifdef HARUKOTO_PERF03
-                perf03::mark(perf03::pinyinFile);
-#endif
-                if (bytes.compare(0, magic.size(), magic) != 0) throw std::runtime_error("unsupported pinyin header");
-                result->lexicon.reset(mpn_lexicon_create(bytes.data(), bytes.size()));
-                if (!result->lexicon) throw std::runtime_error("invalid native pinyin dictionary");
-#ifdef HARUKOTO_PERF03
-                perf03::mark(perf03::statistics);
-#endif
-            } else if (i == 2) result->words_ = japanese(bytes);
+            if (i == 2) result->words_ = japanese(bytes);
             else if (i == 3 && !result->conjugations_.load(bytes)) throw std::runtime_error("invalid conjugation dictionary");
         }
         // Frozen snapshots must be checkpointed standalone SQLite databases.
@@ -131,9 +150,12 @@ public:
         perf03::mark(perf03::japanese);
 #endif
         result->databasePath_ = std::filesystem::absolute(database);
-        for (const auto *suffix : {"-wal", "-shm", "-journal"})
-            if (std::filesystem::exists(std::filesystem::path(database.native() + std::filesystem::path(suffix).native())))
-                throw std::runtime_error("SQLite sidecar in base snapshot");
+        const auto rejectSidecars = [&database] {
+            for (const auto *suffix : {"-wal", "-shm", "-journal"})
+                if (std::filesystem::exists(std::filesystem::path(database.native() + std::filesystem::path(suffix).native())))
+                    throw std::runtime_error("SQLite sidecar in base snapshot");
+        };
+        rejectSidecars();
         result->evidence_.open(database);
 #ifdef HARUKOTO_PERF03
         perf03::mark(perf03::sqliteOpen);
@@ -142,6 +164,10 @@ public:
 #ifdef HARUKOTO_PERF03
         perf03::mark(perf03::integrity);
 #endif
+        if (pending.valid()) {
+            result->lexicon = pending.get(); // Propagate errors before publication.
+            rejectSidecars(); // Check again after waiting; this is not a directory lock.
+        }
         appendConjugationWords(result->conjugations_, result->words_);
         std::stable_sort(result->words_.begin(), result->words_.end(), [](const auto &a, const auto &b) { return a.weight > b.weight; });
         return result;

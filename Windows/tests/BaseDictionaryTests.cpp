@@ -11,8 +11,53 @@ static void check(const Snapshot &snapshot, MPNSession *session, const std::stri
     assert(snapshot.conjugations().findTrigger("english", "eat").size() == 1);
 }
 
+// No sleep or timing assumption: the public loader must only return after
+// both preparations have succeeded or their resources have been released.
+static void overlap(const std::filesystem::path &current, const std::filesystem::path &bad,
+                    const std::filesystem::path &replacement) {
+    const auto serial = Snapshot::load(current);
+    auto active = Snapshot::load(current, serial->generation(), Preparation::OverlapPinyin);
+    assert(active->generation() == serial->generation());
+    for (auto *snapshot : {serial.get(), active.get()}) {
+        auto input = snapshot->session(true);
+        assert(mpn_set_input(input.get(), "nihao"));
+        check(*snapshot, input.get(), "测试甲");
+    }
+    auto pending = active->session(true);
+    assert(mpn_set_input(pending.get(), "niha"));
+    const auto generation = manifestGeneration(bad);
+    std::string rejection;
+    try {
+        active = Snapshot::load(bad, generation, Preparation::OverlapPinyin);
+    } catch (const std::runtime_error &error) {
+        rejection = error.what();
+    }
+    assert(!rejection.empty() && active->generation() == serial->generation());
+    assert(mpn_key(pending.get(), 'o'));
+    check(*active, pending.get(), "测试甲");
+    // Check in this process before shutdown can mask leaked worker handles.
+    const auto unlocked = [&](const char *name) {
+        const HANDLE file = CreateFileW((bad / name).c_str(), GENERIC_READ | GENERIC_WRITE,
+                                        0, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+        assert(file != INVALID_HANDLE_VALUE);
+        CloseHandle(file);
+    };
+    unlocked("base-dictionary.json");
+    for (const auto *name : files) unlocked(name);
+    active = Snapshot::load(replacement, manifestGeneration(replacement), Preparation::OverlapPinyin);
+    assert(active->generation() != serial->generation());
+    auto next = active->session(true);
+    assert(mpn_set_input(next.get(), "nihao"));
+    check(*active, next.get(), "测试乙");
+    std::cout << rejection << '\n';
+}
+
 int wmain(int argc, wchar_t **argv) {
     try {
+        if (argc == 5 && std::wstring(argv[1]) == L"--overlap") {
+            overlap(argv[2], argv[3], argv[4]);
+            return 0;
+        }
         if (argc == 3 && std::wstring(argv[1]) == L"--hold") {
             auto snapshot = Snapshot::load(argv[2]);
             std::cout << "ready" << std::endl;

@@ -99,6 +99,52 @@ class NativeTests(unittest.TestCase):
                     path.write_bytes(original); self.update_hash(name)
         self.run_checker()
 
+    def test_overlapped_preparation_is_all_or_nothing(self):
+        source = self.root / 'source-b'
+        fixture(source, '乙')
+        replacement = self.root / 'replacement'
+        bundle.create(source, replacement, '1.2.4')
+        # Only the collation of this three-row test index differs. Its SQLite
+        # header, schema, evidence query and quick_check are all still valid.
+        # A full integrity_check with standard NOCASE must reject it.
+        name = 'language-evidence.sqlite'
+        path = self.snapshot / name
+        with closing(sqlite3.connect(path)) as db:
+            db.create_collation('NOCASE', lambda a, b: (a < b) - (a > b))
+            db.executescript("""
+                CREATE TABLE probe(k TEXT);
+                INSERT INTO probe VALUES ('a'), ('b'), ('c');
+                CREATE INDEX probe_index ON probe(k COLLATE NOCASE);
+            """)
+        with closing(sqlite3.connect(path)) as db:
+            self.assertEqual(db.execute("SELECT hans FROM lexicon WHERE reading='nihao'").fetchone(), ('测试甲',))
+            self.assertEqual(db.execute('PRAGMA quick_check').fetchall(), [('ok',)])
+            self.assertNotEqual(db.execute('PRAGMA integrity_check').fetchall(), [('ok',)])
+        self.update_hash(name)
+        current = self.root / 'current'
+        bundle.create(self.root / 'source', current, '1.2.3')
+
+        def rejected(reason):
+            bundle.verify(self.snapshot)
+            self.assertIn(reason, self.run_checker(valid=False))  # Serial control.
+            result = subprocess.run([str(READER), '--overlap', str(current), str(self.snapshot), str(replacement)],
+                                    capture_output=True, encoding='utf-8', timeout=30)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn(reason, result.stdout)
+
+        rejected('integrity')
+        with closing(sqlite3.connect(path)) as db:
+            db.execute('REINDEX probe_index')
+            db.commit()
+            self.assertEqual(db.execute('PRAGMA integrity_check').fetchall(), [('ok',)])
+        self.update_hash(name)
+        self.run_checker()
+        # The opposite failure must also unwind a successful SQLite preparation.
+        pinyin = self.snapshot / 'native-pinyin.tsv'
+        pinyin.write_bytes(b'MEOWPUUT-PINYIN-2\ninvalid row\n')
+        self.update_hash(pinyin.name)
+        rejected('pinyin')
+
     def test_aliases_unicode_and_trailing_fields_are_not_skipped(self):
         path = self.snapshot / 'japanese.tsv'
         for bad in (b'ai,INVALID|ok|8500\n', b'ai,|ok|8500\n', b'ai|ok|8500|\n', b'ai|\xff|8500\n',

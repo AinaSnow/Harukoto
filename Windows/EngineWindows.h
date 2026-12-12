@@ -84,9 +84,13 @@ public:
         else if (!memory.empty()) result->memory_ = std::make_shared<MemoryMirror>(memory);
 #ifdef HARUKOTO_PERF03
         perf03::mark(perf03::mirror);
+        // PERF-03 measures sequential stage deltas; retain its serial baseline.
+        constexpr auto preparation = base_dictionary::Preparation::Serial;
+#else
+        constexpr auto preparation = base_dictionary::Preparation::OverlapPinyin;
 #endif
-        result->base_ = reuseBase ? std::move(reuseBase)
-            : std::shared_ptr<const base_dictionary::Snapshot>(base_dictionary::Snapshot::load(folder));
+        if (reuseBase) result->base_ = std::move(reuseBase);
+        else result->base_ = base_dictionary::Snapshot::load(folder, {}, preparation);
         result->words_ = result->base_->words();
 #ifdef HARUKOTO_PERF03
         perf03::mark(perf03::base);
