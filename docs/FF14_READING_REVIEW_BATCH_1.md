@@ -45,3 +45,15 @@
 - 首轮运行 python scripts/build-ff14-full.py .build/ff14-full-sources Resources/DictionaryPackages/ff14/catalog.json .build/ff14-candidate-1。再用 python scripts/audit-ff14-readings.py .build/ff14-full-sources .build/windows/ime/native-pinyin.tsv --write-overrides --bundle .build/ff14-candidate-1 检查常用词冲突、人工行保留；该步骤会重写审计表与文档，**不要在主树上试**。改用新输出名再构建，并做前后差分。
 - 对两版 entries 按 id 关联，断言集合相同，未批准 ID 整条相同；批准 ID 仅允许 pinyin_review 与 triggers.pinyin 变动，新值等于表中已批准读音，不允许有意外 dropped_triggers，给两个水晶都 ID 各做一次断言。ff14-words.txt 对应行和完整包的直接触发逐条核对。若只批准首批 4 ID，应只见 4 条记录改变、3 个新拼音键、0 条增删。其他触发顺序和拼写不应变。
 - 现有 ff14_full_production、cn10_context 读取源码相对路径 Resources/DictionaryPackages/ff14/full，不能只给旁路目录就称已测新版。须在**隔离副本内**把候选包置于该相对路径，核对候选文本哈希，再运行 ctest --test-dir .build/windows/msvc -C Release --no-tests=error -R "^(ff14_full_production|cn10_context|chinese_evaluation_probe)$"；此步骤不替代全量回归。对照评测可显式给 scripts/evaluate-chinese.py 的 --ff14 指定候选包 manifest.json，分 tuned、holdout 运行，逐条差分只由程序做，独立集不输出明细。
+
+### 只读比对工具（不批准读音）
+
+有了独立保存的基线包、候选包及维护者逐项确认的清单后，可运行 [check-ff14-reading-diff.py](../scripts/check-ff14-reading-diff.py)。每项单独提供 `--allow 精确ID 完整中文名 旧拼音键 新拼音键`，不要从候选包反推允许清单。以下为合成示例，不是对真实词条的批准：
+
+```powershell
+python -B -X utf8 scripts/check-ff14-reading-diff.py .build/before .build/after --allow item-1 石长 shizhang shichang
+```
+
+- 仅适用于同一清单、同版同源、每条只有一个自动拼音且没有别名的整键替换。一个读音涉及多个 ID 时，重复传入 `--allow`；不接受通配符。工具不改包、修订表或审查状态。
+- 检查每条审计记录与导出词表行，要求仅批准 ID 的拼音键及其来源（auto → reviewed）改变；另核对修订数量和来源计数。其余同名词、触发顺序、其他字段与排除项不得变。失败会返回非零退出码。
+- 用 `python -B -X utf8 Windows/tests/test_japanese_ff14_full.py ReadingDiffTests` 只运行合成回归。差分通过不证明读音已获批准，也不替代包格式、实际排名、实机或全量测试。

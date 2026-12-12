@@ -20,6 +20,87 @@ if '--reader' in sys.argv:
 BUNDLE = ROOT / 'Resources/DictionaryPackages/ff14/full'
 
 
+class ReadingDiffTests(unittest.TestCase):
+    command = [sys.executable, '-B', '-X', 'utf8', str(ROOT / 'scripts/check-ff14-reading-diff.py')]
+
+    def test_explicit_scope_and_export(self):
+        # Synthetic same-name records with distinct IDs and distinct Japanese text.
+        # Neither approved changes nor test data are taken from a live package.
+        with tempfile.TemporaryDirectory() as tmp:
+            baseline, candidate = Path(tmp) / 'a', Path(tmp) / 'b'
+            baseline.mkdir()
+            candidate.mkdir()
+
+            def emit(root, changed=(), *, extra=False, missing=False, dropped=False, word_error=False):
+                entries = []
+                lines = ['# 合成词表']
+                for n in range(1, 4 if extra else 3):
+                    reading = 'shichang' if n in changed else 'shizhang'
+                    row = dict(id=f'item-{n}', zh_cn='石长', ja=f'石{n}', kana='', english='stone',
+                               pinyin_review='reviewed' if n in changed else 'auto',
+                               triggers=dict(pinyin=[reading], english=['stone']))
+                    if dropped and n == 1:
+                        row['dropped_triggers'] = {'pinyin': row['triggers'].pop('pinyin')}
+                        row['triggers']['pinyin'] = []
+                    if not (missing and n == 2):
+                        entries.append(row)
+                        lines.append(f'石{n} | - | chinese: 石长 | pinyin: {reading} | english: stone')
+                if word_error:
+                    lines.pop()
+                (root / 'ff14-words.txt').write_text('\n'.join(lines) + '\n', encoding='utf-8')
+
+                def write(name, obj):
+                    (root / name).write_text(json.dumps(obj, ensure_ascii=False), encoding='utf-8')
+
+                write('manifest.json', dict(format=1, id='harukoto-ff14', name='合成词表', version='0.5.0',
+                                            words='ff14-words.txt', source='test', license='test'))
+                write('source-checks.json', {'cn_revision': 'fixture'})
+                write('reviewed-source.json', dict(format='ff14-bulk-audit-v1', entries=entries))
+                counts = {}
+                for row in entries:
+                    key = row['pinyin_review']
+                    counts[key] = counts.get(key, 0) + 1
+                write('coverage.json', dict(total_records=len(entries), reading_overrides=len(changed),
+                                            trigger_rows=len(entries) * 2, pinyin_review=counts))
+
+            one = ['--allow', 'item-1', '石长', 'shizhang', 'shichang']
+            both = one + ['--allow', 'item-2', *one[2:]]
+
+            def check(ok, args=one):
+                result = subprocess.run([*self.command, baseline, candidate, *args], capture_output=True,
+                                        encoding='utf-8', timeout=10)
+                self.assertEqual(result.returncode, 0 if ok else 1, result.stderr)
+                if not ok:
+                    self.assertIn('读音差分拒绝', result.stderr)
+
+            emit(baseline)
+            emit(candidate, [1])
+            check(True)
+            for args in (one * 2, ['--allow', '*', *one[2:]], ['--allow', 'item-3', *one[2:]],
+                         ['--allow', 'item-1', '错名', *one[3:]], [*one[:3], 'wrong', one[-1]],
+                         [*one[:4], 'wrong']):
+                check(False, args)
+            emit(candidate, [1, 2])
+            check(False)
+            check(True, both)
+            for options in ({'extra': True}, {'missing': True}, {'dropped': True}, {'word_error': True}):
+                emit(candidate, [1], **options)
+                check(False)
+            emit(candidate, [1])
+            coverage = candidate / 'coverage.json'
+            counts = json.loads(coverage.read_text(encoding='utf-8'))
+            counts['reading_overrides'] = 0
+            coverage.write_text(json.dumps(counts), encoding='utf-8')
+            check(False)
+            emit(candidate, [1])
+            words = candidate / 'ff14-words.txt'
+            words.write_text(words.read_text(encoding='utf-8').replace('shichang', 'shizhang'), encoding='utf-8')
+            check(False)
+            emit(candidate, [1])
+            (candidate / 'source-checks.json').write_text('{}', encoding='utf-8')
+            check(False)
+
+
 class FullFF14Tests(unittest.TestCase):
     def test_coverage_and_every_exported_row(self):
         report = json.loads((BUNDLE / 'coverage.json').read_text(encoding='utf-8'))
