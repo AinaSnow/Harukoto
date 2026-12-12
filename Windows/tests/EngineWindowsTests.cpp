@@ -5,7 +5,9 @@
 #include <cassert>
 #include <future>
 #include <iostream>
+#include <sstream>
 #include <thread>
+#include <tuple>
 using namespace harukoto::engine;
 static bool writable(const std::filesystem::path &path) {
     const auto handle = CreateFileW(path.c_str(), GENERIC_WRITE, FILE_SHARE_READ, nullptr, OPEN_EXISTING, 0, nullptr);
@@ -512,6 +514,99 @@ static void personalUpdates(const WindowsDictionary &dictionary,const std::files
     verify(learned,hour,Build::Cached);
 }
 
+// Reproduce the pre-PERF-05b concatenate + stable sort and byte framing
+// independently of the optimized reader, merge and incremental hash.
+static void checkTheme(const WindowsDictionary &dictionary,const std::string &generation,
+                       const std::string &personal,const std::string &theme) {
+    auto expected=dictionary.base().words();
+    const auto append=[&](const std::string &data,bool themed) {
+        std::istringstream rows(data);
+        for(auto &word:readJapaneseWords(rows)) {
+            word.theme=themed;
+            expected.push_back(std::move(word));
+        }
+    };
+    append(personal,false); append(theme,true);
+    std::stable_sort(expected.begin(),expected.end(),[](const auto &a,const auto &b){ return a.weight>b.weight; });
+    assert(dictionary.words().size()==expected.size());
+    const auto fields=[](const JapaneseWord &w) {
+        return std::tie(w.reading,w.text,w.weight,w.kana,w.source,w.chinese,w.theme);
+    };
+    const auto hash=personal.empty() ? std::string{} : base_dictionary::sha256(personal);
+    assert(dictionary.identity()==dataIdentity(dictionary.base().generation(),generation,hash));
+    std::string framed;
+    const auto field=[&](const std::string &s){ framed+=std::to_string(s.size())+":"+s; };
+    field(dictionary.base().generation()); field(generation); field(hash);
+    for(size_t i=0;i<expected.size();++i) {
+        const auto &w=expected[i];
+        assert(fields(dictionary.words()[i])==fields(w));
+        field(w.reading); field(w.text); field(std::to_string(w.weight));
+        field(w.kana); field(w.source); field(w.chinese); field(w.theme ? "1" : "0");
+    }
+    assert(dictionary.generation()==base_dictionary::sha256(framed));
+}
+
+static void themeSwitch(const WindowsDictionary &initial,const std::filesystem::path &root) {
+    const auto personal=root/"personal.tsv";
+    const auto write=[](const std::filesystem::path &path,const std::string &bytes) {
+        std::ofstream file(path,std::ios::binary); file<<bytes; assert(file);
+    };
+    const auto publish=[&](const std::string &gen,const std::string &rows) {
+        std::filesystem::create_directories(root/gen);
+        write(root/gen/"enabled.tsv",rows);
+        write(root/"CURRENT",gen);
+    };
+    const auto load=[&](const std::filesystem::path &profile) {
+        return WindowsDictionary::load({},root,profile,{},initial.baseSnapshot(),initial.memoryMirror());
+    };
+    // The test base has two abc rows at 5000. Personal rows arrive unsorted,
+    // and theme duplicates must survive even when the display collapses them.
+    const std::string a(32,'a'), b(32,'b'), c(32,'c');
+    const std::string own="abc|個人甲|5000||english|\nlo|下|1||english|\n"
+                          "hi|上|10000||english|\nabc|個人乙|5000||english|\n";
+    const std::string ties="abc|主題甲|5000||english|\nabc|主題乙|5000||english|\nabc|主題甲|5000||english|\n";
+    const auto first=ties+"testtheme|旧版| +09000|きゅうばん|english|旧主题\n";
+    const auto second=ties+"testtheme|新版|9000|しんばん|english|新主题";
+    publish(a,first); write(personal,own);
+    const auto old=load(personal);
+    assert(old->baseSnapshot()==initial.baseSnapshot());
+    checkTheme(*old,a,own,first);
+    directComparison(old,"abc",true);
+    Peer peer(old);
+    publish(b,ties+"broken\n");
+    bool failed=false;
+    try { load(personal); } catch(const std::runtime_error &) { failed=true; }
+    assert(failed);
+    const auto pending=peer.query("testtheme");
+    assert(pending->dictionary==old && contains(old->query(pending),"旧版"));
+    publish(b,second);
+    const auto next=load(personal);
+    checkTheme(*next,b,own,second);
+    assert(next->identity()!=old->identity() && next->generation()!=old->generation());
+    peer.server.setDictionary(next,next->identity());
+    bool refused=false;
+    try { next->query(pending); } catch(const std::invalid_argument &) { refused=true; }
+    assert(refused);
+    const auto pinned=pending->dictionary->query(pending);
+    assert(pinned.identity==old->identity() && contains(pinned,"旧版") && !contains(pinned,"新版"));
+    assert(peer.server.complete(pending,pinned,1).response);
+    auto refresh=peer.frame(Kind::Key); refresh.payload=encodePayload(KeyMessage{KeyAction::Refresh,0,true});
+    const auto fresh=peer.server.receive(refresh,2,100).work;
+    assert(fresh && fresh->dictionary==next);
+    const auto page=next->query(fresh);
+    assert(page.identity==next->identity() && contains(page,"新版") && !contains(page,"旧版"));
+    assert(peer.server.complete(fresh,page,3).response);
+    assert(peer.server.complete(pending,pinned,4).reason==ServerConnection::Reason::Stale);
+    // A faulty publisher reusing CURRENT cannot hide a change to frozen rows.
+    publish(b,first);
+    const auto reused=load(personal);
+    assert(reused->identity()==next->identity() && reused->generation()!=next->generation());
+    checkTheme(*reused,b,own,first);
+    publish(c,"");
+    checkTheme(*load({}),c,"","");
+    checkTheme(*load(personal),c,own,"");
+}
+
 int main(int argc,char **argv) {
     try {
         assert(argc==5);
@@ -524,6 +619,7 @@ int main(int argc,char **argv) {
         ServerConnection::Ticket retained;
         {
             auto old=WindowsDictionary::load(first,theme,personal); weak=old;
+            themeSwitch(*old,personal.parent_path()/"perf05b-themes");
             personalUpdates(*old,personal.parent_path()/"perf04-personal.tsv");
             const auto memory=personal.parent_path()/"perf04.tsv";
             learningRefresh(WindowsDictionary::load(first,theme,personal,memory,old->baseSnapshot()),memory);

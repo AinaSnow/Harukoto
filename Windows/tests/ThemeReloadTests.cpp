@@ -3,8 +3,66 @@
 #include <cassert>
 #include <chrono>
 #include <iostream>
+#include <tuple>
 
 struct ThemeReloadTests {
+    // Before PERF-05b a validated theme went through the generic stable reader.
+    // Compare all fields in order, not only the displayed (deduplicated) choices.
+    static void comparePackage(const JapanesePackageSnapshot &snapshot, std::istream &rows) {
+        const auto reference = readJapaneseWords(rows);
+        assert(snapshot.words.size() == reference.size());
+        const auto fields = [](const JapaneseWord &w) {
+            return std::tie(w.reading, w.text, w.weight, w.kana, w.source, w.chinese);
+        };
+        for (size_t i = 0; i < reference.size(); ++i)
+            assert(snapshot.words[i].theme && fields(snapshot.words[i]) == fields(reference[i]));
+    }
+    static void packageFormat(const std::filesystem::path &root) {
+        const std::string gen = "0123456789abcdef0123456789abcdef";
+        std::filesystem::create_directories(root / gen);
+        const auto file = root / gen / "enabled.tsv";
+        const std::string first = "riben|日本| +05000|にほん|pinyin|\n";
+        std::string wide;
+        for (int i = 0; i < 128; ++i) wide += "𠮷";
+        // Separate aliases and duplicate rows are legal. Comma lists are only
+        // legal in the base reader. A terminal newline is not required.
+        const auto good = first + "nihon|日本|5000|にほん|english|日本\n" + first +
+            std::string(256, 'a') + "|" + wide + "|10000||english|\n" +
+            "aa|一|0001|いち|pinyin|一";
+        write(file, good);
+        for (const auto &bad : {gen.substr(1), gen + "\n", std::string("0123456789ABCDEF0123456789ABCDEF")}) {
+            write(root / "CURRENT", bad);
+            assert(!readJapanesePackageSnapshot(root));
+        }
+        write(root / "CURRENT", gen);
+        const auto snapshot = readJapanesePackageSnapshot(root);
+        assert(snapshot && snapshot->generation == gen && snapshot->words.size() == 5);
+        std::istringstream rows(good);
+        comparePackage(*snapshot, rows);
+        assert(snapshot->words[1].reading == "riben" && snapshot->words[1].weight == 5000 &&
+               snapshot->words[1].chinese.empty() && snapshot->words[2].reading == "nihon" &&
+               snapshot->words[3].reading == "riben");
+        const auto sorted = first + "nihon|日本|5000|にほん|english|日本\n" + first + "aa|一|1||pinyin|\n";
+        write(file, sorted);
+        const auto ordered = readJapanesePackageSnapshot(root);
+        assert(ordered && ordered->words.size() == 4);
+        std::istringstream sortedRows(sorted);
+        comparePackage(*ordered, sortedRows);
+        const std::vector<std::string> invalid{
+            "\n", "#comment\n", "a|字|1||english|", std::string(257, 'a') + "|字|1||english|",
+            "aa,bb|字|1||english|", "aA|字|1||english|", "aa||1||english|", "aa|字|1||english",
+            "aa|字|1||english||", "aa|字|1||english|\r\n", "aa|字|\t1||english|",
+            "aa|字|1 ||english|", "aa|字|+||english|", "aa|字|0||english|", "aa|字|-1||english|",
+            "aa|字|10001||english|", "aa|字|4294967297||english|", std::string("aa|字|1") + '\0' + "||english|",
+            "aa|字|1|||", "aa|字|1||other|", "aa|字|1|ア|english|", "aa|\xed\xa0\x80|1||english|",
+            "aa|字|1||english|\xf0\x80\x80\x80", "aa|字|1||english|" + std::string(129, 'a'),
+            "aa|" + wide + "a|1||english|", "aa|字|" + std::string(4096, '0') + "1||english|"
+        };
+        for (const auto &bad : invalid) {
+            write(file, first + bad);
+            assert(!readJapanesePackageSnapshot(root)); // never accept a valid prefix
+        }
+    }
     static void cleanupThread() {
         const auto caller = GetCurrentThreadId();
         for (int i = 0; i < 64; ++i) {
@@ -85,6 +143,10 @@ struct ThemeReloadTests {
     static void bulk(const std::filesystem::path &root, const std::filesystem::path &lexiconRoot, const std::filesystem::path &personalPath) {
         auto snapshot = readJapanesePackageSnapshot(root); assert(snapshot && snapshot->words.size() > 100000);
         const auto enabled = snapshot->generation;
+        {
+            std::ifstream rows(root / enabled / "enabled.tsv", std::ios::binary); assert(rows);
+            comparePackage(*snapshot, rows);
+        }
         const std::string disabled(32, 'b');
         std::filesystem::create_directories(root / disabled);
         write(root / disabled / "enabled.tsv", "");
@@ -147,6 +209,7 @@ struct ThemeReloadTests {
     static void run() {
         const auto root = std::filesystem::temp_directory_path() / ("harukoto-reload-" + std::to_string(GetCurrentProcessId()) + "-" + std::to_string(GetTickCount64()));
         std::filesystem::create_directories(root);
+        packageFormat(root / "format");
         const std::vector<JapaneseWord> base{{"coffee", "コーヒー", 5000, "こーひー", "english", "咖啡"}};
         auto active = base;
         ThemeReload reload(root, base, "");

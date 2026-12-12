@@ -7,7 +7,9 @@
 #include "PersonalDictionary.h"
 #include "EngineIdentity.h"
 #include "EngineMemory.h"
+#include <algorithm>
 #include <chrono>
+#include <iterator>
 #include <mutex>
 
 namespace harukoto::engine {
@@ -96,6 +98,7 @@ public:
         perf03::mark(perf03::base);
 #endif
         std::string themeGeneration, personalHash;
+        const auto baseSize = result->words_.size();
         if (!personal.empty()) {
             auto source = readPersonalDictionary(personal, true, {});
             if (!source) throw std::runtime_error("invalid personal dictionary");
@@ -105,16 +108,30 @@ public:
 #ifdef HARUKOTO_PERF03
         perf03::mark(perf03::personal);
 #endif
+        const auto prefixSize = result->words_.size();
         if (!themes.empty()) {
             auto source = readJapanesePackageSnapshot(themes);
             if (!source) throw std::runtime_error("invalid theme snapshot");
-            themeGeneration = source->generation;
-            result->words_.insert(result->words_.end(), source->words.begin(), source->words.end());
+            themeGeneration = std::move(source->generation);
+            result->words_.insert(result->words_.end(), std::make_move_iterator(source->words.begin()),
+                                  std::make_move_iterator(source->words.end()));
         }
 #ifdef HARUKOTO_PERF03
         perf03::mark(perf03::theme);
 #endif
-        std::stable_sort(result->words_.begin(), result->words_.end(), [](const auto &a, const auto &b) { return a.weight > b.weight; });
+        // Base and theme snapshots are already in stable descending weight order.
+        // Only personal rows arrive in file order. Stable merges keep all ties
+        // in base, personal, theme order, including the row order in the digest.
+        auto &words = result->words_;
+        const auto personalBegin = words.begin() + baseSize;
+        const auto themeBegin = words.begin() + prefixSize;
+        const auto heavier = [](const auto &a, const auto &b) { return a.weight > b.weight; };
+        if (personalBegin != themeBegin) {
+            std::stable_sort(personalBegin, themeBegin, heavier);
+            std::inplace_merge(words.begin(), personalBegin, themeBegin, heavier);
+        }
+        if (themeBegin != words.end())
+            std::inplace_merge(words.begin(), themeBegin, words.end(), heavier);
 #ifdef HARUKOTO_PERF03
         perf03::mark(perf03::sort);
 #endif
