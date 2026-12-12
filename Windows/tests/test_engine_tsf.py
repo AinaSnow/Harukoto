@@ -149,6 +149,16 @@ with tempfile.TemporaryDirectory(prefix='harukoto-engine-tsf-') as temporary:
     personal.write_text('testcoffee|珈琲|5000|こーひー|english|咖啡\n', encoding='utf-8')
     other.write_text('testcoffee|珈琲|5100|こーひー|english|咖啡\n', encoding='utf-8')
     only = os.environ.get('HARUKOTO_ENGINE_TSF_ONLY')  # Development: run one phase.
+    if only in (None, 'mixed-page'):
+        package, enabled, disabled = root / 'package', root / 'enabled', root / 'disabled'
+        shutil.copytree(ROOT / 'Resources/DictionaryPackages/example', package)
+        (package / 'words.txt').write_text('# 合成試験\n' + ''.join(
+            f'合成試験{i} | - | pinyin: wozaiditieshang\n' for i in range(130)), encoding='utf-8')
+        change(enabled, 'import', package / 'manifest.json')
+        change(enabled, 'enable', 'harukoto-example')
+        shutil.copytree(enabled, disabled)
+        change(disabled, 'disable', 'harukoto-example')
+        subprocess.run([str(reader), 'mixed-page', str(base), str(enabled), str(disabled)], check=True, timeout=120)
     if only in (None, 'unit'):
         subprocess.run([str(reader), 'unit', str(base), str(themes), str(personal), str(other), str(host)],
                        check=True, timeout=300)

@@ -590,6 +590,20 @@ static void themeSwitch(const WindowsDictionary &initial,const std::filesystem::
     const auto pinned=pending->dictionary->query(pending);
     assert(pinned.identity==old->identity() && contains(pinned,"旧版") && !contains(pinned,"新版"));
     assert(peer.server.complete(pending,pinned,1).response);
+    const auto staleCursor=[&](KeyAction action,const std::string &identity) {
+        auto request=peer.frame(Kind::Key); request.payload=encodePayload(KeyMessage{action,0,true});
+        const auto result=peer.server.receive(request,2,100);
+        CandidatePage declined;
+        assert(result.status==ServerConnection::Status::Reply && !result.work && result.response);
+        assert(decodePayload(result.response->payload,declined) && declined.input=="testtheme");
+        assert(declined.behind && declined.identity==identity && declined.words.empty() && !declined.more);
+        const auto replay=peer.server.receive(request,2,100);
+        assert(replay.status==ServerConnection::Status::Replay && replay.response->payload==result.response->payload);
+    };
+    staleCursor(KeyAction::PageNext,next->identity());
+    auto select=peer.frame(Kind::Select);
+    select.payload=encodePayload(Selection{pending->request.id.request,pinned.words.front().id});
+    assert(peer.server.receive(select,2,100).reason==ServerConnection::Reason::Candidate);
     auto refresh=peer.frame(Kind::Key); refresh.payload=encodePayload(KeyMessage{KeyAction::Refresh,0,true});
     const auto fresh=peer.server.receive(refresh,2,100).work;
     assert(fresh && fresh->dictionary==next);
@@ -601,6 +615,20 @@ static void themeSwitch(const WindowsDictionary &initial,const std::filesystem::
     publish(b,first);
     const auto reused=load(personal);
     assert(reused->identity()==next->identity() && reused->generation()!=next->generation());
+    peer.server.setDictionary(reused,reused->identity());
+    staleCursor(KeyAction::PageNext,reused->identity());
+    staleCursor(KeyAction::PagePrevious,reused->identity());
+    // An idle client must not keep a retired dictionary alive.
+    auto transient = load(personal);
+    std::weak_ptr<const WindowsDictionary> retired = transient;
+    Peer idle(transient);
+    {
+        const auto query = idle.query("testtheme");
+        assert(idle.server.complete(query, transient->query(query), 1).response);
+    }
+    transient.reset();
+    idle.server.setDictionary(next,next->identity());
+    assert(retired.expired());
     checkTheme(*reused,b,own,first);
     publish(c,"");
     checkTheme(*load({}),c,"","");

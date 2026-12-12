@@ -833,8 +833,7 @@ public:
                 const bool next = key == VK_NEXT || key == VK_OEM_PLUS;
                 if (!next && page) --page;
                 if (next) {
-                    if (!conjugationPanel.active() && (page + 1) * pageSize >= candidateCount()) expandCandidates();
-                    if ((page + 1) * pageSize < candidateCount()) ++page;
+                    advanceCandidatePage();
                 }
                 highlighted = 0;
                 *eaten = TRUE;
@@ -855,8 +854,7 @@ public:
                 } else if (highlighted + 1 < count) {
                     ++highlighted;
                 } else {
-                    if (!conjugationPanel.active() && (page + 1) * pageSize >= candidateCount()) expandCandidates();
-                    if ((page + 1) * pageSize < candidateCount()) { ++page; highlighted = 0; }
+                    advanceCandidatePage();
                 }
                 *eaten = TRUE;
             } else {
@@ -882,8 +880,7 @@ public:
                 delivery->pump();
             }
             if (activeContext == context && session && delivery && delivery->queue.canDeliver()) {
-                updatePopup();
-                syncComposition();
+                updateCandidateDisplay();
             }
             const auto boundaryNow = GetTickCount64();
             pollEngineUpgrade(boundaryNow, engineClient.standby() != nullptr);
@@ -1499,15 +1496,20 @@ private:
         return true;
     }
 
-    void resetCandidates() {
-        engineChosenWords = false;
+    void resetEngineChoices() {
+        ++candidateDisplayEpoch;
         engineChoicesActive = false;
         engineExpansionRound = 0;
         engineMorePages = false;
         engineFetchedMaxRound = 0;
-        engineDeferred = false;
+        engineDeferred = engineRelisting = false;
         for (auto &r : engineExtraRounds) r.clear();
         engineClient.cancel();
+    }
+
+    void resetCandidates() {
+        engineChosenWords = false;
+        resetEngineChoices();
         engineClient.boundary();
         numberInput.clear();
         composedReading.clear(); composedText.clear(); composedSegments = 0;
@@ -1535,13 +1537,7 @@ private:
     }
 
     void refreshCandidates(bool allowEngine = false) {
-        engineClient.cancel();
-        engineChoicesActive = false;
-        engineExpansionRound = 0;
-        engineMorePages = false;
-        engineFetchedMaxRound = 0;
-        engineDeferred = false;
-        for (auto &r : engineExtraRounds) r.clear();
+        resetEngineChoices();
         conjugationPanel.clear();
         page = highlighted = 0;
         if (!*mpn_input(session)) {
@@ -1715,8 +1711,28 @@ private:
 #ifdef HARUKOTO_PERF04_CLIENT
         perf04_client::sending();
 #endif
-        engineClient.send(mpn_input(session), simplified, now, std::move(settings));
-        return true;
+        return engineClient.send(mpn_input(session), simplified, now, std::move(settings));
+    }
+    // A continuation can no longer reproduce the prefix. Discard every
+    // visible and prefetched row before asking once for a complete list.
+    // Driver has paged, so the next same-reading request is Set, not Refresh.
+    void relistEngine(const std::string &input) {
+        // Retire interaction immediately; hold the service's COM reference
+        // until the normal display boundary, outside the paging operation.
+        relistInline = inlineWanted();
+        if (candidateElement) candidateElement->owner = nullptr;
+        popupIndices.clear();
+        popupForeground = nullptr;
+        choices.clear();
+        page = highlighted = 0;
+        if (engineRelisting) {
+            engineClient.decline("page_changed");
+            refreshCandidates();
+            return;
+        }
+        resetEngineChoices();
+        engineRelisting = true;
+        if (!engineClient.send(input, simplified, GetTickCount64(), engineSent)) refreshCandidates();
     }
     // Takes the engine's reply when it has arrived. True when the list
     // changed: the engine's, or the in-process one after a failure.
@@ -1743,6 +1759,9 @@ private:
 #ifdef HARUKOTO_PERF02
         if (probeCollected) probeCollected();
 #endif
+        if (fetched.cursorLost) { relistEngine(input); return true; }
+        ++candidateDisplayEpoch;
+        engineRelisting = false;
         if (fetched.behind) { engineClient.behind(engineSent, now); refreshCandidates(); return true; }
         // Step 6d: in full-lexicon mode verify identity matches local data; in
         // step 7d thin-client mode the engine's own identity is authoritative.
@@ -1828,8 +1847,7 @@ private:
             updated = !engineClient.pending() && !engineDeferred;
         }
         if (updated && activeContext && session && delivery && delivery->queue.canDeliver()) {
-            updatePopup();     // Our window, or the host's UI element (UI-less).
-            syncComposition(); // WIN-08: as after a key.
+            updateCandidateDisplay();
         }
         const auto now = GetTickCount64();
         if (engineClient.standby() && dictionaryBoundary() && !engineClient.pending())
@@ -1851,7 +1869,14 @@ private:
         return mpn_candidates_can_expand(session) != 0;
     }
 
-    void expandCandidates() {
+    void advanceCandidatePage() {
+        if (!conjugationPanel.active() && (page + 1) * pageSize >= candidateCount() && !expandCandidates()) return;
+        if ((page + 1) * pageSize < candidateCount()) { ++page; highlighted = 0; }
+    }
+
+    // False: the old cursor was rejected. Even a synchronous fallback
+    // delivers a new first page, never page two of that replacement.
+    bool expandCandidates() {
         const auto before = choices.size();
         if (engineChoicesActive) {
             const std::string input = mpn_input(session);
@@ -1867,7 +1892,8 @@ private:
 #ifdef HARUKOTO_PERF02
                     if (probeFetch) probeFetch(false);
 #endif
-                    if (!more || more->behind) {
+                    if (more && (more->cursorLost || more->behind)) { relistEngine(input); return false; }
+                    if (!more) {
                         engineMorePages = false;
                         break;
                     }
@@ -1888,7 +1914,7 @@ private:
                     roundWords.clear();
                 }
             }
-            return;
+            return true;
         }
         while (choices.size() == before && mpn_candidates_can_expand(session)) {
             mpn_expand_candidates(session);
@@ -1897,6 +1923,7 @@ private:
             }, chineseLocked);
             appendCandidateExpansion(session, choices, more);
         }
+        return true;
     }
 
     void finishCandidateText(std::wstring &text, size_t choice) {
@@ -2297,6 +2324,21 @@ private:
         return anchor;
     }
 
+    void updateCandidateDisplay() {
+        const auto epoch = ++candidateDisplayEpoch;
+        if (candidateElement && !candidateElement->owner) {
+            auto *context = activeContext;
+            endCandidateElement(); // May dispatch another key, focus change or a new reply.
+            if (epoch != candidateDisplayEpoch || activeContext != context || !session) return;
+        }
+        if (engineRelisting && engineClient.pending()) {
+            hideOwnWindow();
+            return; // Existing inline composition and selected prefix stay intact.
+        }
+        updatePopup();
+        if (epoch == candidateDisplayEpoch) syncComposition();
+    }
+
     void updatePopup() {
         if (!*mpn_input(session)) {
             endCandidateElement();
@@ -2465,11 +2507,11 @@ private:
         candidateElement = nullptr;
         candidateElementId = TF_INVALID_UIELEMENTID;
         shownTexts.clear();
+        element->owner = nullptr; // Even QueryInterface or EndUIElement can re-enter.
         if (ITfUIElementMgr *manager = uiElements()) {
             manager->EndUIElement(id);
             manager->Release();
         }
-        element->owner = nullptr;
         element->Release();
     }
 
@@ -2488,7 +2530,7 @@ private:
 
     bool inlineWanted() const {
         if (!session || !*mpn_input(session) || inlineSetting == inlineCompositionNever) return false;
-        return inlineSetting == inlineCompositionAlways || (candidateElement && !candidateShown);
+        return inlineSetting == inlineCompositionAlways || (engineRelisting ? relistInline : candidateElement && !candidateShown);
     }
 
     void releaseComposition() {
@@ -2641,6 +2683,9 @@ private:
     bool engineChoicesActive = false;
     bool engineMorePages = false;
     bool engineDeferred = false;
+    bool engineRelisting = false;
+    bool relistInline = false;
+    uint64_t candidateDisplayEpoch = 0;
     uint8_t engineExpansionRound = 0, engineFetchedMaxRound = 0;
     std::array<std::vector<harukoto::engine::Candidate>, 3> engineExtraRounds;
     static constexpr UINT_PTR EngineIdleTimerId = 0x32;

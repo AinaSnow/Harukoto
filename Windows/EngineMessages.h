@@ -58,8 +58,10 @@ constexpr size_t IdentitySize = 64;
 constexpr size_t MaxDecomposed = 4096;
 struct Opened { std::string identity; };
 static_assert(2 + 2 + IdentitySize == OpenedPayloadSize, "Opened payload layout");
-// behind (step 6b): the engine could not reach the client's memory state; no
-// candidates, the client lists in-process.
+// behind: no candidates. On the first page the engine could not reach the
+// client's memory state (step 6b). On a continuation the original snapshot
+// may also be unavailable: discard the prefix and relist before attributing
+// this to memory. Same flag, no change to the wire format.
 // identity (step 6d): the data identity of the dictionary that listed this
 // page; it changes when the engine adopts newly published data.
 // inspect (step 7c): reply to KeyAction::Inspect carrying decomposed words and

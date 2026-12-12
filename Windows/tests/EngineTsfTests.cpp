@@ -35,6 +35,7 @@ public:
     std::function<void(const engine::Frame &)> fault;
     std::function<void()> onDestroy;
     size_t exchanges = 0;
+    std::function<void(engine::CandidatePage &)> alterPage;
     uint64_t sequence_ = 0;
     HANDLE revoke_ = nullptr;
     explicit Loopback(std::shared_ptr<const WindowsDictionary> value, uint64_t seq = 0, HANDLE revoke = nullptr)
@@ -54,7 +55,8 @@ public:
         if (fault) fault(request);
         auto result = server.receive(wire(request), ep::now(), deadline);
         if (result.status == ServerConnection::Status::Scheduled) {
-            const auto page = dictionary->query(result.work);
+            auto page = dictionary->query(result.work);
+            if (alterPage) alterPage(page);
             result = server.complete(result.work, page, ep::now());
         }
         if (!result.response) throw std::runtime_error("loopback rejected");
@@ -63,6 +65,215 @@ public:
 };
 
 struct EngineTsfTest {
+    // Synthetic package makes the same reading occupy two round-zero
+    // protocol pages instead of one. After a reload an old offset can skip
+    // a whole expansion round even when the next reply is well formed.
+    static void mixedPage(const Data &data, const std::filesystem::path &disabled) {
+        using Action = engine::KeyAction;
+        using Dictionary = std::shared_ptr<const WindowsDictionary>;
+        const auto on = WindowsDictionary::load(data.base, data.themes);
+        const auto off = WindowsDictionary::load(data.base, disabled, {}, {}, on->baseSnapshot());
+        assert(on->identity() != off->identity());
+        const std::string reading = "wozaiditieshang";
+        Loopback *wire = nullptr;
+        auto start = [&](const Dictionary &dict, bool locked = false) {
+            auto s = thinService(data, true);
+            s->engineClient.enabled = true;
+            s->engineClient.factory = loopback(dict, &wire);
+            assert(mpn_set_input(s->session, reading.c_str()));
+            s->chineseLocked = locked;
+            if (locked) mpn_set_segment_context(s->session, "你好");
+            s->refreshCandidates(true);
+            assert(wire && s->engineClient.pending());
+            return s;
+        };
+        auto adopt = [&](const Dictionary &dict) {
+            wire->dictionary = dict;
+            wire->server.setDictionary(dict, dict->identity());
+        };
+        auto finish = [](Service &s) {
+            for (int i = 0; i < 3 && s.canExpandCandidates(); ++i) s.expandCandidates();
+            assert(!s.canExpandCandidates() && !s.engineClient.pending() && !s.localLexiconLoaded);
+            assert(!s.engineClient.stats.fallbacks && !s.engineClient.stats.memoryBehind);
+            return s.choices;
+        };
+        auto stable = [&](const Dictionary &dict, bool locked = false) {
+            auto s = start(dict, locked); serve(*s);
+            const auto first = s->choices;
+            return std::make_pair(first, finish(*s));
+        };
+        const auto enabled = stable(on), disabledList = stable(off), lockedList = stable(off, true);
+        assert(enabled.first.size() > engine::QueryPageSize && disabledList.first.size() < engine::QueryPageSize);
+        const auto identical = [](const auto &a, const auto &b) {
+            assert(same(a, b));
+            for (size_t i = 0; i < a.size(); ++i) {
+                assert(a[i].engineId == b[i].engineId && a[i].consumed == b[i].consumed);
+                assert(a[i].typo == b[i].typo && a[i].literalTail == b[i].literalTail && a[i].personal == b[i].personal);
+            }
+        };
+        const auto cleared = [](const Service &s) {
+            assert(s.choices.empty() && !s.page && !s.highlighted && !s.engineChoicesActive && !s.engineMorePages);
+            assert(!s.engineExpansionRound && !s.engineFetchedMaxRound && s.engineRelisting && s.engineClient.pending());
+            for (const auto &r : s.engineExtraRounds) assert(r.empty());
+        };
+        enum class Case { Disable, Enable, Locked, Legacy };
+        for (auto scenario : {Case::Disable, Case::Enable, Case::Locked, Case::Legacy}) {
+            const bool reverse = scenario == Case::Enable, locked = scenario == Case::Locked;
+            const auto &expected = locked ? lockedList : reverse ? enabled : disabledList;
+            auto s = start(reverse ? off : on, locked); serve(*s);
+            assert(s->canExpandCandidates());
+            s->page = (s->choices.size() - 1) / pageSize; s->highlighted = 1;
+            const auto sent = s->engineSent;
+            assert(sent.locked == locked && (!locked || !sent.context.empty()));
+            if (scenario == Case::Legacy) {
+                wire->alterPage = [&](engine::CandidatePage &page) {
+                    assert(!page.behind && !page.words.empty()); page.identity = off->identity();
+                };
+            } else adopt(reverse ? on : off);
+            s->expandCandidates(); cleared(*s);
+            if (scenario == Case::Legacy) { wire->alterPage = {}; adopt(off); }
+            bool reset = false;
+            wire->fault = [&](const engine::Frame &frame) {
+                engine::KeyMessage message;
+                assert(engine::decodePayload(frame.payload, message));
+                if (!reset) {
+                    assert(message.action == Action::Set && message.input == reading && message.extended);
+                    message.settings = sent;
+                    assert(engine::encodePayload(message) == frame.payload);
+                    reset = true;
+                }
+            };
+            serve(*s);
+            assert(reset && s->chineseLocked == locked && !s->engineRelisting && !s->page && !s->highlighted);
+            identical(expected.first, s->choices); identical(expected.second, finish(*s));
+        }
+
+        // Switch during the first fetch, or simulate an older host sending
+        // a nonempty PageNext with a different identity and no behind flag.
+        for (bool legacy : {false, true}) {
+            auto s = start(on);
+            bool changed = false;
+            wire->fault = [&](const engine::Frame &frame) {
+                engine::KeyMessage key;
+                assert(engine::decodePayload(frame.payload, key));
+                if (!changed && key.action == Action::PageNext) {
+                    changed = true;
+                    if (!legacy) adopt(off);
+                }
+            };
+            if (legacy) wire->alterPage = [&](engine::CandidatePage &page) {
+                if (changed) { assert(!page.behind && !page.words.empty()); page.identity = off->identity(); }
+            };
+            serve(*s); assert(changed); cleared(*s);
+            wire->alterPage = {}; adopt(off);
+            serve(*s); identical(disabledList.first, s->choices); identical(disabledList.second, finish(*s));
+        }
+        // A second lost cursor while relisting must terminate, not loop.
+        // Only a behind first page is charged to learning lag. Both use the
+        // isolated base for the existing in-process fallback.
+        for (bool lag : {false, true}) {
+            auto s = start(off); serve(*s);
+            assert(s->installFolder == data.base && s->dataRoot.empty());
+            if (lag) wire->alterPage = [](engine::CandidatePage &page) {
+                page.words.clear(); page.more = false; page.behind = true;
+            };
+            else adopt(on);
+            s->expandCandidates(); cleared(*s);
+            wire->fault = [&](const engine::Frame &frame) {
+                engine::KeyMessage key;
+                assert(engine::decodePayload(frame.payload, key));
+                if (key.action == Action::PageNext) adopt(off);
+            };
+            serve(*s);
+            assert(!s->engineClient.pending() && !s->engineRelisting && !s->engineChoicesActive && s->localLexiconLoaded);
+            assert(s->engineClient.stats.fallbacks == 1 && s->engineClient.stats.memoryBehind == (lag ? 1 : 0));
+            assert(s->engineClient.stats.reason == (lag ? "memory_behind" : "page_changed"));
+            assert(same(disabledList.first, s->choices));
+        }
+        {
+            auto s = start(off); serve(*s);
+            wire->fault = [](const auto &) { throw std::runtime_error("page unavailable"); };
+            s->expandCandidates();
+            assert(!s->engineClient.pending() && !s->engineRelisting && s->engineClient.stats.failures == 1);
+            identical(disabledList.first, s->choices);
+        }
+        // A has left the mailbox. Queue B *inside A's exchange*, then fail A:
+        // the dead worker cannot serve B, so the service must list B locally.
+        enum class Failure { Timeout, Reclaimed, RevokedTimeout, Cancelled };
+        for (auto failure : {Failure::Timeout, Failure::Reclaimed, Failure::RevokedTimeout, Failure::Cancelled}) {
+            ep::Handle revoked(CreateEventW(nullptr, TRUE, FALSE, nullptr)); assert(revoked);
+            auto s = start(on); serve(*s); adopt(off); s->expandCandidates(); cleared(*s);
+            wire->revoke_ = revoked.get();
+            bool dispatched = false;
+            wire->fault = [&](const engine::Frame &frame) {
+                engine::KeyMessage key;
+                assert(engine::decodePayload(frame.payload, key) && key.action == Action::Set && key.input == reading);
+                dispatched = true;
+                if (failure == Failure::Cancelled) {
+                    mpn_clear(s->session); s->resetCandidates();
+                } else {
+                    assert(mpn_set_input(s->session, "ni"));
+                    s->refreshCandidates(true);
+                    assert(s->engineClient.pending() && !s->engineRelisting && s->choices.empty());
+                    if (failure == Failure::Reclaimed || failure == Failure::RevokedTimeout) {
+                        assert(SetEvent(revoked.get()));
+                        if (failure == Failure::Reclaimed) throw std::runtime_error("reclaimed channel");
+                    }
+                }
+                throw tsf_engine::Timeout();
+            };
+            assert(s->engineClient.link()->pump() && dispatched);
+            const bool waiting = failure != Failure::Cancelled;
+            assert(s->deliverEngine() == waiting);
+            assert(!s->engineClient.pending() && !s->engineClient.link() && s->localLexiconLoaded == waiting);
+            if (waiting) {
+                assert(std::string(mpn_input(s->session)) == "ni" && !s->choices.empty() && s->choices.front().text == "你");
+                const auto &stats = s->engineClient.stats;
+                assert(stats.fallbacks == 1 && stats.failures == (failure == Failure::Timeout ? 1 : 0));
+                assert(stats.reclaimed == (failure == Failure::Timeout ? 0 : 1));
+                assert(stats.reason == (failure == Failure::Timeout ? "timeout" : "reclaimed"));
+            } else assert(s->choices.empty());
+        }
+        // The worker can be reclaimed while a lost-cursor reply waits for
+        // collection. A new Set must not be queued on the dead link.
+        {
+            ep::Handle revoked(CreateEventW(nullptr, TRUE, FALSE, nullptr)); assert(revoked);
+            auto s = start(on);
+            wire->revoke_ = revoked.get();
+            wire->fault = [&](const engine::Frame &frame) {
+                engine::KeyMessage key;
+                assert(engine::decodePayload(frame.payload, key));
+                if (key.action == Action::PageNext) adopt(off);
+            };
+            assert(s->engineClient.link()->pump() && SetEvent(revoked.get()));
+            assert(s->deliverEngine() && !s->engineClient.pending() && !s->engineClient.link());
+            assert(s->engineClient.stats.reclaimed == 1 && !s->engineClient.stats.failures);
+            assert(s->localLexiconLoaded && same(disabledList.first, s->choices));
+        }
+        // Revoke during the synchronous continuation: the immediately
+        // available local replacement must still be shown on its first page.
+        {
+            ep::Handle revoked(CreateEventW(nullptr, TRUE, FALSE, nullptr)); assert(revoked);
+            auto s = start(off); serve(*s); adopt(on);
+            wire->revoke_ = revoked.get();
+            wire->fault = [&](const auto &) { assert(SetEvent(revoked.get())); };
+            s->page = (s->choices.size() - 1) / pageSize;
+            s->advanceCandidatePage();
+            assert(!s->page && !s->highlighted && !s->engineClient.pending() && !s->engineClient.link());
+            assert(s->engineClient.stats.reclaimed == 1 && !s->engineClient.stats.failures);
+            assert(s->localLexiconLoaded && same(disabledList.first, s->choices));
+        }
+        // A new key supersedes the queued restart. No stale prefix on reconnect.
+        auto s = start(on); serve(*s); adopt(off); s->expandCandidates(); cleared(*s);
+        type(*s, "ni", true); serve(*s);
+        const auto edited = s->choices;
+        assert(!edited.empty() && !s->engineRelisting);
+        s->engineClient.close(); s->engineClient.factory = loopback(off, &wire);
+        s->refreshCandidates(true); serve(*s);
+        assert(same(edited, s->choices) && !s->engineClient.stats.fallbacks);
+        std::cout << "hot reload, stable page totals: " << enabled.first.size() << '/' << enabled.second.size()
+                  << " vs " << disabledList.first.size() << '/' << disabledList.second.size() << std::endl;
+    }
     static std::unique_ptr<Service> service(const Data &data, bool simplified, const std::filesystem::path &memory = {}) {
         auto s = std::make_unique<Service>();
         if (!memory.empty()) s->memory = std::make_unique<selection_memory::Store>(memory);
@@ -1222,6 +1433,11 @@ static int run(int argc, wchar_t **argv) {
     assert(argc >= 5);
     const std::wstring mode = argv[1];
     Data data{argv[2], argv[3], argv[4]};
+    if (mode == L"mixed-page") {
+        assert(argc == 5);
+        EngineTsfTest::mixedPage(data, argv[4]);
+        return 0;
+    }
     if (mode == L"unit") {
         assert(argc == 7);
         auto dictionary = WindowsDictionary::load(data.base, data.themes, data.personal);

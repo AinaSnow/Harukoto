@@ -115,6 +115,9 @@ struct Fetched {
     bool complete = false, behind = false, morePages = false, roundComplete = false;
     uint8_t maxRound = 0;
     std::string identity;
+    // No words from an interrupted cursor may be merged, even if some
+    // chunks of the initial list have already arrived.
+    bool cursorLost = false;
 };
 // WIN-03 step 7c: pure read-only metadata for a chosen/forgotten candidate.
 struct Inspected { std::string decomposed, nextContext; };
@@ -127,7 +130,7 @@ class Driver {
     std::unique_ptr<Transport> transport_;
     engine::ClientGate gate_;
     uint64_t session_ = 0;
-    std::string identity_, mirror_;
+    std::string identity_, mirror_, pageIdentity_;
     bool paged_ = false;
     static uint64_t now() { return engine::pipe::now(); }
     CandidatePage key(const KeyMessage &message, const std::string &expect, uint64_t deadline) {
@@ -191,7 +194,7 @@ public:
         }
         mirror_ = input; paged_ = false;
         Fetched out;
-        out.identity = page.identity;
+        pageIdentity_ = out.identity = page.identity;
         if (page.behind) { out.behind = true; return out; }
         for (size_t pages = 1;; ++pages) {
             bool later = false;
@@ -211,7 +214,11 @@ public:
             if (pages >= MaxPages) break;
             paged_ = true;
             page = key(message(KeyAction::PageNext, 0), input, deadline);
-            if (page.behind) { out = {}; out.behind = true; return out; }
+            // Old hosts may answer a stale offset with candidates from their
+            // new dictionary rather than declining the continuation.
+            if (page.behind || page.identity != pageIdentity_) {
+                out = {}; out.identity = page.identity; out.cursorLost = true; return out;
+            }
         }
         return out;
     }
@@ -225,7 +232,7 @@ public:
         auto page = key(m, input, deadline);
         Fetched out;
         out.identity = page.identity;
-        if (page.behind) { out.behind = true; return out; }
+        if (page.behind || page.identity != pageIdentity_) { out.cursorLost = true; return out; }
         for (auto &word : page.words) {
             const auto round = engine::candidateRound(word);
             if (round > out.maxRound) out.maxRound = static_cast<uint8_t>(round);
@@ -324,7 +331,10 @@ private:
             reply.ok = true;
             // Step 6d: the engine may have adopted newly published data.
             if (!reply.fetched.identity.empty()) { std::lock_guard<std::mutex> lock(s.mutex); s.identity = reply.fetched.identity; }
-        } catch (const Timeout &) { reply.timeout = true; }
+        } catch (const Timeout &) {
+            reply.reclaimed = revokedNow(s.driver.get());
+            reply.timeout = !reply.reclaimed;
+        }
         catch (...) {
             // Step 7b: if EngineOwner evicted this idle slot right as the
             // request began, report graceful reclamation rather than a crash.
@@ -465,10 +475,15 @@ public:
     }
     std::string identity() const { std::lock_guard<std::mutex> lock(shared_->mutex); return shared_->identity; }
     uint64_t sequence() const { std::lock_guard<std::mutex> lock(shared_->mutex); return shared_->sequence; }
-    void submit(Request request) {
+    bool submit(Request request) {
         std::lock_guard<std::mutex> lock(shared_->mutex);
+        // Atomic with the worker's idle-reclaim check. A reply in the
+        // mailbox does not imply the worker is still accepting a relist.
+        if (shared_->stop || shared_->state != State::Ready ||
+            (manual_ && revokedNow(shared_->driver.get()))) return false;
         shared_->request = std::move(request);
         if (shared_->wakeEvent) SetEvent(shared_->wakeEvent.get());
+        return true;
     }
     std::optional<Reply> take() {
         std::lock_guard<std::mutex> lock(shared_->mutex);
@@ -839,9 +854,15 @@ public:
         try { eval = probe(); } catch (...) { return false; }
         return checkUpgrade(now, eval);
     }
-    void send(const std::string &input, bool simplified, uint64_t now, std::optional<engine::QuerySettings> settings = {}) {
-        pending_ = Pending{++ticket_, input, simplified, now};
-        link_->submit({ticket_, input, simplified, std::move(settings)});
+    bool send(const std::string &input, bool simplified, uint64_t now, std::optional<engine::QuerySettings> settings = {}) {
+        Pending pending{++ticket_, input, simplified, now};
+        if (!link_ || !link_->submit({ticket_, input, simplified, std::move(settings)})) {
+            if (link_ && link_->state() == Link::State::Reclaimed) { resetReclaimed(); decline("reclaimed"); }
+            else fail(now, "unavailable");
+            return false;
+        }
+        pending_ = std::move(pending);
+        return true;
     }
     // Step 6b: the engine answered "behind" for exactly this learned state;
     // do not ask again for BehindMs unless the client's state changes (its
@@ -887,7 +908,11 @@ public:
                         if (pending_) { decline(reason); return Collect::Declined; }
                         return Collect::Waiting;
                     }
-                    fail(now, reply->timeout ? "timeout" : "unavailable"); reason = stats.reason; return pending_ ? Collect::Failed : Collect::Waiting;
+                    // The failed worker cannot deliver the newer request.
+                    // Remember who is waiting before fail() clears pending_.
+                    const bool displaced = pending_.has_value();
+                    fail(now, reply->timeout ? "timeout" : "unavailable"); reason = stats.reason;
+                    return displaced ? Collect::Failed : Collect::Waiting;
                 }
                 ++stats.stale; continue;
             }

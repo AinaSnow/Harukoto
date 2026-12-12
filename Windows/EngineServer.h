@@ -40,6 +40,9 @@ private:
         std::string context;
         bool chineseLocked = false;
         CandidateSnapshot candidates;
+        // A page number only makes sense in the frozen dictionary that
+        // supplied its prefix. Keep its owner identity, not the old lexicon.
+        std::optional<std::weak_ptr<const WindowsDictionary>> cursor;
         Ticket pending;
     };
     struct Cached { Frame request, response; };
@@ -150,7 +153,7 @@ public:
             if (request.kind == Kind::Close) sessions_.erase(found);
             else {
                 session.pending.reset(); session.input.clear(); session.context.clear(); session.page = 0; session.candidates.invalidate();
-                session.chineseLocked = false;
+                session.chineseLocked = false; session.cursor.reset();
                 session.composition = request.id.composition;
             }
             return result;
@@ -175,6 +178,18 @@ public:
                 } else if (key.action == KeyAction::Backspace && !input.empty()) input.pop_back();
                 else if (key.action == KeyAction::Set) input = key.input;
                 if (key.action == KeyAction::Text || key.action == KeyAction::Backspace || key.action == KeyAction::Set) page = 0;
+                if ((key.action == KeyAction::PageNext || key.action == KeyAction::PagePrevious ||
+                    (key.action == KeyAction::Refresh && page)) && session.cursor &&
+                    (session.cursor->owner_before(dictionary_) || dictionary_.owner_before(*session.cursor))) {
+                    // Publication can even reuse a data identity. Never dispatch
+                    // an old offset against the new dictionary. A continuation
+                    // behind the requested snapshot needs a new first page.
+                    auto response = reply(request);
+                    response.payload = encodePayload(CandidatePage{input, false, {}, true, identity_});
+                    auto result = respond(request, std::move(response));
+                    session.candidates.invalidate();
+                    return result;
+                }
                 if (key.action == KeyAction::PageNext) {
                     if (page == 4095) return reject(Reason::InputLimit);
                     ++page;
@@ -198,6 +213,7 @@ public:
             auto response = reply(request); response.payload = encodePayload(*expected);
             auto result = respond(request, std::move(response));
             session.input.swap(remaining); session.context.swap(context); session.page = 0; session.candidates.invalidate();
+            session.cursor.reset();
             session.chineseLocked = !session.input.empty();
             return result;
         }
@@ -241,6 +257,7 @@ public:
         auto result = respond(work->request, std::move(response));
         session.input.swap(input);
         session.page = work->page;
+        session.cursor = work->dictionary; // A pending ticket may predate setDictionary().
         if (session.input.empty()) { session.context.clear(); session.chineseLocked = false; }
         session.candidates = std::move(candidates); session.pending.reset();
         return result;

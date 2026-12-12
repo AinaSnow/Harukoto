@@ -5,6 +5,7 @@
 #include <cassert>
 #include <csignal>
 #include <iostream>
+#include <utility>
 
 namespace {
 // Per-test HKCU keys (Software\Harukoto*Service-<pid>). Deleted by remove()
@@ -108,6 +109,7 @@ public:
     bool composable = false, composing = false;
     std::wstring reading;
     unsigned compositions = 0, compositionsEnded = 0;
+    unsigned edits = 0;
     ITfCompositionSink *sink = nullptr;
     ITfComposition *current = nullptr; // not owned
     HRESULT STDMETHODCALLTYPE QueryInterface(REFIID id, void **out) override {
@@ -147,6 +149,7 @@ public:
     HRESULT STDMETHODCALLTYPE TakeOwnership(TfEditCookie, ITfCompositionView *, ITfCompositionSink *, ITfComposition **) override { return E_NOTIMPL; }
     HRESULT STDMETHODCALLTYPE InsertEmbeddedAtSelection(TfEditCookie, DWORD, IDataObject *, ITfRange **) override { return E_NOTIMPL; }
     HRESULT STDMETHODCALLTYPE RequestEditSession(TfClientId, ITfEditSession *edit, DWORD, HRESULT *out) override {
+        ++edits;
         *out = edit->DoEditSession(1);
         return S_OK;
     }
@@ -238,6 +241,7 @@ public:
     ITfUIElement *element = nullptr;
     DWORD id = TF_INVALID_UIELEMENTID;
     unsigned begun = 0, updates = 0, ended = 0;
+    std::function<void()> onEnd;
     HRESULT STDMETHODCALLTYPE QueryInterface(REFIID iid, void **out) override {
         *out = nullptr;
         if (iid == IID_IUnknown || iid == IID_ITfThreadMgr) *out = static_cast<ITfThreadMgr *>(this);
@@ -287,6 +291,7 @@ public:
         element->Release();
         element = nullptr;
         ++ended;
+        if (auto callback = std::exchange(onEnd, {})) callback();
         return S_OK;
     }
     HRESULT STDMETHODCALLTYPE GetUIElement(DWORD, ITfUIElement **) override { return E_NOTIMPL; }
@@ -1585,6 +1590,77 @@ struct ServiceFocusTest {
         key.remove();
     }
 
+    // A host may call the retired element or dispatch a replacement reply
+    // synchronously in EndUIElement. No real host, installation or popup.
+    static void relistReentry() {
+        struct Reply final : tsf_engine::Transport {
+            harukoto::engine::Frame exchange(const harukoto::engine::Frame &request, uint64_t) override {
+                using namespace harukoto::engine;
+                Frame reply{Kind::Reply, request.id, {}};
+                if (request.kind == Kind::Hello) { reply.kind = Kind::HelloAck; reply.id.engine = 7; }
+                else if (request.kind == Kind::Key) {
+                    KeyMessage key;
+                    assert(decodePayload(request.payload, key) && key.action == KeyAction::Set && key.input == "ni");
+                    reply.payload = encodePayload(CandidatePage{"ni", false, {{1, 2, "新", ""}}});
+                } else assert(request.kind == Kind::Open);
+                return reply;
+            }
+        };
+        for (bool reenter : {false, true}) {
+            RecordingContext context; context.composable = true;
+            FakeThreadManager manager; manager.show = FALSE;
+            Service s;
+            s.rendererSwitchOverride = false;
+            s.engineClient.enabled = true;
+            s.engineClient.factory = [] { return tsf_engine::Link::manual([](uint64_t) { return std::make_unique<Reply>(); }); };
+            const std::string data = "MEOWPUUT-PINYIN-1\nni\tni3\t你\t你\t9000\n";
+            s.lexicon = mpn_lexicon_create(data.data(), data.size());
+            s.session = mpn_session_create(s.lexicon);
+            s.attachMode(&manager);
+            assert(s.session && s.switchContext(&context) && mpn_set_input(s.session, "ni"));
+            s.refreshCandidates();
+            s.chineseLocked = true; s.composedText = "我"; s.composedReading = "wo"; s.composedSegments = 1;
+            s.updateCandidateDisplay();
+            assert(context.composing && manager.element && !s.candidateShown);
+            auto *const composition = context.current;
+            auto *const old = s.candidateElement; old->AddRef();
+            const auto edits = context.edits;
+            const auto retired = [&] {
+                UINT count = 9;
+                assert(old->GetCount(&count) == S_OK && !count && old->SetSelection(0) == E_INVALIDARG);
+                assert(old->Finalize() == E_FAIL && old->Abort() == E_FAIL);
+            };
+            const auto deliver = [&] {
+                assert(s.engineClient.link()->pump());
+                s.onEngineReply();
+                assert(s.candidateElement && s.candidateElement != old && s.choices.size() == 1 && s.choices[0].text == "新");
+                assert(s.candidateElement->SetSelection(0) == S_OK);
+                s.popupForeground = HWND_MESSAGE; // hideOwnWindow would clear this sentinel.
+            };
+            bool called = false;
+            manager.onEnd = [&] {
+                called = true; retired();
+                if (reenter) deliver();
+                retired();
+            };
+            assert(s.engineClient.ready(GetTickCount64(), {}, true));
+            s.engineSent = s.engineSettings();
+            s.relistEngine("ni");
+            retired();
+            s.updateCandidateDisplay();
+            assert(called && context.current == composition && s.inlineWanted());
+            if (!reenter) {
+                assert(!manager.element && context.edits == edits && s.engineClient.pending());
+                deliver();
+            }
+            assert(s.popupForeground == HWND_MESSAGE && context.edits == edits + 1);
+            assert(context.current == composition && !context.compositionsEnded && context.text.empty());
+            assert(s.chineseLocked && s.composedSegments == 1 && s.composedText == "我" && s.composedReading == "wo");
+            retired(); old->Release(); s.Deactivate();
+            assert(manager.ended == 2 && manager.refs == 1 && context.refs == 1 && !context.composing);
+        }
+    }
+
     // WIN-08 through the real key callbacks: a host that draws the
     // candidates itself (pbShow FALSE) gets them from the UI element and the
     // reading as a composition, and our window stays hidden; a host that
@@ -1856,6 +1932,7 @@ int wmain(int argc, wchar_t **argv) {
     ServiceFocusTest::quickInput(argv[1]);
     ServiceFocusTest::fullWidth();
     ServiceFocusTest::gameInput();
+    ServiceFocusTest::relistReentry();
     if (engineOn) std::cout << "engine switch on: " << engineOn->services << " services, " << engineOn->links << " links to a real host\n";
     std::cout << "PASS: TSF focus cancellation, fresh input, selected-text preservation, selection memory, personal words, user words, fuzzy pinyin, typo correction, punctuation, Chinese/English mode, -/= paging, [ ] character picking, forgetting, numbers, dates, full width, candidate UI element, inline composition and host open/close\n";
 }
