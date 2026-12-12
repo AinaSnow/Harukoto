@@ -1,0 +1,313 @@
+diff --git a/Core/ExpandedBeam.h b/Core/ExpandedBeam.h
+new file mode 100644
+index 0000000..55b1bf7
+--- /dev/null
++++ b/Core/ExpandedBeam.h
+@@ -0,0 +1,64 @@
++#pragma once
++#include <algorithm>
++#include <cmath>
++#include <new>
++#include <string_view>
++#include <type_traits>
++#include <unordered_set>
++#include <utility>
++#include <vector>
++
++namespace harukoto::beam_detail {
++
++// The old decoder sorts paths by descending score / ascending text, then
++// keeps the first path for each distinct text. Never permute the original
++// array until the same K winners are certain: std::sort is not stable, and
++// equal (score, text) can carry different next-word, learning or script data.
++template<class Path, class Better>
++bool tryExpandedPrefix(std::vector<Path> &paths, size_t limit, Better better,
++                       std::vector<Path> &winners) {
++    if ((limit != 32 && limit != 64 && limit != 128) ||
++        paths.size() <= 4 * limit || !winners.empty()) return false;
++    const auto before = [&](const Path *a, const Path *b) { return better(*a, *b); };
++    const auto capacity = 2 * limit + 1;
++    std::vector<Path *> prefix;
++    static_assert(std::is_nothrow_move_constructible_v<Path>);
++    size_t count = 0;
++    try {
++        prefix.reserve(capacity);
++        for (auto &path : paths) {
++            if (!std::isfinite(path.score)) return false;
++            if (prefix.size() < capacity) {
++                prefix.push_back(&path);
++                if (prefix.size() == capacity) std::make_heap(prefix.begin(), prefix.end(), before);
++            } else if (before(&path, prefix.front())) {
++                std::pop_heap(prefix.begin(), prefix.end(), before);
++                prefix.back() = &path;
++                std::push_heap(prefix.begin(), prefix.end(), before);
++            }
++        }
++        std::sort_heap(prefix.begin(), prefix.end(), before);
++        {
++            std::unordered_set<std::string_view> unique;
++            unique.reserve(limit);
++            for (size_t i = 0; i + 1 < prefix.size(); ++i) {
++                if (!unique.insert(prefix[i]->text).second) continue;
++                // The first occurrence is the best for its text. Its successor
++                // must be strictly worse, including at the Kth distinct text:
++                // this excludes ties both inside and just outside the prefix.
++                if (!before(prefix[i], prefix[i + 1])) return false;
++                prefix[count++] = prefix[i];
++                if (count == limit) break;
++            }
++        }
++        if (count != limit) return false;
++        winners.reserve(limit);
++    } catch (const std::bad_alloc &) {
++        // The optional scratch space must not turn a viable expansion into
++        // an empty round. No path has moved, so the old sort can still run.
++        return false;
++    }
++    for (size_t i = 0; i < count; ++i) winners.push_back(std::move(*prefix[i]));
++    return true;
++}
++} // namespace harukoto::beam_detail
+diff --git a/Core/MeowpuutCore.cpp b/Core/MeowpuutCore.cpp
+index 63db8db..7cf679c 100644
+--- a/Core/MeowpuutCore.cpp
++++ b/Core/MeowpuutCore.cpp
+@@ -1,2 +1,3 @@
+ #include "MeowpuutCore.h"
++#include "ExpandedBeam.h"
+ #ifdef HARUKOTO_PERF08_CORE
+@@ -1938,5 +1939,8 @@ std::vector<std::string> decode(const Lexicon &lexicon, std::string_view input,
+ #endif
+-        std::sort(paths.begin(), paths.end(), [](const Path &a, const Path &b) {
++        const auto better = [](const Path &a, const Path &b) {
+             return a.score == b.score ? a.text < b.text : a.score > b.score;
+-        });
++        };
++        const bool selected = expandedBeam &&
++            harukoto::beam_detail::tryExpandedPrefix(paths, pathLimit, better, suffixes[start]);
++        if (!selected) std::sort(paths.begin(), paths.end(), better);
+ #ifdef HARUKOTO_PERF08_CORE
+@@ -1944,6 +1948,8 @@ std::vector<std::string> decode(const Lexicon &lexicon, std::string_view input,
+ #endif
+-        std::unordered_set<std::string> unique;
+-        for (auto &path : paths) {
+-            if (unique.insert(path.text).second) suffixes[start].push_back(std::move(path));
+-            if (suffixes[start].size() == pathLimit) break;
++        if (!selected) {
++            std::unordered_set<std::string> unique;
++            for (auto &path : paths) {
++                if (unique.insert(path.text).second) suffixes[start].push_back(std::move(path));
++                if (suffixes[start].size() == pathLimit) break;
++            }
+         }
+diff --git a/Core/tests/ExpandedBeamTests.cpp b/Core/tests/ExpandedBeamTests.cpp
+new file mode 100644
+index 0000000..be2cd26
+--- /dev/null
++++ b/Core/tests/ExpandedBeamTests.cpp
+@@ -0,0 +1,124 @@
++// PERF-08e: check the fallback's exact input, not a stable order invented
++// for ties. The identity stands in for every other field of a decoder path.
++#include "../ExpandedBeam.h"
++#include <cstdint>
++#include <cstring>
++#include <iostream>
++#include <limits>
++#include <random>
++#include <stdexcept>
++#include <string>
++
++namespace {
++struct Path {
++    std::string text;
++    double score;
++    size_t identity;
++    bool operator==(const Path &p) const {
++        return identity == p.identity && text == p.text && !std::memcmp(&score, &p.score, sizeof(score));
++    }
++};
++const auto better = [](const Path &a, const Path &b) {
++    return a.score == b.score ? a.text < b.text : a.score > b.score;
++};
++using Paths = std::vector<Path>;
++void require(bool ok) { if (!ok) throw std::runtime_error("expanded beam parity"); }
++
++void original(Paths &v, size_t k, Paths &out) {
++    std::sort(v.begin(), v.end(), better);
++    std::unordered_set<std::string> unique;
++    for (auto &path : v) {
++        if (unique.insert(path.text).second) out.push_back(std::move(path));
++        if (out.size() == k) break;
++    }
++}
++size_t successes = 0, fallbacks = 0;
++void compare(const Paths &input, size_t k, int expect = -1) {
++    Paths originalInput = input, test = input, a, b;
++    original(originalInput, k, a);
++    const bool fast = harukoto::beam_detail::tryExpandedPrefix(test, k, better, b);
++    if (expect >= 0) require(fast == (expect != 0));
++    if (fast) ++successes;
++    else {
++        ++fallbacks;
++        require(test == input && b.empty());
++        original(test, k, b);
++    }
++    require(a == b);
++}
++} // namespace
++
++int main() {
++    std::mt19937 rng(0x08e);
++    for (size_t k : {32u, 64u, 128u}) {
++        Paths paths;
++        for (size_t i = 0; i < 8 * k; ++i)
++            paths.push_back({std::to_string(i + 10000), double(8 * k - i), i});
++        compare(paths, k, 1);
++        {
++            auto v = paths;
++            Paths out;
++            const auto fail = [](const Path &, const Path &) -> bool { throw std::bad_alloc(); };
++            require(!harukoto::beam_detail::tryExpandedPrefix(v, k, fail, out) && v == paths && out.empty());
++        }
++        compare(Paths(paths.begin(), paths.begin() + 4 * k), k, 0);
++        compare(paths, 5, 0);
++        std::reverse(paths.begin(), paths.end());
++        compare(paths, k, 1);
++        std::reverse(paths.begin(), paths.end());
++        // Equal score but different text is ordered, including at the cutoff.
++        auto ties = paths;
++        for (auto &p : ties) p.score = 0;
++        std::shuffle(ties.begin(), ties.end(), rng);
++        compare(ties, k, 1);
++        // A same-text winner tied with different metadata: first, middle,
++        // last, even if a heap arbitrarily selects only one tied path.
++        for (size_t j : {size_t(0), k / 2, k - 1}) {
++            auto v = paths;
++            v.back().score = v[j].score;
++            v.back().text = v[j].text;
++            compare(v, k, 0);
++            std::shuffle(v.begin(), v.end(), rng);
++            compare(v, k, 0);
++        }
++        auto many = paths;
++        for (size_t i = k - 1; i < many.size(); ++i) {
++            many[i].score = i % 2 ? -0.0 : +0.0;
++            many[i].text = "same";
++        }
++        compare(many, k, 0);
++        // Exactly K distinct winners plus a sentinel. With one fewer,
++        // must fall back: a tie outside the shortlist cannot be excluded.
++        auto repeated = paths;
++        for (size_t i = 0; i < 2 * k; ++i) repeated[i].text = std::to_string(i / 2);
++        compare(repeated, k, 1);
++        repeated[2 * k - 1].text = "0";
++        repeated[2 * k - 2].text = "0";
++        compare(repeated, k, 0);
++        for (auto &p : repeated) p.text = "same";
++        compare(repeated, k, 0);
++        // Nonfinite values never enter the shortcut's heap. In particular
++        // do not call the reference sort on a non-strict NaN comparator.
++        for (double x : {std::numeric_limits<double>::infinity(), -std::numeric_limits<double>::infinity(),
++                         std::numeric_limits<double>::quiet_NaN()}) {
++            for (size_t j : {size_t(0), paths.size() - 1}) {
++                auto v = paths;
++                v[j].score = x;
++                auto before = v;
++                Paths out;
++                require(!harukoto::beam_detail::tryExpandedPrefix(v, k, better, out));
++                require(v == before && out.empty());
++            }
++        }
++        for (size_t round = 0; round < 120; ++round) {
++            Paths v = paths;
++            for (auto &p : v) {
++                p.text = std::to_string(rng() % (round % 3 == 0 ? k : 4 * k));
++                p.score = double(rng() % (round % 2 ? 4 : 1024));
++            }
++            std::shuffle(v.begin(), v.end(), rng);
++            compare(v, k);
++        }
++    }
++    std::cout << "validated layers: " << successes << " shortcut, " << fallbacks << " fallback; 18 nonfinite rejections\n";
++}
+diff --git a/Core/tests/check_long_sentence_holdout.py b/Core/tests/check_long_sentence_holdout.py
+index 8b8b1d9..e4065f3 100644
+--- a/Core/tests/check_long_sentence_holdout.py
++++ b/Core/tests/check_long_sentence_holdout.py
+@@ -71,2 +71,5 @@ def main():
+     header = (options.core_directory / 'MeowpuutCore.h').read_bytes()
++    # --core-directory may target older, self-contained decoder revisions.
++    beam = ((options.core_directory / 'ExpandedBeam.h').read_bytes()
++            if b'#include "ExpandedBeam.h"' in source else None)
+     report = {'scope': 'core-only; curated diagnostic regression cases; ranks are not input accuracy',
+@@ -85,2 +88,5 @@ def main():
+         (directory / 'MeowpuutCore.h').write_bytes(header)
++        if beam is not None:
++            (directory / 'ExpandedBeam.h').write_bytes(beam)
++            report['expanded_beam_sha256'] = sha(beam)
+         library = directory / ('core.dylib' if sys.platform == 'darwin' else 'core.so')
+diff --git a/Windows/CMakeLists.txt b/Windows/CMakeLists.txt
+index 33bed8b..672ca00 100644
+--- a/Windows/CMakeLists.txt
++++ b/Windows/CMakeLists.txt
+@@ -71,2 +71,8 @@ if(BUILD_TESTING)
+     find_package(Threads REQUIRED)
++    add_executable(harukoto_expanded_beam_test ../Core/tests/ExpandedBeamTests.cpp)
++    target_compile_features(harukoto_expanded_beam_test PRIVATE cxx_std_17)
++    if(MSVC)
++        target_compile_options(harukoto_expanded_beam_test PRIVATE /utf-8 /W4)
++    endif()
++    add_test(NAME expanded_beam_prefix COMMAND harukoto_expanded_beam_test)
+     add_executable(harukoto_engine_executor_test tests/EngineExecutorTests.cpp)
+diff --git a/scripts/benchmark-cn02.py b/scripts/benchmark-cn02.py
+index a3155ba..33a0e2d 100644
+--- a/scripts/benchmark-cn02.py
++++ b/scripts/benchmark-cn02.py
+@@ -32,3 +32,3 @@ FF14_INPUTS = ('tejihuifuyao', 'jiaosedengji', 'gaojijingyanzhi')
+ TRACKED = (
+-    'Core/MeowpuutCore.cpp', 'Windows/TextService.cpp', 'Windows/EngineTsf.h', 'Windows/EngineTsfResident.h',
++    'Core/MeowpuutCore.cpp', 'Core/ExpandedBeam.h', 'Windows/TextService.cpp', 'Windows/EngineTsf.h', 'Windows/EngineTsfResident.h',
+     'Windows/EngineMessages.h', 'Windows/EngineServer.h', 'Windows/EngineWindows.h', 'Windows/EngineHost.h',
+diff --git a/scripts/benchmark-engine-ipc.py b/scripts/benchmark-engine-ipc.py
+index 50a318d..8725740 100644
+--- a/scripts/benchmark-engine-ipc.py
++++ b/scripts/benchmark-engine-ipc.py
+@@ -24,3 +24,3 @@ TRACKED = ('Windows/EngineProcess.h', 'Windows/EngineHost.h', 'Windows/EngineHos
+            'Windows/tests/EngineHostTestClient.h', 'Windows/tests/EngineIpcBenchmark.cpp',
+-           'Windows/MixedComposition.h', 'Windows/WordEvidence.h', 'Core/MeowpuutCore.cpp',
++           'Windows/MixedComposition.h', 'Windows/WordEvidence.h', 'Core/MeowpuutCore.cpp', 'Core/ExpandedBeam.h',
+            'scripts/benchmark-engine-ipc.py', 'scripts/base_dictionary.py', 'scripts/japanese_packages.py')
+diff --git a/scripts/benchmark-engine.py b/scripts/benchmark-engine.py
+index fce1222..3f2e87b 100644
+--- a/scripts/benchmark-engine.py
++++ b/scripts/benchmark-engine.py
+@@ -78,3 +78,3 @@ def run(reader, lexicon, runs):
+                'Windows/tests/EngineBenchmark.cpp', 'scripts/benchmark-engine.py',
+-               'Core/MeowpuutCore.cpp', 'Windows/MixedComposition.h', 'Windows/WordEvidence.h')
++               'Core/MeowpuutCore.cpp', 'Core/ExpandedBeam.h', 'Windows/MixedComposition.h', 'Windows/WordEvidence.h')
+     source = {name: bundle.digest(ROOT / name) for name in tracked}
+diff --git a/scripts/eval-pinyin-holdout.py b/scripts/eval-pinyin-holdout.py
+index dfbad5d..9713ca2 100644
+--- a/scripts/eval-pinyin-holdout.py
++++ b/scripts/eval-pinyin-holdout.py
+@@ -63,2 +63,3 @@ def run(resources, dataset):
+     header = (ROOT / 'Core/MeowpuutCore.h').read_bytes()
++    beam = (ROOT / 'Core/ExpandedBeam.h').read_bytes()
+     fixture = FIXTURES[dataset]
+@@ -72,2 +73,3 @@ def run(resources, dataset):
+         (directory / 'MeowpuutCore.h').write_bytes(header)
++        (directory / 'ExpandedBeam.h').write_bytes(beam)
+         flags = ['-dynamiclib'] if sys.platform == 'darwin' else ['-shared', '-fPIC']
+@@ -138,2 +140,3 @@ def run(resources, dataset):
+             'core_header_sha256': hashlib.sha256(header).hexdigest(),
++            'expanded_beam_sha256': hashlib.sha256(beam).hexdigest(),
+             'lexicon_sha256': hashlib.sha256(data).hexdigest(),
+diff --git a/scripts/evaluate-chinese.py b/scripts/evaluate-chinese.py
+index 696b9ba..9373415 100644
+--- a/scripts/evaluate-chinese.py
++++ b/scripts/evaluate-chinese.py
+@@ -173,3 +173,3 @@ def main():
+                   hashes={str(p.relative_to(ROOT)) if p.is_relative_to(ROOT) else p.name: sha(p) for p in [args.probe.resolve(), args.corpus.resolve(), args.ff14.resolve(), (args.ff14.parent / 'ff14-words.txt').resolve(),
+-                          Path(__file__).resolve(), ROOT / 'Windows/tests/CandidateProbe.cpp', ROOT / 'Core/MeowpuutCore.cpp', ROOT / 'Windows/MixedComposition.h'] +
++                          Path(__file__).resolve(), ROOT / 'Windows/tests/CandidateProbe.cpp', ROOT / 'Core/MeowpuutCore.cpp', ROOT / 'Core/ExpandedBeam.h', ROOT / 'Windows/MixedComposition.h'] +
+                           [args.lexicon / n for n in ('native-pinyin.tsv', 'japanese.tsv', 'japanese-conjugations.bin', 'language-evidence.sqlite')]},

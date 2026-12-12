@@ -1,0 +1,595 @@
+diff --git a/scripts/perf04i/CMakeLists.txt b/scripts/perf04i/CMakeLists.txt
+new file mode 100644
+--- /dev/null
++++ b/scripts/perf04i/CMakeLists.txt
+@@ -0,0 +1,19 @@
++cmake_minimum_required(VERSION 3.16)
++project(Harukoto04i LANGUAGES CXX)
++if(NOT MSVC)
++  message(FATAL_ERROR "Requires MSVC x64 Release")
++endif()
++set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
++find_package(Python3 COMPONENTS Interpreter REQUIRED)
++get_filename_component(ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../.." ABSOLUTE)
++execute_process(COMMAND "${Python3_EXECUTABLE}" -B -X utf8 "${CMAKE_CURRENT_SOURCE_DIR}/generate.py" "${ROOT}" "${CMAKE_CURRENT_BINARY_DIR}" RESULT_VARIABLE rc)
++if(NOT rc EQUAL 0)
++  message(FATAL_ERROR "Could not generate test-only variants")
++endif()
++foreach(x A B)
++  add_executable(state${x} probe.cpp)
++  target_include_directories(state${x} PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/${x}/Windows" "${ROOT}/Windows" "${CMAKE_CURRENT_BINARY_DIR}")
++  target_compile_options(state${x} PRIVATE /utf-8 /W4)
++  target_compile_features(state${x} PRIVATE cxx_std_17)
++  target_link_libraries(state${x} PRIVATE bcrypt advapi32 psapi)
++endforeach()
+diff --git a/scripts/perf04i/generate.py b/scripts/perf04i/generate.py
+new file mode 100644
+--- /dev/null
++++ b/scripts/perf04i/generate.py
+@@ -0,0 +1,48 @@
++"""Generate isolated A/B input headers; never rewrite the checkout or change CNG."""
++from pathlib import Path
++import difflib
++import hashlib
++import sys
++
++root, out = (Path(p).resolve() for p in sys.argv[1:])
++src = root/'Windows'
++if out == root or out == src or src in out.parents or not (root/'.build') in out.parents:
++    raise SystemExit("Generate below the isolated checkout's .build only")
++s = (src/'SelectionMemory.h').read_text(encoding='utf-8')
++start = s.index('                out += group.first;', s.index('std::string state() const {', s.index('class WordModel {')))
++end = s.index('            }\n        return out;', start)
++assert s[start:end].count('number(') == 3 and s[start:end].count('out +=') == 4
++body = r'''                // PERF-04i: one bounded row, including UTF-8 and three 64-bit decimals.
++                char row[MaxReading + 2 + 1 + MaxText + 1 + 3 * (20 + 1)];
++                if (group.first.size() > MaxReading + 2 || text.first.size() > MaxText)
++                    throw std::length_error("invalid WordModel row");
++                char *p = row;
++                const auto field = [&](const std::string &v) {
++                    std::memcpy(p, v.data(), v.size());
++                    p += v.size();
++                    *p++ = '\t';
++                };
++                const auto digitField = [&](auto value, char separator) {
++                    const auto r = std::to_chars(p, p + 20, value);
++                    if (r.ec != std::errc{}) throw std::length_error("invalid WordModel decimal");
++                    p = r.ptr;
++                    *p++ = separator;
++                };
++                field(group.first);
++                field(text.first);
++                digitField(bits, '\t');
++                digitField(text.second.hour, '\t');
++                digitField(text.second.order, '\n');
++                out.append(row, static_cast<size_t>(p - row));
++'''
++candidate = (s[:start] + body + s[end:]).replace('#include <string>\n', '#include <stdexcept>\n#include <string>\n',1)
++assert s.count('namespace selection_memory {') == 1
++(out/'Oracle.h').write_text(s.replace('namespace selection_memory {','namespace oracle {'),encoding='utf-8',newline='\n')
++for name, text in [('A',s),('B',candidate)]:
++    dst = out/name/'Windows'
++    dst.mkdir(parents=True,exist_ok=True)
++    (dst/'SelectionMemory.h').write_text(text,encoding='utf-8',newline='\n')
++    (dst/'EngineMemory.h').write_bytes((src/'EngineMemory.h').read_bytes())
++    print(name,hashlib.sha256(text.encode()).hexdigest())
++(out/'row-only.patch').write_text(''.join(difflib.unified_diff(s.splitlines(True),candidate.splitlines(True),
++    fromfile='a/Windows/SelectionMemory.h',tofile='b/Windows/SelectionMemory.h')),encoding='utf-8',newline='\n')
+diff --git a/scripts/perf04i/probe.cpp b/scripts/perf04i/probe.cpp
+new file mode 100644
+--- /dev/null
++++ b/scripts/perf04i/probe.cpp
+@@ -0,0 +1,296 @@
++// PERF-04i standalone fixture. Only synthetic WordModel journals in fresh temporary directories.
++#define NOMINMAX
++#include <EngineMemory.h>
++#include <Oracle.h>
++#include <psapi.h>
++#include <chrono>
++#include <fstream>
++#include <future>
++#include <iostream>
++#include <numeric>
++#include <random>
++#include <sstream>
++namespace fs = std::filesystem;
++namespace sm = selection_memory;
++using Clock = std::chrono::steady_clock;
++using harukoto::engine::memoryDigest;
++using base_dictionary::sha256;
++using A = oracle::WordModel;
++using B = sm::WordModel;
++constexpr int64_t Hour = 480001;
++constexpr int Warm = 5, Runs = 50;
++
++void check(bool ok, const char *step) {
++    if (!ok) throw std::runtime_error(step);
++}
++struct Fixture {
++    fs::path dir;
++    Fixture() : dir(fs::temp_directory_path() / ("harukoto-04i-" + std::to_string(GetCurrentProcessId()) + "-" + std::to_string(GetTickCount64()))) {
++        check(fs::create_directory(dir), "create fixture");
++    }
++    ~Fixture() { std::error_code ec; fs::remove_all(dir,ec); }
++};
++struct Spec {
++    const char *name;
++    int n;
++    bool shuffle, mixed, heterogeneous, appended, compressed;
++};
++const Spec specs[] = {
++    {"5k",5000,false,false,false,false,false},
++    {"12k",12000,false,false,false,false,false},
++    {"12k_shuffle",12000,true,false,false,false,false},
++    {"12k_clock",12000,true,false,true,false,false},
++    {"12k_mixed",12000,true,true,true,false,false},
++    {"12k_bulk",12000,true,false,false,true,false},
++    {"12k_bulk_clock",12000,true,true,true,true,false},
++    {"12k_compact",12000,true,true,true,false,true}
++};
++struct Entry {
++    std::string key, word;
++    bool simple;
++    int64_t hour;
++    int weight;
++};
++std::string seedKey(int i) {
++    std::string result(3, 'a');
++    for (auto p=result.rbegin(); p != result.rend(); ++p, i/=26) *p=char('a'+i%26);
++    return result;
++}
++std::vector<Entry> generate(const Spec &spec) {
++    std::vector<Entry> rows;
++    rows.reserve(spec.n);
++    for (int i=0;i<spec.n;++i) {
++        const bool h = spec.heterogeneous;
++        std::string q = spec.mixed ? seedKey((i*509)%17576) + seedKey(i) : "wdk" + seedKey(i);
++        std::string text = std::string(h && i%3 == 0 ? "詞頻詞":"词频词") + std::to_string(i);
++        if (h && i%113 == 0) for(int j=0;j<58;++j) text += "晚";
++        rows.push_back({q,text,!h || i%3!=0,h ? Hour - 1 - (i*61)%640 : Hour - 1,h ? 60+(i*179)%1910 : 250});
++    }
++    if (spec.shuffle) {
++        std::mt19937 rng(0x0441);
++        std::shuffle(rows.begin(),rows.end(),rng);
++    }
++    return rows;
++}
++std::string seed(const std::vector<Entry> &rows, bool compact=false) {
++    std::string result;
++    for(const auto &r:rows) {
++        result += "=" + std::to_string(r.weight) + (r.simple ? "\ts\t":"\tt\t") + r.key + '\t' + r.word + '\t' + std::to_string(r.hour) + '\n';
++    }
++    if(compact) {
++        // Real repeated records, not padding. Compact will quantise individual weights.
++        for(size_t i=0;result.size() < sm::CompactAt+4096;++i) {
++            const auto &r=rows[i%rows.size()];
++            result+=B::event(r.key,r.word,r.simple,Hour);
++        }
++        check(result.size() < sm::MaxFile,"fixture too large");
++    }
++    return result;
++}
++void write(const fs::path &p, const std::string &data, bool append=false) {
++    std::ofstream out(p,std::ios::binary | (append?std::ios::app:std::ios::trunc));
++    out<<data; out.close(); check(bool(out),"write synthetic file");
++}
++std::string read(const fs::path &p) {
++    std::ifstream in(p,std::ios::binary);
++    check(bool(in),"read synthetic file");
++    std::ostringstream out;
++    out<<in.rdbuf();
++    return out.str();
++}
++template<class Store>
++void appendBulk(Store &writer, const std::vector<Entry> &rows) {
++    std::vector<size_t> order(rows.size());
++    std::iota(order.begin(),order.end(),0);
++    std::mt19937 rng(0x0411); std::shuffle(order.begin(),order.end(),rng);
++    size_t n=0;
++    for(const auto i:order) {
++        const auto &r=rows[i];
++        writer.record(r.key,r.word,r.simple);
++        writer.recordWord(r.key,i%8==0 ? "异"+r.word:r.word,r.simple,Hour);
++        if(++n%512==0) check(writer.flush(),"bulk flush");
++    }
++    check(writer.flush(),"final bulk flush");
++}
++size_t proofs=0;
++void equal(const A &a, const B &b, bool snapshots=false) {
++    check(a.size()==b.size(),"word count");
++    const auto x=a.state(),y=b.state();
++    check(x==y,"canonical state");
++    check(sha256(x)==memoryDigest(b),"CNG digest");
++    if(snapshots) check(a.snapshot()==b.snapshot(),"journal snapshot");
++    ++proofs;
++}
++void extremes() {
++    A a;B b;equal(a,b,true);
++    auto restore=[&](std::string k,std::string text,bool s,double w,int64_t h){
++        check(a.restore(k,text,s,w,h)==b.restore(k,text,s,w,h),"restore"); equal(a,b);
++    };
++    restore("shi","試",false,20.,480001); restore("shi","是",true,0.05,480000);
++    restore("shi","式",true,1.25,480000);
++    check(a.select("ai","爱",true,1)&&b.select("ai","爱",true,1),"known state");
++    equal(a,b,true);
++    check(memoryDigest(b)=="0fe4b116e2bee2ea26d19999e2d7442dc5bf233faaf66462704d9c7d67b7a674","known CNG");
++    check(a.forget("shi","是",true,INT64_MAX) && b.forget("shi","是",true,INT64_MAX),"long hour");
++    equal(a,b);
++    std::string maxText;
++    for(size_t i=0;i<64;++i) maxText+="词";
++    restore(std::string(128,'y'),maxText,false,19.55,INT64_MAX);
++    const auto bytes=b.state();
++    restore(std::string(129,'y'),maxText,true,1,1);
++    restore("zi",maxText+"a",true,1,1);
++    check(b.state()==bytes,"overflow row accepted");
++    a.clear(); b.clear();
++    for(int i=0;i<13;++i) restore("shi","式"+std::to_string(i),true,10.,Hour);
++    check(b.size()==sm::MaxPerReading,"per reading limit");
++    for(int i=0;i<20100;++i) {
++        const auto q=seedKey(i/26)+char('a'+i%26);
++        check(a.select(q,"淘汰",true,Hour)&&b.select(q,"淘汰",true,Hour),"evict select");
++    }
++    check(b.size()<=sm::MaxEntries,"global entry bound"); equal(a,b,true);
++    a.clear(); b.clear();
++    const std::string part="+\ts\tshi\t式\t480001\nbroken\tline\n+\tt\tshi\t試";
++    check(a.replay(part)==b.replay(part) && b.size()==1,"partial row");
++    equal(a,b,true);
++    check(a.select("shi","式",true,Hour+336)&&b.select("shi","式",true,Hour+336),"aging");
++    check(b.weight("shi","式",true,Hour+336)==1.5,"half life");
++    check(a.forget("shi","式",true,Hour+337)&&b.forget("shi","式",true,Hour+337),"forget");equal(a,b,true);
++    check(a.select("shi","式",true,Hour+338)&&b.select("shi","式",true,Hour+338),"reselect");equal(a,b,true);
++}
++void verify(const Spec &spec) {
++    Fixture f;
++    const auto rows=generate(spec);
++    const auto content=seed(rows,spec.compressed);
++    const auto fa=f.dir/"A-words.tsv",fb=f.dir/"B-words.tsv";
++    write(fa,content);write(fb,content);
++    oracle::Journal<A> a(fa); sm::Journal<B> b(fb);
++    a.refresh(); b.refresh();
++    equal(a.model(),b.model(),true);
++    const A oldA=a.model(); const B oldB=b.model();
++    const auto state=oldA.state();
++    if(spec.appended) {
++        oracle::Store wa(f.dir/"A.tsv"); sm::Store wb(f.dir/"B.tsv");
++        wa.poll(10,0);wb.poll(10,0);
++        appendBulk(wa,rows);appendBulk(wb,rows);
++        check(read(fa)==read(fb) && read(f.dir/"A.tsv")==read(f.dir/"B.tsv"),"bulk journal mismatch");
++        a.refresh(); b.refresh();
++        check(b.model().size()==13500,"nonempty replay cardinality");
++        check(a.model().state()==wa.words().state()&&b.model().state()==wb.words().state(),"writer reader mismatch");
++        equal(wa.words(),wb.words(),true);
++    } else if(spec.compressed) {
++        check(a.compact()&&b.compact(),"did not compact");
++        check(read(fa)==read(fb) && fs::file_size(fb)<sm::CompactAt,"compacted bytes");
++        oracle::Journal<A> aa(fa);sm::Journal<B> bb(fb);
++        aa.refresh();bb.refresh();equal(aa.model(),bb.model(),true);
++        // A reconstructed compacted journal need not preserve the pre-compact clock.
++        check(aa.model().size()==bb.model().size() && aa.model().snapshot()==bb.model().snapshot(),"compact reload");
++    }
++    equal(a.model(),b.model(),true);
++    auto reader=std::async(std::launch::async,[&]{
++        for(int i=0;i<3;++i) check(oldB.state()==state && memoryDigest(oldB)==sha256(state),"retained snapshot");
++    });
++    for(int i=0;i<Warm+Runs;++i) {
++        const auto &x=rows[(i*127)%rows.size()];
++        check(a.model().select(x.key,x.word,x.simple,Hour+i) && b.model().select(x.key,x.word,x.simple,Hour+i),"sparse");
++        equal(a.model(),b.model(),i==0||i==31||i==Warm+Runs-1);
++    }
++    reader.get();
++    check(oldA.state()==state && oldB.state()==state,"retained after mutation");
++    equal(oldA,oldB,true);
++    write(fa,"+\ts\tshi\t式\t480000\n");write(fb,read(fa));
++    a.refresh(); b.refresh();equal(a.model(),b.model(),true);
++    check(b.model().size()==1,"truncated replay");
++    write(fa,"+\ts\tshi\t是\t480000\n");write(fb,read(fa));
++    a.refresh(); b.refresh();equal(a.model(),b.model(),true);
++    oracle::Journal<A> ra(fa); sm::Journal<B> rb(fb);
++    ra.refresh(); rb.refresh();equal(ra.model(),rb.model(),true);
++    check(memoryDigest(rb.model())!=memoryDigest(b.model()),"same-size replacement not detected on reopen");
++    // An existing reader follows append offsets. Only reopening observes a
++    // same-size replacement; this test is not a change to refresh semantics.
++    const auto blocked=f.dir/"blocked";
++    write(blocked,"synthetic");
++    oracle::Store blockedA(blocked/"a.tsv"); sm::Store blockedB(blocked/"b.tsv");
++    blockedA.recordWord("shi","试",true,Hour);blockedB.recordWord("shi","试",true,Hour);
++    check(!blockedA.flush()&&!blockedB.flush(),"expected pending write");
++    equal(blockedA.words(),blockedB.words(),true);
++    check(blockedB.words().size()==1,"pending selection discarded");
++
++}
++uint64_t ns(Clock::time_point a,Clock::time_point b) {
++    return std::chrono::duration_cast<std::chrono::nanoseconds>(b-a).count();
++}
++void timed(const Spec &spec, bool smoke) {
++    const auto rows=generate(spec);
++    Fixture f;
++    const auto path=f.dir/"B-words.tsv";
++    write(path,seed(rows,spec.compressed));
++    sm::Journal<B> source(path);
++    const auto a=Clock::now();
++    source.refresh();
++    const auto b=Clock::now();
++    uint64_t elapsedWrite=0,elapsedRefresh=0,elapsedCompact=0;
++    if(spec.appended) {
++        sm::Store writer(f.dir/"B.tsv"); writer.poll(10,0);
++        const auto before=Clock::now();
++        appendBulk(writer,rows);
++        const auto split=Clock::now();
++        source.refresh();
++        const auto end=Clock::now();
++        check(source.model().size()==13500 && writer.words().size()==13500,"timed bulk roundtrip");
++        elapsedWrite=ns(before,split);elapsedRefresh=ns(split,end);
++    }
++    if(spec.compressed) {
++        const auto start=Clock::now();
++        check(source.compact(),"timed compact");
++        elapsedCompact=ns(start,Clock::now());
++    }
++    const auto &m=source.model();
++    check(m.size()==size_t(spec.appended?13500:spec.n),"timed count");
++    const auto firstStart=Clock::now();
++    const auto savedDigest=memoryDigest(m);
++    const auto first=ns(firstStart,Clock::now());
++    const auto saved=m;
++    std::ostringstream out;
++    out << "{\"name\":\""<<spec.name<<"\",\"entries\":"<<m.size()<<",\"initial_ns\":"<<ns(a,b)
++        <<",\"bulk_write_ns\":"<<elapsedWrite<<",\"refresh_ns\":"<<elapsedRefresh<<",\"compact_ns\":"<<elapsedCompact
++        <<",\"first_digest_ns\":"<<first<<",\"samples\":[";
++    const int warm=smoke?0:Warm, runs=smoke?1:Runs;
++    for(int i=0;i<warm+runs;++i) {
++        const auto &r=rows[(i*127)%rows.size()];
++        check(source.model().select(r.key,r.word,r.simple,Hour+i),"timed selection");
++        auto begin=Clock::now();
++        const auto digest=memoryDigest(m);
++        const auto end=Clock::now();
++        const auto s0=Clock::now();
++        const auto bytes=m.state();
++        const auto s1=Clock::now();
++        const auto computed=sha256(bytes);
++        const auto s2=Clock::now();
++        check(computed==digest && computed!=savedDigest && computed.size()==64,"digest discrepancy");
++        if(i>=warm) out <<(i==warm?"":",")<<"["<<ns(begin,end)<<","<<ns(s0,s1)<<","<<ns(s1,s2)<<","<<bytes.size()<<"]";
++    }
++    check(memoryDigest(saved)==savedDigest,"mutated prior");
++    PROCESS_MEMORY_COUNTERS_EX stats{};
++    check(GetProcessMemoryInfo(GetCurrentProcess(),reinterpret_cast<PROCESS_MEMORY_COUNTERS*>(&stats),sizeof(stats))!=0,"memory stats");
++    out << "],\"peak_working_set\":"<<stats.PeakWorkingSetSize<<",\"peak_commit\":"<<stats.PeakPagefileUsage<<"}";
++    std::cout<<out.str()<<'\n';
++}
++int main(int argc,char **argv) try {
++    if(argc==2 && std::string(argv[1])=="verify") {
++        extremes();
++        for(const auto &spec:specs) verify(spec);
++        std::cout << "{\"exact_state_and_sha\":"<<proofs<<"}\n";
++        return 0;
++    }
++    check(argc==3,"usage");
++    const std::string mode=argv[1];
++    check(mode=="smoke"||mode=="bench","mode");
++    for(const auto &spec:specs) if(std::string(argv[2])==spec.name) {
++        timed(spec,mode=="smoke");
++        return 0;
++    }
++    throw std::runtime_error("case");
++} catch(const std::exception &e) {
++    std::cerr<<"PERF-04i failed: "<<e.what()<<'\n';
++    return 1;
++}
+diff --git a/scripts/perf04i/measure.py b/scripts/perf04i/measure.py
+new file mode 100644
+--- /dev/null
++++ b/scripts/perf04i/measure.py
+@@ -0,0 +1,111 @@
++"""Run the isolated PERF-04i WordModel preflight, smoke test, or gated ABBA."""
++from pathlib import Path
++from statistics import median
++import argparse
++import hashlib
++import json
++import math
++import subprocess
++import tempfile
++import time
++import datetime
++
++CASES = {'5k':5000,'12k':12000,'12k_shuffle':12000,'12k_clock':12000,
++         '12k_mixed':12000,'12k_bulk':13500,'12k_bulk_clock':13500,'12k_compact':12000}
++COLUMNS = ['digest_ns','state_ns','sha_ns','bytes']
++
++def require(cond,msg):
++    if not cond:
++        raise ValueError(msg)
++
++def checksum(p):
++    return hashlib.sha256(p.read_bytes()).hexdigest()
++
++def ms(n):
++    return round(n / 1e6,6)
++
++def stats(data):
++    return {'median':ms(median(data)), 'p95':ms(sorted(data)[math.ceil(len(data)*.95)-1]), 'max':ms(max(data))}
++
++def change(a,b):
++    return round((1-b/a)*100,3)
++
++def summary(group):
++    result={}
++    for i,key in enumerate(COLUMNS[:3]):
++        raw=[[r[i] for r in g['samples']] for g in group]
++        a,b,c,d=raw
++        result[key]={'old':stats(a+d), 'new':stats(b+c),
++                     'process_improvement_pct':[change(median(a),median(b)),change(median(d),median(c))]}
++    return result
++
++def check(group,case,count):
++    require(len(group)==4, 'matrix')
++    for g in group:
++        require(g['name']==case and g['entries']==CASES[case] and len(g['samples'])==count,'shape')
++        require(all(all(type(v) is int and v>0 for v in row) and len(row)==4 for row in g['samples']),'sample')
++        for k in ('peak_working_set','peak_commit','first_digest_ns','initial_ns'):
++            require(g[k]>0,k)
++        for k in ('bulk_write_ns','refresh_ns','compact_ns'):
++            require((g[k]>0)==(case.startswith('12k_bulk') if k!='compact_ns' else case=='12k_compact'),k)
++        require([r[3] for r in g['samples']]==[r[3] for r in group[0]['samples']], 'canonical length mismatch')
++
++def run():
++    p=argparse.ArgumentParser()
++    p.add_argument('mode',choices=('verify','smoke','bench'))
++    p.add_argument('--build',type=Path,default=Path('.build/perf04i-run'))
++    p.add_argument('--output',type=Path,required=True)
++    p.add_argument('--order',choices=['ABBA','BAAB'],default='ABBA')
++    args=p.parse_args()
++    build=args.build.resolve()
++    sources=Path(__file__).resolve().parent
++    root=sources.parents[1]
++    out=args.output.resolve()
++    require(not out.exists() and (root/'.build') in out.parents,'fresh output below .build required')
++    binaries={name:build/'Release'/('state'+name+'.exe') for name in 'AB'}
++    hashes={p.name:checksum(p) for p in [*binaries.values(),root/'Windows'/'EngineMemory.h',root/'Windows'/'BaseDictionaryFiles.h',
++                                        build/'row-only.patch',sources/'probe.cpp',sources/'generate.py',sources/'measure.py',sources/'CMakeLists.txt']}
++    for k in 'AB':
++        hashes[k+'_SelectionMemory.h']=checksum(build/k/'Windows'/'SelectionMemory.h')
++        require(checksum(build/k/'Windows'/'EngineMemory.h')==hashes['EngineMemory.h'],'digest source drift')
++    require((build/'A/Windows/SelectionMemory.h').read_text(encoding='utf-8')==
++            (root/'Windows/SelectionMemory.h').read_text(encoding='utf-8'),'baseline drift')
++    require(hashes['A_SelectionMemory.h']!=hashes['B_SelectionMemory.h'],'both headers same')
++    def invoke(which,*params):
++        child=subprocess.Popen([binaries[which],*params],stdout=subprocess.PIPE,stderr=subprocess.PIPE)
++        try:
++            output,err=child.communicate(timeout=90)
++        except subprocess.TimeoutExpired:
++            child.kill()
++            child.communicate()
++            raise
++        require(child.returncode==0,err.decode('utf8',errors='replace')[:120])
++        require(not any(Path(tempfile.gettempdir()).glob('harukoto-04i-'+str(child.pid)+'-*')),'unclean fixture')
++        return json.loads(output)
++    doc=dict(base='a5ed075',mode=args.mode,format=1,hashes=hashes,order=args.order,columns=COLUMNS,
++             begin_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds'))
++    start=time.monotonic()
++    if args.mode=='verify':
++        doc['validation']={k:invoke(k,'verify') for k in 'AB'}
++        require(all(v=={'exact_state_and_sha':525} for v in doc['validation'].values()),'verification count')
++    else:
++        doc['warmup']=5 if args.mode=='bench' else 0
++        doc['count']=50 if args.mode=='bench' else 1
++        doc['cases']={}
++        for case in CASES:
++            raw=[invoke(k,args.mode,case) for k in args.order]
++            check(raw,case,doc['count'])
++            # Re-index only for summaries; raw remains in actual process order.
++            normal=raw if args.order=='ABBA' else [raw[1],raw[0],raw[3],raw[2]]
++            doc['cases'][case]=dict(raw=raw,summary_ms=summary(normal))
++            if args.mode=='bench':
++                s=doc['cases'][case]['summary_ms']['digest_ns']
++                print(case, s['old']['median'],s['new']['median'],s['process_improvement_pct'],flush=True)
++    doc['elapsed_sec']=round(time.monotonic()-start,3)
++    doc['cleanup_checked']=True
++    with out.open('x',encoding='utf-8',newline='\n') as stream:
++        json.dump(doc,stream,ensure_ascii=False,separators=(',',':'))
++        stream.write('\n')
++    print('Verified',args.mode,doc['elapsed_sec'],'s')
++if __name__=='__main__':
++    run()
+diff --git a/scripts/perf04i/report.py b/scripts/perf04i/report.py
+new file mode 100644
+--- /dev/null
++++ b/scripts/perf04i/report.py
+@@ -0,0 +1,96 @@
++from pathlib import Path
++from statistics import median
++from datetime import datetime,timezone,timedelta
++import json,hashlib,importlib.util,sys
++here=Path(__file__).resolve().parent
++wd=here.parent.parent/'.build'
++spec=importlib.util.spec_from_file_location('analysis04i',here/'measure.py')
++m=importlib.util.module_from_spec(spec)
++spec.loader.exec_module(m)
++require=m.require
++def pct(a,b):
++    return 100*(1-b/a)
++def pairvals(group,get):
++    a,b,c,d=map(get,group)
++    return [pct(a,b),pct(d,c)]
++def stats(f):
++    return m.stats(f)
++def utc8(d):
++    return datetime.fromisoformat(d).astimezone(timezone(timedelta(hours=8))).strftime('%H:%M:%S')
++def read(path):
++    return json.loads((wd/path).read_text(encoding='utf8'))
++def one(case,pairs,archive):
++    def coreSamples(idx):
++        return [[r[idx] for g in data for r in g['samples']] for data in ([pairs[i] for i in (0,3,4,7)],[pairs[i] for i in (1,2,5,6)])]
++    def mm(key):
++        return [g[key] for g in pairs]
++    def getItem(key,g):
++        if key=='append':return g['bulk_write_ns']+g['refresh_ns']
++        if key=='digest':return median(r[0] for r in g['samples'])
++        return g[key]
++    def group(key):
++        raw=[getItem(key,g) for g in pairs]
++        old=[raw[i] for i in (0,3,4,7)]
++        new=[raw[i] for i in (1,2,5,6)]
++        pairs_pct=pairvals(pairs[:4],lambda g:getItem(key,g))+pairvals(pairs[4:],lambda g:getItem(key,g))
++        return dict(A_ns=old,B_ns=new,paired_improvement_pct=[round(x,3) for x in pairs_pct])
++    entry={}
++    for i,k in enumerate(m.COLUMNS[:3]):
++        a,b=coreSamples(i)
++        entry[k]={'A_ms':stats(a),'B_ms':stats(b)}
++    for key in ('initial_ns','first_digest_ns','digest','append','compact_ns','bulk_write_ns','refresh_ns'):
++        if getItem(key,pairs[0]):entry['pairs_'+key]=group(key)
++    for k in ('peak_commit','peak_working_set'):
++        a=[pairs[i][k] for i in (0,3,4,7)]
++        b=[pairs[i][k] for i in (1,2,5,6)]
++        entry[k]={'A_bytes':a,'B_bytes':b}
++    entry['state_bytes_range']=[min(row[3] for row in pairs[0]['samples']),max(row[3] for row in pairs[0]['samples'])]
++    entry['entries']=pairs[0]['entries']
++    archive[case]=entry
++    def fmt(k):
++        return ' / '.join(f"{entry[k][n+'_ms']['median']:.3f}" for n in ('A','B'))
++    def seq(k):
++        return '、'.join(f'{i:+.1f}%' for i in entry['pairs_'+k]['paired_improvement_pct'])
++    digest=entry['digest_ns']
++    total=pct(digest['A_ms']['median'],digest['B_ms']['median'])
++    line=f"| {case} | {fmt('state_ns')} | {fmt('sha_ns')} | {fmt('digest_ns')} | {total:+.1f}% | {seq('digest')} |"
++    extra=[]
++    for key in ('append','compact_ns'):
++        if 'pairs_'+key in entry:
++            row=entry['pairs_'+key]
++            a,b=[median(row[x+'_ns'])/1e6 for x in ('A','B')]
++            extra.append(f"| {case} | {a:.3f} / {b:.3f} | {seq(key)} |")
++    return line,extra
++def main():
++    val,a,b=[read('04i-'+x+'.json') for x in ('preflight','abba','baab')]
++    require(all(d['cleanup_checked'] for d in (val,a,b)),'cleanup')
++    require(a['order']=='ABBA' and b['order']=='BAAB' and all(g['count']==50 and g['warmup']==5 and g['mode']=='bench' for g in (a,b)),'roles')
++    require(a['hashes']==b['hashes']==val['hashes'],'artifact mismatch')
++    require(all(x['exact_state_and_sha']==525 for x in val['validation'].values()),'parity')
++    archive=dict(format=1,baseline=a['base'],platform='MSVC 19.52 x64 /MT Release',hashes=a['hashes'],
++        validation=val['validation'],orders=[d['order'] for d in (a,b)],sample_count_per_process=50,warmup=5,
++        start_utc=[d['begin_utc'] for d in (a,b)],elapsed_s=[d['elapsed_sec'] for d in (a,b)],
++        independent_process_count=64,fixture_cleanup_checked=True,
++        note='Synthetic. Complete digest is measured independently of state / SHA-only calls. No user data.',
++        cases={})
++    table=[];extra=[]
++    for name in m.CASES:
++        proper=[]
++        for pos,doc in enumerate((a,b)):
++            raw=doc['cases'][name]['raw']
++            m.check(raw,name,50)
++            norm=raw if pos==0 else [raw[1],raw[0],raw[3],raw[2]]
++            require(m.summary(norm)==doc['cases'][name]['summary_ms'],'summary mismatch')
++            proper.extend(norm)
++        require(all([r[3] for r in g['samples']]==[r[3] for r in proper[0]['samples']] for g in proper[1:]),'length drift')
++        line,more=one(name,proper,archive['cases'])
++        table.append(line);extra+=more
++    out=wd/'archive'
++    out.mkdir(exist_ok=True)
++    (out/'engine-perf04i-state.json').write_text(json.dumps(archive,indent=2,ensure_ascii=False)+'\n',encoding='utf-8',newline='\n')
++    print(utc8(a['begin_utc']),utc8(b['begin_utc']),a['elapsed_sec'],b['elapsed_sec'])
++    print('\n'.join(table));print('\n'.join(extra))
++    txt='\n'.join(table)+'\n\n| 负控 | 中位 ms，A / B | 各对快慢（正值更快） |\n|---|---:|---:|\n'+'\n'.join(extra)+'\n'
++    (wd/'04i-tables.md').write_text(txt,encoding='utf8',newline='\n')
++if __name__=='__main__':
++    main()
