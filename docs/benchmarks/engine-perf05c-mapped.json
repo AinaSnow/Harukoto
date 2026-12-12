@@ -1,0 +1,2129 @@
+{
+  "schema": "harukoto-perf05c-guarded-mapping-test-only-v1",
+  "source_sha256": "a5ff8d84d75b01bbc48c9d4b5debde05658499551831c9166b6343948091300e",
+  "pilot": "engine-perf05c-parallel.json",
+  "metadata": {
+    "A": {
+      "source": "a3ef546861e845109741de6fb1d28690738814e8",
+      "overlay": "db40105c728c2db0b6612976a150489a29506c5174a96f14dd7f640fe79d987f",
+      "script": "728e759eaf90d699751a35402c5d745f7049579d4b2870da7af986260060750f",
+      "inputs": {
+        "native-pinyin.tsv": "2ddbee63379ecb88c511693a17af46eee848f627901458990551f960eb5d9d09",
+        "language-evidence.sqlite": "d825eb1c4ac55133e5ece68b00da2320275443e060755afb6351d39889fa4b7f",
+        "japanese.tsv": "34c9274ad3d46364efd1ee804b1ff9c3648091c023c36c6e05e484eab41b653c",
+        "japanese-conjugations.bin": "29cc5c3eac69a14e43f16e3a5a094fe69057d648c6c4ca688ec88d1cb844dbba",
+        "manifest.json": "9d147a47468b2dde045d99d25b6e6e70b319cf86e2247c660b700abd2007af70",
+        "ff14-words.txt": "dcfc1a8e3bf179c9db2950d7ed948e8973ffcf429876baad37a8db3d9de76ddc"
+      },
+      "binaries": {
+        "engine_cn02_benchmark": "feb76eed1b873be4722791a7eacfa15d6be8c668bce02053d7f44ba6b29fb6c8",
+        "engine_owner_test": "d5f8c9dc3abff9e548faa7154f8e5e9e80fad9aa2c2a905257b2cd6f09e1e083",
+        "engine_host": "2efe3f069898628c5430d2c27c27574fed61db3a093da41d1aa53619b83f3353",
+        "perf03_host": "f4b9d120c742b4219a7f5b63654b76ee4e2f8bbbdd3369d304a75aefd7da2d81"
+      },
+      "compared_with": "3883308e5876bd3606c4e38d7573e67ab1931fb8"
+    },
+    "B": {
+      "Prepare.py": "43fc0ac021f08133df5637276de9d8c1323ef8b62e874d7eefe7bfaf2e14c381",
+      "Fixture.cpp": "7ed1f4e1937ff467f3ba396340860ccea26c8561ad4e7dfda78437eb42bec40e",
+      "MappedSwitch.inc": "f78a373f62be47b9f086a1ea497769178414229555851a0d2966ec946534d1d7",
+      "CMakeLists.txt": "b10576e0d34887966484795e19272719ec8dd64c3e30dd97bb98a912c08c5817",
+      "mapped-only.patch": "19544d172fca8673f974e2f6d753ce8e8c9405f66f609b8fe1c285c63663382e",
+      "mapped-trial.py": "89805b5122ad51aed883fa0519d1657ec95c538b38e8bd840cb1351d0784d917",
+      "snapshot_probe.exe": "4e38a8480077c8b2624a9ba68b2615c673f1064b94f52efa8ff5b2dd53bdd809",
+      "harukoto_perf03_host.exe": "8974522165087f12e7fd5821165fda5b51258f3815583e2483a6e0da3a42de76",
+      "test_base_dictionary_native.py": "aa66fe3ae530b6d7220aa9b53855d6c3bbb76f853382ebf45f7193e9d354e9e7"
+    }
+  },
+  "preflight": {
+    "A": {
+      "views": {
+        "mmap": 0,
+        "file": 90390528,
+        "before_reset": 0,
+        "after_reset": 0,
+        "after_read": 0,
+        "closed": 0,
+        "sidecars": 0
+      },
+      "native": [
+        "test_aliases_unicode_and_trailing_fields_are_not_skipped",
+        "test_busy_missing_and_same_size_corruption",
+        "test_canonical_identity_and_cli",
+        "test_independent_generations_and_rejected_replacement",
+        "test_manifest_rejections",
+        "test_native_content_errors_with_valid_hashes",
+        "test_overlapped_preparation_is_all_or_nothing",
+        "test_schema_and_sidecars",
+        "test_snapshot_guards_and_release",
+        "test_state_identity_and_rollback",
+        "test_wal_database_is_not_a_standalone_snapshot"
+      ],
+      "rejected_sidecars": [
+        "-wal",
+        "-shm",
+        "-journal"
+      ]
+    },
+    "B": {
+      "views": {
+        "mmap": 1,
+        "file": 90390528,
+        "before_reset": 90390528,
+        "after_reset": 0,
+        "after_read": 0,
+        "closed": 0,
+        "sidecars": 0
+      },
+      "native": [
+        "test_aliases_unicode_and_trailing_fields_are_not_skipped",
+        "test_busy_missing_and_same_size_corruption",
+        "test_canonical_identity_and_cli",
+        "test_independent_generations_and_rejected_replacement",
+        "test_manifest_rejections",
+        "test_native_content_errors_with_valid_hashes",
+        "test_overlapped_preparation_is_all_or_nothing",
+        "test_schema_and_sidecars",
+        "test_snapshot_guards_and_release",
+        "test_state_identity_and_rollback",
+        "test_wal_database_is_not_a_standalone_snapshot"
+      ],
+      "rejected_sidecars": [
+        "-wal",
+        "-shm",
+        "-journal"
+      ]
+    }
+  },
+  "preflight_sha256": "678853ad9d98508e2b8002fda2c2895540ab2843f5fbfcdeb8804da6d1f142d9",
+  "start_utc": "2026-12-12T19:45:50+00:00",
+  "scope": "Both arms are the parallel probe. A original, B only 96 MiB mmap request during full integrity_check, including setup, readback and reset in that interval. Not a shipping benchmark. No disk cache flush.",
+  "order": "ABBAABBA",
+  "groups": {
+    "base": {
+      "samples": [
+        {
+          "path": "A",
+          "wall": 1048.5897,
+          "ms": {
+            "client_to_guards": 89.5878,
+            "main_from_guards": 933.4214,
+            "async_launch": 0.0414,
+            "db_header_hash": 63.7856,
+            "japanese_and_open": 2.6444,
+            "full_integrity": 866.95,
+            "pinyin_from_guards": 390.1305,
+            "worker_lag": 0.1082,
+            "pinyin_file_hash": 58.8807,
+            "pinyin_parse_and_index": 331.1416,
+            "overlap": 390.0223,
+            "main_minus_pinyin": 543.2909,
+            "worker_exposed": 0,
+            "after_integrity_to_joined": 0.1245,
+            "join_cleanup_recheck": 0.1245,
+            "after_join_to_base": 0.1108,
+            "after_base_to_digest": 0.1602,
+            "after_digest_to_first": 25.185
+          },
+          "raw": {
+            "type": "startup",
+            "kind": "engine-cold",
+            "run": 0,
+            "client": {
+              "init_ms": 0.4655,
+              "first_key_ms": 1048.1242,
+              "total_to_first_ms": 1048.5897,
+              "next_key_median_ms": 0.6328,
+              "thin": true,
+              "fallbacks": 0,
+              "memory_behind": 0,
+              "digest": "101539156048375495",
+              "mem_init": {
+                "private": 1310720,
+                "working_set": 8404992,
+                "peak_working_set": 8404992,
+                "handles": 98
+              },
+              "mem_first": {
+                "private": 2473984,
+                "working_set": 14532608,
+                "peak_working_set": 19533824,
+                "handles": 200
+              },
+              "mem_steady": {
+                "private": 2514944,
+                "working_set": 14602240,
+                "peak_working_set": 19533824,
+                "handles": 200
+              },
+              "owner_ms": 33.6467,
+              "host_ms": 61.0595,
+              "connected_ms": 1047.1421,
+              "stages_ms": [
+                88.0882,
+                88.5003,
+                88.5067,
+                148.1112,
+                249.4547,
+                270.1493,
+                323.4501,
+                410.6134,
+                479.2528,
+                152.9493,
+                153.7832,
+                155.5937,
+                1022.5437,
+                1022.779,
+                1022.7791,
+                1022.7791,
+                1022.7791,
+                1022.7791,
+                1022.7791,
+                1022.7792,
+                1022.7793,
+                1022.8222,
+                1022.9392,
+                1023.0879,
+                1047.2138,
+                1047.2574,
+                1047.3127,
+                1047.8304,
+                1047.9964,
+                89.1223,
+                89.1637,
+                89.2305,
+                1022.6682
+              ]
+            },
+            "owner": {
+              "private": 1740800,
+              "working_set": 9977856,
+              "peak_working_set": 10031104,
+              "handles": 146
+            },
+            "host": {
+              "private": 136720384,
+              "working_set": 137846784,
+              "peak_working_set": 202878976,
+              "handles": 96
+            }
+          }
+        },
+        {
+          "path": "B",
+          "wall": 766.2652,
+          "ms": {
+            "client_to_guards": 89.1732,
+            "main_from_guards": 648.9086,
+            "async_launch": 0.0431,
+            "db_header_hash": 64.286,
+            "japanese_and_open": 2.5197,
+            "full_integrity": 582.0598,
+            "pinyin_from_guards": 393.0122,
+            "worker_lag": 0.103,
+            "pinyin_file_hash": 58.5387,
+            "pinyin_parse_and_index": 334.3705,
+            "overlap": 392.9092,
+            "main_minus_pinyin": 255.8964,
+            "worker_exposed": 0,
+            "after_integrity_to_joined": 0.1167,
+            "join_cleanup_recheck": 0.1167,
+            "after_join_to_base": 0.1131,
+            "after_base_to_digest": 0.1596,
+            "after_digest_to_first": 27.794
+          },
+          "raw": {
+            "type": "startup",
+            "kind": "engine-cold",
+            "run": 0,
+            "client": {
+              "init_ms": 0.456,
+              "first_key_ms": 765.8092,
+              "total_to_first_ms": 766.2652,
+              "next_key_median_ms": 0.6447,
+              "thin": true,
+              "fallbacks": 0,
+              "memory_behind": 0,
+              "digest": "101539156048375495",
+              "mem_init": {
+                "private": 1318912,
+                "working_set": 8404992,
+                "peak_working_set": 8404992,
+                "handles": 98
+              },
+              "mem_first": {
+                "private": 2539520,
+                "working_set": 14577664,
+                "peak_working_set": 19550208,
+                "handles": 200
+              },
+              "mem_steady": {
+                "private": 2564096,
+                "working_set": 14639104,
+                "peak_working_set": 19550208,
+                "handles": 200
+              },
+              "owner_ms": 32.6523,
+              "host_ms": 60.2445,
+              "connected_ms": 764.8647,
+              "stages_ms": [
+                87.6423,
+                88.079,
+                88.0832,
+                147.3589,
+                250.0391,
+                270.2406,
+                323.5778,
+                411.4765,
+                481.7294,
+                153.0463,
+                153.8355,
+                155.566,
+                737.6258,
+                737.8556,
+                737.8558,
+                737.8558,
+                737.8558,
+                737.8558,
+                737.8558,
+                737.8559,
+                737.8562,
+                737.8985,
+                738.0152,
+                738.169,
+                764.9275,
+                764.9698,
+                765.0258,
+                765.5143,
+                765.6662,
+                88.7172,
+                88.7603,
+                88.8202,
+                737.7425
+              ]
+            },
+            "owner": {
+              "private": 1736704,
+              "working_set": 9973760,
+              "peak_working_set": 10027008,
+              "handles": 146
+            },
+            "host": {
+              "private": 134512640,
+              "working_set": 135585792,
+              "peak_working_set": 290951168,
+              "handles": 96
+            }
+          }
+        },
+        {
+          "path": "B",
+          "wall": 771.1955,
+          "ms": {
+            "client_to_guards": 88.1495,
+            "main_from_guards": 651.3282,
+            "async_launch": 0.0402,
+            "db_header_hash": 63.9497,
+            "japanese_and_open": 2.4071,
+            "full_integrity": 584.9312,
+            "pinyin_from_guards": 392.8959,
+            "worker_lag": 0.0934,
+            "pinyin_file_hash": 58.3059,
+            "pinyin_parse_and_index": 334.4966,
+            "overlap": 392.8025,
+            "main_minus_pinyin": 258.4323,
+            "worker_exposed": 0,
+            "after_integrity_to_joined": 0.1116,
+            "join_cleanup_recheck": 0.1116,
+            "after_join_to_base": 0.1111,
+            "after_base_to_digest": 0.1604,
+            "after_digest_to_first": 31.3347
+          },
+          "raw": {
+            "type": "startup",
+            "kind": "engine-cold",
+            "run": 0,
+            "client": {
+              "init_ms": 0.3833,
+              "first_key_ms": 770.8122,
+              "total_to_first_ms": 771.1955,
+              "next_key_median_ms": 0.645,
+              "thin": true,
+              "fallbacks": 0,
+              "memory_behind": 0,
+              "digest": "101539156048375495",
+              "mem_init": {
+                "private": 1318912,
+                "working_set": 8404992,
+                "peak_working_set": 8404992,
+                "handles": 98
+              },
+              "mem_first": {
+                "private": 2441216,
+                "working_set": 14491648,
+                "peak_working_set": 19476480,
+                "handles": 200
+              },
+              "mem_steady": {
+                "private": 2482176,
+                "working_set": 14557184,
+                "peak_working_set": 19476480,
+                "handles": 200
+              },
+              "owner_ms": 33.3815,
+              "host_ms": 58.6723,
+              "connected_ms": 769.8818,
+              "stages_ms": [
+                86.724,
+                87.1315,
+                87.1357,
+                146.1655,
+                249.6007,
+                270.5907,
+                325.8402,
+                411.6844,
+                480.6621,
+                151.7561,
+                152.6048,
+                154.1632,
+                739.0944,
+                739.3171,
+                739.3172,
+                739.3172,
+                739.3172,
+                739.3172,
+                739.3172,
+                739.3173,
+                739.3174,
+                739.3592,
+                739.4775,
+                739.6134,
+                769.9487,
+                769.9918,
+                770.0468,
+                770.5342,
+                770.6865,
+                87.7662,
+                87.8064,
+                87.8596,
+                739.206
+              ]
+            },
+            "owner": {
+              "private": 1916928,
+              "working_set": 9981952,
+              "peak_working_set": 10035200,
+              "handles": 146
+            },
+            "host": {
+              "private": 134492160,
+              "working_set": 135585792,
+              "peak_working_set": 290951168,
+              "handles": 96
+            }
+          }
+        },
+        {
+          "path": "A",
+          "wall": 1080.5707,
+          "ms": {
+            "client_to_guards": 84.1548,
+            "main_from_guards": 965.0451,
+            "async_launch": 0.0419,
+            "db_header_hash": 63.5068,
+            "japanese_and_open": 2.2693,
+            "full_integrity": 899.2271,
+            "pinyin_from_guards": 404.1735,
+            "worker_lag": 0.1028,
+            "pinyin_file_hash": 58.2622,
+            "pinyin_parse_and_index": 345.8085,
+            "overlap": 404.0707,
+            "main_minus_pinyin": 560.8716,
+            "worker_exposed": 0,
+            "after_integrity_to_joined": 0.0994,
+            "join_cleanup_recheck": 0.0994,
+            "after_join_to_base": 0.192,
+            "after_base_to_digest": 0.1605,
+            "after_digest_to_first": 30.9189
+          },
+          "raw": {
+            "type": "startup",
+            "kind": "engine-cold",
+            "run": 0,
+            "client": {
+              "init_ms": 0.422,
+              "first_key_ms": 1080.1487,
+              "total_to_first_ms": 1080.5707,
+              "next_key_median_ms": 0.6968,
+              "thin": true,
+              "fallbacks": 0,
+              "memory_behind": 0,
+              "digest": "101539156048375495",
+              "mem_init": {
+                "private": 1314816,
+                "working_set": 8409088,
+                "peak_working_set": 8409088,
+                "handles": 98
+              },
+              "mem_first": {
+                "private": 2535424,
+                "working_set": 14581760,
+                "peak_working_set": 19570688,
+                "handles": 200
+              },
+              "mem_steady": {
+                "private": 2588672,
+                "working_set": 14659584,
+                "peak_working_set": 19570688,
+                "handles": 200
+              },
+              "owner_ms": 31.673,
+              "host_ms": 55.7053,
+              "connected_ms": 1079.0686,
+              "stages_ms": [
+                82.6634,
+                83.0719,
+                83.0777,
+                142.0978,
+                245.1182,
+                272.5418,
+                324.6124,
+                417.0375,
+                487.9063,
+                147.2815,
+                148.054,
+                149.5508,
+                1048.7779,
+                1049.0693,
+                1049.0693,
+                1049.0693,
+                1049.0693,
+                1049.0693,
+                1049.0693,
+                1049.0694,
+                1049.0695,
+                1049.1126,
+                1049.2298,
+                1049.3686,
+                1079.155,
+                1079.2108,
+                1079.2737,
+                1079.8434,
+                1080.0097,
+                83.7328,
+                83.7747,
+                83.8356,
+                1048.8773
+              ]
+            },
+            "owner": {
+              "private": 1912832,
+              "working_set": 9986048,
+              "peak_working_set": 10039296,
+              "handles": 146
+            },
+            "host": {
+              "private": 136552448,
+              "working_set": 137658368,
+              "peak_working_set": 202866688,
+              "handles": 96
+            }
+          }
+        },
+        {
+          "path": "A",
+          "wall": 1048.181,
+          "ms": {
+            "client_to_guards": 90.0435,
+            "main_from_guards": 947.2549,
+            "async_launch": 0.0422,
+            "db_header_hash": 68.675,
+            "japanese_and_open": 2.3065,
+            "full_integrity": 876.2312,
+            "pinyin_from_guards": 395.225,
+            "worker_lag": 0.1051,
+            "pinyin_file_hash": 59.8874,
+            "pinyin_parse_and_index": 335.2325,
+            "overlap": 395.1199,
+            "main_minus_pinyin": 552.0299,
+            "worker_exposed": 0,
+            "after_integrity_to_joined": 0.1032,
+            "join_cleanup_recheck": 0.1032,
+            "after_join_to_base": 0.1314,
+            "after_base_to_digest": 0.1671,
+            "after_digest_to_first": 10.4809
+          },
+          "raw": {
+            "type": "startup",
+            "kind": "engine-cold",
+            "run": 0,
+            "client": {
+              "init_ms": 0.4043,
+              "first_key_ms": 1047.7767,
+              "total_to_first_ms": 1048.181,
+              "next_key_median_ms": 0.6271,
+              "thin": true,
+              "fallbacks": 0,
+              "memory_behind": 0,
+              "digest": "101539156048375495",
+              "mem_init": {
+                "private": 1314816,
+                "working_set": 8404992,
+                "peak_working_set": 8404992,
+                "handles": 98
+              },
+              "mem_first": {
+                "private": 2453504,
+                "working_set": 14508032,
+                "peak_working_set": 19513344,
+                "handles": 200
+              },
+              "mem_steady": {
+                "private": 2486272,
+                "working_set": 14573568,
+                "peak_working_set": 19513344,
+                "handles": 200
+              },
+              "owner_ms": 33.3951,
+              "host_ms": 61.2575,
+              "connected_ms": 1046.6307,
+              "stages_ms": [
+                88.5656,
+                88.9816,
+                88.9876,
+                149.6317,
+                254.4352,
+                275.3569,
+                328.1483,
+                416.3497,
+                484.8642,
+                158.3564,
+                159.154,
+                160.6629,
+                1036.8941,
+                1037.1287,
+                1037.1288,
+                1037.1288,
+                1037.1288,
+                1037.1288,
+                1037.1288,
+                1037.1289,
+                1037.1289,
+                1037.1721,
+                1037.2958,
+                1037.4468,
+                1046.7101,
+                1046.7569,
+                1046.8119,
+                1047.4787,
+                1047.6469,
+                89.6392,
+                89.6814,
+                89.7443,
+                1036.9973
+              ]
+            },
+            "owner": {
+              "private": 1896448,
+              "working_set": 9973760,
+              "peak_working_set": 10027008,
+              "handles": 146
+            },
+            "host": {
+              "private": 136650752,
+              "working_set": 137728000,
+              "peak_working_set": 202878976,
+              "handles": 96
+            }
+          }
+        },
+        {
+          "path": "B",
+          "wall": 773.6052,
+          "ms": {
+            "client_to_guards": 87.5283,
+            "main_from_guards": 651.8979,
+            "async_launch": 0.043,
+            "db_header_hash": 64.2682,
+            "japanese_and_open": 2.3857,
+            "full_integrity": 585.201,
+            "pinyin_from_guards": 395.5851,
+            "worker_lag": 0.1037,
+            "pinyin_file_hash": 60.0902,
+            "pinyin_parse_and_index": 335.3912,
+            "overlap": 395.4814,
+            "main_minus_pinyin": 256.3128,
+            "worker_exposed": 0,
+            "after_integrity_to_joined": 0.1273,
+            "join_cleanup_recheck": 0.1273,
+            "after_join_to_base": 0.1286,
+            "after_base_to_digest": 0.1652,
+            "after_digest_to_first": 33.7579
+          },
+          "raw": {
+            "type": "startup",
+            "kind": "engine-cold",
+            "run": 0,
+            "client": {
+              "init_ms": 0.392,
+              "first_key_ms": 773.2132,
+              "total_to_first_ms": 773.6052,
+              "next_key_median_ms": 0.644,
+              "thin": true,
+              "fallbacks": 0,
+              "memory_behind": 0,
+              "digest": "101539156048375495",
+              "mem_init": {
+                "private": 1318912,
+                "working_set": 8404992,
+                "peak_working_set": 8404992,
+                "handles": 98
+              },
+              "mem_first": {
+                "private": 2457600,
+                "working_set": 14503936,
+                "peak_working_set": 19513344,
+                "handles": 200
+              },
+              "mem_steady": {
+                "private": 2498560,
+                "working_set": 14573568,
+                "peak_working_set": 19513344,
+                "handles": 200
+              },
+              "owner_ms": 32.8516,
+              "host_ms": 59.083,
+              "connected_ms": 772.2605,
+              "stages_ms": [
+                86.0912,
+                86.5096,
+                86.5138,
+                147.3302,
+                251.4405,
+                272.3624,
+                327.1122,
+                414.405,
+                482.7214,
+                151.4475,
+                152.3086,
+                153.8332,
+                739.0342,
+                739.2901,
+                739.2902,
+                739.2902,
+                739.2902,
+                739.2902,
+                739.2902,
+                739.2903,
+                739.2907,
+                739.3383,
+                739.4553,
+                739.5943,
+                772.3291,
+                772.3801,
+                772.4353,
+                772.9399,
+                773.0953,
+                87.1363,
+                87.1793,
+                87.24,
+                739.1615
+              ]
+            },
+            "owner": {
+              "private": 1744896,
+              "working_set": 9973760,
+              "peak_working_set": 10031104,
+              "handles": 146
+            },
+            "host": {
+              "private": 134488064,
+              "working_set": 135569408,
+              "peak_working_set": 290938880,
+              "handles": 96
+            }
+          }
+        },
+        {
+          "path": "B",
+          "wall": 758.0949,
+          "ms": {
+            "client_to_guards": 85.3803,
+            "main_from_guards": 644.4495,
+            "async_launch": 0.0639,
+            "db_header_hash": 63.3794,
+            "japanese_and_open": 2.3226,
+            "full_integrity": 578.6836,
+            "pinyin_from_guards": 392.0162,
+            "worker_lag": 0.1346,
+            "pinyin_file_hash": 59.1119,
+            "pinyin_parse_and_index": 332.7697,
+            "overlap": 391.8816,
+            "main_minus_pinyin": 252.4333,
+            "worker_exposed": 0,
+            "after_integrity_to_joined": 0.1091,
+            "join_cleanup_recheck": 0.1091,
+            "after_join_to_base": 0.101,
+            "after_base_to_digest": 0.1607,
+            "after_digest_to_first": 27.8943
+          },
+          "raw": {
+            "type": "startup",
+            "kind": "engine-cold",
+            "run": 0,
+            "client": {
+              "init_ms": 0.3868,
+              "first_key_ms": 757.7081,
+              "total_to_first_ms": 758.0949,
+              "next_key_median_ms": 0.6475,
+              "thin": true,
+              "fallbacks": 0,
+              "memory_behind": 0,
+              "digest": "101539156048375495",
+              "mem_init": {
+                "private": 1318912,
+                "working_set": 8400896,
+                "peak_working_set": 8400896,
+                "handles": 98
+              },
+              "mem_first": {
+                "private": 2449408,
+                "working_set": 14495744,
+                "peak_working_set": 19480576,
+                "handles": 200
+              },
+              "mem_steady": {
+                "private": 2502656,
+                "working_set": 14577664,
+                "peak_working_set": 19480576,
+                "handles": 200
+              },
+              "owner_ms": 31.5814,
+              "host_ms": 56.6272,
+              "connected_ms": 756.7442,
+              "stages_ms": [
+                83.8488,
+                84.2588,
+                84.2633,
+                144.24,
+                249.4418,
+                269.6362,
+                322.6278,
+                407.0655,
+                477.0097,
+                148.4368,
+                149.2286,
+                150.7594,
+                729.443,
+                729.6531,
+                729.6532,
+                729.6532,
+                729.6532,
+                729.6532,
+                729.6532,
+                729.6534,
+                729.6534,
+                729.6984,
+                729.8138,
+                729.9683,
+                756.8118,
+                756.8518,
+                756.9095,
+                757.4115,
+                757.5804,
+                84.9935,
+                85.0574,
+                85.1281,
+                729.5521
+              ]
+            },
+            "owner": {
+              "private": 1744896,
+              "working_set": 9973760,
+              "peak_working_set": 10027008,
+              "handles": 146
+            },
+            "host": {
+              "private": 135172096,
+              "working_set": 135888896,
+              "peak_working_set": 291094528,
+              "handles": 96
+            }
+          }
+        },
+        {
+          "path": "A",
+          "wall": 1038.7555,
+          "ms": {
+            "client_to_guards": 86.0919,
+            "main_from_guards": 933.9895,
+            "async_launch": 0.0423,
+            "db_header_hash": 63.2734,
+            "japanese_and_open": 2.3198,
+            "full_integrity": 868.354,
+            "pinyin_from_guards": 390.0009,
+            "worker_lag": 0.1001,
+            "pinyin_file_hash": 59.8027,
+            "pinyin_parse_and_index": 330.0981,
+            "overlap": 389.9008,
+            "main_minus_pinyin": 543.9886,
+            "worker_exposed": 0,
+            "after_integrity_to_joined": 0.1076,
+            "join_cleanup_recheck": 0.1076,
+            "after_join_to_base": 0.1099,
+            "after_base_to_digest": 0.1604,
+            "after_digest_to_first": 18.2962
+          },
+          "raw": {
+            "type": "startup",
+            "kind": "engine-cold",
+            "run": 0,
+            "client": {
+              "init_ms": 0.4082,
+              "first_key_ms": 1038.3473,
+              "total_to_first_ms": 1038.7555,
+              "next_key_median_ms": 0.6397,
+              "thin": true,
+              "fallbacks": 0,
+              "memory_behind": 0,
+              "digest": "101539156048375495",
+              "mem_init": {
+                "private": 1318912,
+                "working_set": 8409088,
+                "peak_working_set": 8409088,
+                "handles": 98
+              },
+              "mem_first": {
+                "private": 2449408,
+                "working_set": 14503936,
+                "peak_working_set": 19509248,
+                "handles": 200
+              },
+              "mem_steady": {
+                "private": 2486272,
+                "working_set": 14569472,
+                "peak_working_set": 19509248,
+                "handles": 200
+              },
+              "owner_ms": 32.2771,
+              "host_ms": 57.1692,
+              "connected_ms": 1037.3812,
+              "stages_ms": [
+                84.6417,
+                85.0586,
+                85.0646,
+                145.5865,
+                246.4393,
+                267.1419,
+                320.6974,
+                407.1638,
+                475.6846,
+                148.9994,
+                149.7589,
+                151.3192,
+                1019.6732,
+                1019.8907,
+                1019.8908,
+                1019.8908,
+                1019.8908,
+                1019.8908,
+                1019.8908,
+                1019.8908,
+                1019.8911,
+                1019.9354,
+                1020.0511,
+                1020.2671,
+                1037.449,
+                1037.4956,
+                1037.5447,
+                1038.0574,
+                1038.2195,
+                85.6837,
+                85.726,
+                85.7838,
+                1019.7808
+              ]
+            },
+            "owner": {
+              "private": 1740800,
+              "working_set": 9973760,
+              "peak_working_set": 10022912,
+              "handles": 146
+            },
+            "host": {
+              "private": 136761344,
+              "working_set": 137883648,
+              "peak_working_set": 202911744,
+              "handles": 96
+            }
+          }
+        }
+      ],
+      "summary": {
+        "wall_ms": {
+          "paired_B_minus_A": [
+            -282.3245,
+            -309.3752,
+            -274.5758,
+            -280.6606
+          ],
+          "A": {
+            "median": 1048.38535,
+            "maximum": 1080.5707
+          },
+          "B": {
+            "median": 768.73035,
+            "maximum": 773.6052
+          }
+        },
+        "integrity_interval_ms": {
+          "paired_B_minus_A": [
+            -284.8902,
+            -314.2959,
+            -291.0302,
+            -289.6704
+          ],
+          "A": {
+            "median": 872.2926,
+            "maximum": 899.2271
+          },
+          "B": {
+            "median": 583.4955,
+            "maximum": 585.201
+          }
+        },
+        "worker_exposed_ms": {
+          "paired_B_minus_A": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "A": {
+            "median": 0.0,
+            "maximum": 0
+          },
+          "B": {
+            "median": 0.0,
+            "maximum": 0
+          }
+        },
+        "pinyin_from_guards_ms": {
+          "paired_B_minus_A": [
+            2.8817,
+            -11.2776,
+            0.3601,
+            2.0153
+          ],
+          "A": {
+            "median": 392.67775,
+            "maximum": 404.1735
+          },
+          "B": {
+            "median": 392.95405,
+            "maximum": 395.5851
+          }
+        },
+        "integrity_minus_pinyin_ms": {
+          "paired_B_minus_A": [
+            -287.3945,
+            -302.4393,
+            -295.7171,
+            -291.5553
+          ],
+          "A": {
+            "median": 548.00925,
+            "maximum": 560.8716
+          },
+          "B": {
+            "median": 256.1046,
+            "maximum": 258.4323
+          }
+        },
+        "private_endpoint_MiB": {
+          "paired_B_minus_A": [
+            -2.10547,
+            -1.96484,
+            -2.0625,
+            -1.51562
+          ],
+          "A": {
+            "median": 130.35352,
+            "maximum": 130.42578
+          },
+          "B": {
+            "median": 128.27148,
+            "maximum": 128.91016
+          }
+        },
+        "peak_ws_MiB": {
+          "paired_B_minus_A": [
+            83.99219,
+            84.00391,
+            83.98047,
+            84.09766
+          ],
+          "A": {
+            "median": 193.48047,
+            "maximum": 193.51172
+          },
+          "B": {
+            "median": 277.47266,
+            "maximum": 277.60938
+          }
+        },
+        "endpoint_ws_MiB": {
+          "paired_B_minus_A": [
+            -2.15625,
+            -1.97656,
+            -2.05859,
+            -1.90234
+          ],
+          "A": {
+            "median": 131.4043,
+            "maximum": 131.49609
+          },
+          "B": {
+            "median": 129.30469,
+            "maximum": 129.59375
+          }
+        }
+      }
+    },
+    "ff14": {
+      "samples": [
+        {
+          "path": "A",
+          "wall": 1258.4232,
+          "ms": {
+            "client_to_guards": 87.2656,
+            "main_from_guards": 943.6771,
+            "async_launch": 0.0423,
+            "db_header_hash": 63.063,
+            "japanese_and_open": 2.3196,
+            "full_integrity": 878.2522,
+            "pinyin_from_guards": 392.0612,
+            "worker_lag": 0.1094,
+            "pinyin_file_hash": 58.8674,
+            "pinyin_parse_and_index": 333.0844,
+            "overlap": 391.9518,
+            "main_minus_pinyin": 551.6159,
+            "worker_exposed": 0,
+            "after_integrity_to_joined": 0.1124,
+            "join_cleanup_recheck": 0.1124,
+            "after_join_to_base": 0.1158,
+            "after_base_to_digest": 193.2268,
+            "after_digest_to_first": 34.0255
+          },
+          "raw": {
+            "type": "startup",
+            "kind": "engine-cold",
+            "run": 0,
+            "client": {
+              "init_ms": 0.3698,
+              "first_key_ms": 1258.0534,
+              "total_to_first_ms": 1258.4232,
+              "next_key_median_ms": 0.6657,
+              "thin": true,
+              "fallbacks": 0,
+              "memory_behind": 0,
+              "digest": "103160581252768556",
+              "mem_init": {
+                "private": 1298432,
+                "working_set": 8400896,
+                "peak_working_set": 8400896,
+                "handles": 98
+              },
+              "mem_first": {
+                "private": 2473984,
+                "working_set": 14528512,
+                "peak_working_set": 19517440,
+                "handles": 200
+              },
+              "mem_steady": {
+                "private": 2514944,
+                "working_set": 14598144,
+                "peak_working_set": 19517440,
+                "handles": 200
+              },
+              "owner_ms": 31.6292,
+              "host_ms": 58.6821,
+              "connected_ms": 1257.0158,
+              "stages_ms": [
+                85.7041,
+                86.3247,
+                86.331,
+                145.8726,
+                247.9066,
+                268.187,
+                322.3477,
+                410.2224,
+                478.957,
+                150.0011,
+                150.7708,
+                152.3207,
+                1030.5729,
+                1030.8011,
+                1030.8011,
+                1064.2098,
+                1070.6257,
+                1099.5413,
+                1114.45,
+                1121.8225,
+                1124.0957,
+                1164.0894,
+                1224.0279,
+                1224.2228,
+                1257.0764,
+                1257.1262,
+                1257.189,
+                1257.7517,
+                1257.9254,
+                86.8958,
+                86.9381,
+                87.0052,
+                1030.6853
+              ]
+            },
+            "owner": {
+              "private": 1736704,
+              "working_set": 9973760,
+              "peak_working_set": 10027008,
+              "handles": 146
+            },
+            "host": {
+              "private": 216498176,
+              "working_set": 215535616,
+              "peak_working_set": 219684864,
+              "handles": 97
+            }
+          }
+        },
+        {
+          "path": "B",
+          "wall": 959.5394,
+          "ms": {
+            "client_to_guards": 89.732,
+            "main_from_guards": 646.7718,
+            "async_launch": 0.0413,
+            "db_header_hash": 63.5988,
+            "japanese_and_open": 2.367,
+            "full_integrity": 580.7647,
+            "pinyin_from_guards": 395.1504,
+            "worker_lag": 0.1028,
+            "pinyin_file_hash": 59.7382,
+            "pinyin_parse_and_index": 335.3094,
+            "overlap": 395.0476,
+            "main_minus_pinyin": 251.6214,
+            "worker_exposed": 0,
+            "after_integrity_to_joined": 0.1265,
+            "join_cleanup_recheck": 0.1265,
+            "after_join_to_base": 0.1321,
+            "after_base_to_digest": 193.4502,
+            "after_digest_to_first": 29.3268
+          },
+          "raw": {
+            "type": "startup",
+            "kind": "engine-cold",
+            "run": 0,
+            "client": {
+              "init_ms": 0.3901,
+              "first_key_ms": 959.1493,
+              "total_to_first_ms": 959.5394,
+              "next_key_median_ms": 0.6837,
+              "thin": true,
+              "fallbacks": 0,
+              "memory_behind": 0,
+              "digest": "103160581252768556",
+              "mem_init": {
+                "private": 1306624,
+                "working_set": 8400896,
+                "peak_working_set": 8400896,
+                "handles": 98
+              },
+              "mem_first": {
+                "private": 2535424,
+                "working_set": 14581760,
+                "peak_working_set": 19578880,
+                "handles": 200
+              },
+              "mem_steady": {
+                "private": 2588672,
+                "working_set": 14655488,
+                "peak_working_set": 19578880,
+                "handles": 200
+              },
+              "owner_ms": 31.5492,
+              "host_ms": 59.843,
+              "connected_ms": 958.128,
+              "stages_ms": [
+                87.8838,
+                88.7527,
+                88.757,
+                149.1829,
+                254.1696,
+                275.1725,
+                329.1017,
+                416.1538,
+                484.4923,
+                152.982,
+                153.7857,
+                155.349,
+                736.1137,
+                736.3723,
+                736.3724,
+                769.5431,
+                775.926,
+                804.4034,
+                820.6981,
+                828.1121,
+                830.7307,
+                869.5096,
+                929.8225,
+                929.9993,
+                958.2059,
+                958.2497,
+                958.3058,
+                958.8602,
+                959.0208,
+                89.3419,
+                89.3832,
+                89.4447,
+                736.2402
+              ]
+            },
+            "owner": {
+              "private": 1732608,
+              "working_set": 9969664,
+              "peak_working_set": 10022912,
+              "handles": 146
+            },
+            "host": {
+              "private": 214241280,
+              "working_set": 213393408,
+              "peak_working_set": 291102720,
+              "handles": 97
+            }
+          }
+        },
+        {
+          "path": "B",
+          "wall": 961.9286,
+          "ms": {
+            "client_to_guards": 91.1439,
+            "main_from_guards": 649.4829,
+            "async_launch": 0.0427,
+            "db_header_hash": 64.6091,
+            "japanese_and_open": 2.2749,
+            "full_integrity": 582.5562,
+            "pinyin_from_guards": 397.8513,
+            "worker_lag": 0.1051,
+            "pinyin_file_hash": 59.634,
+            "pinyin_parse_and_index": 338.1122,
+            "overlap": 397.7462,
+            "main_minus_pinyin": 251.6316,
+            "worker_exposed": 0,
+            "after_integrity_to_joined": 0.1063,
+            "join_cleanup_recheck": 0.1063,
+            "after_join_to_base": 0.1146,
+            "after_base_to_digest": 195.0651,
+            "after_digest_to_first": 26.0158
+          },
+          "raw": {
+            "type": "startup",
+            "kind": "engine-cold",
+            "run": 0,
+            "client": {
+              "init_ms": 0.3953,
+              "first_key_ms": 961.5333,
+              "total_to_first_ms": 961.9286,
+              "next_key_median_ms": 0.6353,
+              "thin": true,
+              "fallbacks": 0,
+              "memory_behind": 0,
+              "digest": "103160581252768556",
+              "mem_init": {
+                "private": 1323008,
+                "working_set": 8417280,
+                "peak_working_set": 8417280,
+                "handles": 98
+              },
+              "mem_first": {
+                "private": 2449408,
+                "working_set": 14495744,
+                "peak_working_set": 19488768,
+                "handles": 200
+              },
+              "mem_steady": {
+                "private": 2494464,
+                "working_set": 14561280,
+                "peak_working_set": 19488768,
+                "handles": 200
+              },
+              "owner_ms": 32.6419,
+              "host_ms": 61.1577,
+              "connected_ms": 960.3901,
+              "stages_ms": [
+                89.5272,
+                90.1388,
+                90.1429,
+                150.4877,
+                253.6904,
+                276.0463,
+                331.262,
+                419.5806,
+                488.5999,
+                155.4004,
+                156.2286,
+                157.6753,
+                740.2315,
+                740.4524,
+                740.4525,
+                773.9219,
+                780.3395,
+                808.1707,
+                825.1156,
+                832.5051,
+                835.3421,
+                874.8755,
+                935.5175,
+                935.6801,
+                960.4577,
+                960.5047,
+                960.5621,
+                961.0981,
+                961.4097,
+                90.7486,
+                90.7913,
+                90.8537,
+                740.3378
+              ]
+            },
+            "owner": {
+              "private": 1740800,
+              "working_set": 9973760,
+              "peak_working_set": 10027008,
+              "handles": 146
+            },
+            "host": {
+              "private": 214237184,
+              "working_set": 213315584,
+              "peak_working_set": 291065856,
+              "handles": 97
+            }
+          }
+        },
+        {
+          "path": "A",
+          "wall": 1273.6882,
+          "ms": {
+            "client_to_guards": 88.2352,
+            "main_from_guards": 958.722,
+            "async_launch": 0.0439,
+            "db_header_hash": 64.2552,
+            "japanese_and_open": 2.2971,
+            "full_integrity": 892.1258,
+            "pinyin_from_guards": 392.7341,
+            "worker_lag": 0.1151,
+            "pinyin_file_hash": 59.1409,
+            "pinyin_parse_and_index": 333.4781,
+            "overlap": 392.619,
+            "main_minus_pinyin": 565.9879,
+            "worker_exposed": 0,
+            "after_integrity_to_joined": 0.1066,
+            "join_cleanup_recheck": 0.1066,
+            "after_join_to_base": 0.1051,
+            "after_base_to_digest": 202.9709,
+            "after_digest_to_first": 23.5484
+          },
+          "raw": {
+            "type": "startup",
+            "kind": "engine-cold",
+            "run": 0,
+            "client": {
+              "init_ms": 0.3947,
+              "first_key_ms": 1273.2935,
+              "total_to_first_ms": 1273.6882,
+              "next_key_median_ms": 0.6599,
+              "thin": true,
+              "fallbacks": 0,
+              "memory_behind": 0,
+              "digest": "103160581252768556",
+              "mem_init": {
+                "private": 1314816,
+                "working_set": 8409088,
+                "peak_working_set": 8409088,
+                "handles": 98
+              },
+              "mem_first": {
+                "private": 2457600,
+                "working_set": 14516224,
+                "peak_working_set": 19517440,
+                "handles": 200
+              },
+              "mem_steady": {
+                "private": 2490368,
+                "working_set": 14577664,
+                "peak_working_set": 19517440,
+                "handles": 200
+              },
+              "owner_ms": 31.5652,
+              "host_ms": 59.079,
+              "connected_ms": 1272.2884,
+              "stages_ms": [
+                86.6676,
+                87.2552,
+                87.2616,
+                147.0965,
+                248.436,
+                269.4653,
+                321.9659,
+                410.0883,
+                480.5746,
+                152.1396,
+                152.9203,
+                154.4367,
+                1046.5625,
+                1046.7742,
+                1046.7742,
+                1080.4821,
+                1087.0281,
+                1116.8934,
+                1132.8086,
+                1140.7307,
+                1143.4957,
+                1185.4626,
+                1249.7451,
+                1249.9118,
+                1272.351,
+                1272.3964,
+                1272.4493,
+                1272.9865,
+                1273.1627,
+                87.8405,
+                87.8844,
+                87.9556,
+                1046.6691
+              ]
+            },
+            "owner": {
+              "private": 1736704,
+              "working_set": 9973760,
+              "peak_working_set": 10027008,
+              "handles": 146
+            },
+            "host": {
+              "private": 216485888,
+              "working_set": 215547904,
+              "peak_working_set": 219688960,
+              "handles": 97
+            }
+          }
+        },
+        {
+          "path": "A",
+          "wall": 1273.6143,
+          "ms": {
+            "client_to_guards": 89.4976,
+            "main_from_guards": 953.2557,
+            "async_launch": 0.0398,
+            "db_header_hash": 63.7108,
+            "japanese_and_open": 2.2352,
+            "full_integrity": 887.2699,
+            "pinyin_from_guards": 402.9042,
+            "worker_lag": 0.1031,
+            "pinyin_file_hash": 58.8667,
+            "pinyin_parse_and_index": 343.9344,
+            "overlap": 402.8011,
+            "main_minus_pinyin": 550.3515,
+            "worker_exposed": 0,
+            "after_integrity_to_joined": 0.1001,
+            "join_cleanup_recheck": 0.1001,
+            "after_join_to_base": 0.1134,
+            "after_base_to_digest": 201.937,
+            "after_digest_to_first": 28.7105
+          },
+          "raw": {
+            "type": "startup",
+            "kind": "engine-cold",
+            "run": 0,
+            "client": {
+              "init_ms": 0.3811,
+              "first_key_ms": 1273.2332,
+              "total_to_first_ms": 1273.6143,
+              "next_key_median_ms": 0.7053,
+              "thin": true,
+              "fallbacks": 0,
+              "memory_behind": 0,
+              "digest": "103160581252768556",
+              "mem_init": {
+                "private": 1298432,
+                "working_set": 8400896,
+                "peak_working_set": 8400896,
+                "handles": 98
+              },
+              "mem_first": {
+                "private": 2433024,
+                "working_set": 14487552,
+                "peak_working_set": 19496960,
+                "handles": 200
+              },
+              "mem_steady": {
+                "private": 2494464,
+                "working_set": 14565376,
+                "peak_working_set": 19496960,
+                "handles": 200
+              },
+              "owner_ms": 33.079,
+              "host_ms": 60.4543,
+              "connected_ms": 1271.832,
+              "stages_ms": [
+                87.961,
+                88.5334,
+                88.5393,
+                148.0863,
+                256.9042,
+                278.3653,
+                331.9964,
+                423.8446,
+                492.0207,
+                152.8671,
+                153.6474,
+                155.1023,
+                1042.3722,
+                1042.5857,
+                1042.5858,
+                1077.1814,
+                1083.6396,
+                1112.9026,
+                1129.2743,
+                1137.3965,
+                1140.0451,
+                1181.8581,
+                1244.5227,
+                1244.7289,
+                1271.8884,
+                1271.9333,
+                1271.9914,
+                1272.9203,
+                1273.1066,
+                89.1165,
+                89.1563,
+                89.2196,
+                1042.4723
+              ]
+            },
+            "owner": {
+              "private": 1736704,
+              "working_set": 9977856,
+              "peak_working_set": 10031104,
+              "handles": 146
+            },
+            "host": {
+              "private": 216510464,
+              "working_set": 215588864,
+              "peak_working_set": 219725824,
+              "handles": 97
+            }
+          }
+        },
+        {
+          "path": "B",
+          "wall": 963.0214,
+          "ms": {
+            "client_to_guards": 88.1213,
+            "main_from_guards": 646.8365,
+            "async_launch": 0.0494,
+            "db_header_hash": 62.7388,
+            "japanese_and_open": 2.3489,
+            "full_integrity": 581.6994,
+            "pinyin_from_guards": 392.6343,
+            "worker_lag": 0.1113,
+            "pinyin_file_hash": 59.8721,
+            "pinyin_parse_and_index": 332.6509,
+            "overlap": 392.523,
+            "main_minus_pinyin": 254.2022,
+            "worker_exposed": 0,
+            "after_integrity_to_joined": 0.1016,
+            "join_cleanup_recheck": 0.1016,
+            "after_join_to_base": 0.1105,
+            "after_base_to_digest": 201.7837,
+            "after_digest_to_first": 26.0678
+          },
+          "raw": {
+            "type": "startup",
+            "kind": "engine-cold",
+            "run": 0,
+            "client": {
+              "init_ms": 0.3771,
+              "first_key_ms": 962.6443,
+              "total_to_first_ms": 963.0214,
+              "next_key_median_ms": 0.6367,
+              "thin": true,
+              "fallbacks": 0,
+              "memory_behind": 0,
+              "digest": "103160581252768556",
+              "mem_init": {
+                "private": 1302528,
+                "working_set": 8400896,
+                "peak_working_set": 8400896,
+                "handles": 98
+              },
+              "mem_first": {
+                "private": 2465792,
+                "working_set": 14508032,
+                "peak_working_set": 19501056,
+                "handles": 200
+              },
+              "mem_steady": {
+                "private": 2502656,
+                "working_set": 14581760,
+                "peak_working_set": 19501056,
+                "handles": 200
+              },
+              "owner_ms": 31.449,
+              "host_ms": 58.5833,
+              "connected_ms": 961.5704,
+              "stages_ms": [
+                86.4581,
+                87.0381,
+                87.0422,
+                147.7276,
+                252.9335,
+                273.6633,
+                326.7651,
+                411.1846,
+                480.3785,
+                150.5324,
+                151.3446,
+                152.8813,
+                734.5807,
+                734.7928,
+                734.7929,
+                767.4382,
+                773.9174,
+                802.2177,
+                818.5304,
+                826.0025,
+                828.258,
+                867.7209,
+                936.5765,
+                936.7436,
+                961.6307,
+                961.6735,
+                961.7361,
+                962.2686,
+                962.5187,
+                87.7442,
+                87.7936,
+                87.8555,
+                734.6823
+              ]
+            },
+            "owner": {
+              "private": 1773568,
+              "working_set": 10006528,
+              "peak_working_set": 10059776,
+              "handles": 146
+            },
+            "host": {
+              "private": 214208512,
+              "working_set": 213245952,
+              "peak_working_set": 290979840,
+              "handles": 97
+            }
+          }
+        },
+        {
+          "path": "B",
+          "wall": 953.1599,
+          "ms": {
+            "client_to_guards": 88.3506,
+            "main_from_guards": 647.7351,
+            "async_launch": 0.0407,
+            "db_header_hash": 63.2665,
+            "japanese_and_open": 2.3976,
+            "full_integrity": 582.0303,
+            "pinyin_from_guards": 392.3364,
+            "worker_lag": 0.1046,
+            "pinyin_file_hash": 59.6428,
+            "pinyin_parse_and_index": 332.589,
+            "overlap": 392.2318,
+            "main_minus_pinyin": 255.3987,
+            "worker_exposed": 0,
+            "after_integrity_to_joined": 0.1219,
+            "join_cleanup_recheck": 0.1219,
+            "after_join_to_base": 0.1028,
+            "after_base_to_digest": 195.6324,
+            "after_digest_to_first": 21.2171
+          },
+          "raw": {
+            "type": "startup",
+            "kind": "engine-cold",
+            "run": 0,
+            "client": {
+              "init_ms": 0.4095,
+              "first_key_ms": 952.7504,
+              "total_to_first_ms": 953.1599,
+              "next_key_median_ms": 0.6651,
+              "thin": true,
+              "fallbacks": 0,
+              "memory_behind": 0,
+              "digest": "103160581252768556",
+              "mem_init": {
+                "private": 1310720,
+                "working_set": 8404992,
+                "peak_working_set": 8404992,
+                "handles": 98
+              },
+              "mem_first": {
+                "private": 2457600,
+                "working_set": 14508032,
+                "peak_working_set": 19505152,
+                "handles": 200
+              },
+              "mem_steady": {
+                "private": 2506752,
+                "working_set": 14577664,
+                "peak_working_set": 19505152,
+                "handles": 200
+              },
+              "owner_ms": 32.0995,
+              "host_ms": 59.2682,
+              "connected_ms": 951.7718,
+              "stages_ms": [
+                86.7742,
+                87.3516,
+                87.3559,
+                147.6885,
+                252.7744,
+                273.57,
+                326.8024,
+                412.3125,
+                480.2775,
+                151.2483,
+                152.1044,
+                153.6459,
+                735.6762,
+                735.9009,
+                735.901,
+                769.4234,
+                775.7994,
+                804.2176,
+                820.8332,
+                828.4779,
+                830.8289,
+                869.8415,
+                931.5333,
+                931.7127,
+                951.8455,
+                951.885,
+                951.9471,
+                952.4749,
+                952.633,
+                87.9411,
+                87.9818,
+                88.0457,
+                735.7981
+              ]
+            },
+            "owner": {
+              "private": 1732608,
+              "working_set": 9981952,
+              "peak_working_set": 10031104,
+              "handles": 146
+            },
+            "host": {
+              "private": 214183936,
+              "working_set": 213270528,
+              "peak_working_set": 291033088,
+              "handles": 97
+            }
+          }
+        },
+        {
+          "path": "A",
+          "wall": 1243.1693,
+          "ms": {
+            "client_to_guards": 88.2317,
+            "main_from_guards": 946.0565,
+            "async_launch": 0.0404,
+            "db_header_hash": 65.2075,
+            "japanese_and_open": 2.2734,
+            "full_integrity": 878.5352,
+            "pinyin_from_guards": 397.6146,
+            "worker_lag": 0.1076,
+            "pinyin_file_hash": 58.177,
+            "pinyin_parse_and_index": 339.33,
+            "overlap": 397.507,
+            "main_minus_pinyin": 548.4419,
+            "worker_exposed": 0,
+            "after_integrity_to_joined": 0.1202,
+            "join_cleanup_recheck": 0.1202,
+            "after_join_to_base": 0.1139,
+            "after_base_to_digest": 194.8169,
+            "after_digest_to_first": 13.8301
+          },
+          "raw": {
+            "type": "startup",
+            "kind": "engine-cold",
+            "run": 0,
+            "client": {
+              "init_ms": 0.3826,
+              "first_key_ms": 1242.7867,
+              "total_to_first_ms": 1243.1693,
+              "next_key_median_ms": 0.6482,
+              "thin": true,
+              "fallbacks": 0,
+              "memory_behind": 0,
+              "digest": "103160581252768556",
+              "mem_init": {
+                "private": 1302528,
+                "working_set": 8400896,
+                "peak_working_set": 8400896,
+                "handles": 98
+              },
+              "mem_first": {
+                "private": 2461696,
+                "working_set": 14516224,
+                "peak_working_set": 19505152,
+                "handles": 200
+              },
+              "mem_steady": {
+                "private": 2498560,
+                "working_set": 14581760,
+                "peak_working_set": 19505152,
+                "handles": 200
+              },
+              "owner_ms": 32.336,
+              "host_ms": 59.9032,
+              "connected_ms": 1241.7559,
+              "stages_ms": [
+                86.6831,
+                87.2726,
+                87.2788,
+                146.1337,
+                248.0403,
+                268.3467,
+                321.323,
+                409.9665,
+                485.4637,
+                153.097,
+                153.8891,
+                155.3704,
+                1033.9056,
+                1034.1397,
+                1034.1397,
+                1067.2233,
+                1073.5648,
+                1102.0195,
+                1117.2418,
+                1124.7224,
+                1127.3469,
+                1167.4615,
+                1228.9566,
+                1229.1391,
+                1241.8404,
+                1241.8869,
+                1241.9392,
+                1242.4714,
+                1242.6453,
+                87.8491,
+                87.8895,
+                87.9567,
+                1034.0258
+              ]
+            },
+            "owner": {
+              "private": 1736704,
+              "working_set": 9973760,
+              "peak_working_set": 10027008,
+              "handles": 146
+            },
+            "host": {
+              "private": 216453120,
+              "working_set": 215539712,
+              "peak_working_set": 219680768,
+              "handles": 97
+            }
+          }
+        }
+      ],
+      "summary": {
+        "wall_ms": {
+          "paired_B_minus_A": [
+            -298.8838,
+            -311.7596,
+            -310.5929,
+            -290.0094
+          ],
+          "A": {
+            "median": 1266.01875,
+            "maximum": 1273.6882
+          },
+          "B": {
+            "median": 960.734,
+            "maximum": 963.0214
+          }
+        },
+        "integrity_interval_ms": {
+          "paired_B_minus_A": [
+            -297.4875,
+            -309.5696,
+            -305.5705,
+            -296.5049
+          ],
+          "A": {
+            "median": 882.90255,
+            "maximum": 892.1258
+          },
+          "B": {
+            "median": 581.86485,
+            "maximum": 582.5562
+          }
+        },
+        "worker_exposed_ms": {
+          "paired_B_minus_A": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "A": {
+            "median": 0.0,
+            "maximum": 0
+          },
+          "B": {
+            "median": 0.0,
+            "maximum": 0
+          }
+        },
+        "pinyin_from_guards_ms": {
+          "paired_B_minus_A": [
+            3.0892,
+            5.1172,
+            -10.2699,
+            -5.2782
+          ],
+          "A": {
+            "median": 395.17435,
+            "maximum": 402.9042
+          },
+          "B": {
+            "median": 393.89235,
+            "maximum": 397.8513
+          }
+        },
+        "integrity_minus_pinyin_ms": {
+          "paired_B_minus_A": [
+            -299.9945,
+            -314.3563,
+            -296.1493,
+            -293.0432
+          ],
+          "A": {
+            "median": 550.9837,
+            "maximum": 565.9879
+          },
+          "B": {
+            "median": 252.9169,
+            "maximum": 255.3987
+          }
+        },
+        "private_endpoint_MiB": {
+          "paired_B_minus_A": [
+            -2.15234,
+            -2.14453,
+            -2.19531,
+            -2.16406
+          ],
+          "A": {
+            "median": 206.46289,
+            "maximum": 206.48047
+          },
+          "B": {
+            "median": 204.29883,
+            "maximum": 204.31641
+          }
+        },
+        "peak_ws_MiB": {
+          "paired_B_minus_A": [
+            68.10938,
+            68.07031,
+            67.95312,
+            68.04688
+          ],
+          "A": {
+            "median": 209.50977,
+            "maximum": 209.54688
+          },
+          "B": {
+            "median": 277.56641,
+            "maximum": 277.61719
+          }
+        },
+        "endpoint_ws_MiB": {
+          "paired_B_minus_A": [
+            -2.04297,
+            -2.12891,
+            -2.23438,
+            -2.16406
+          ],
+          "A": {
+            "median": 205.55859,
+            "maximum": 205.60156
+          },
+          "B": {
+            "median": 203.41211,
+            "maximum": 203.50781
+          }
+        }
+      }
+    }
+  },
+  "stages": [
+    "entry",
+    "sources",
+    "mirror",
+    "pinyin_file",
+    "rows",
+    "order",
+    "abbrev",
+    "indexes",
+    "statistics",
+    "database_file",
+    "japanese",
+    "sqlite_open",
+    "integrity",
+    "base_finish",
+    "personal",
+    "theme_file",
+    "theme_rows",
+    "theme_parse",
+    "theme_unicode",
+    "theme_copy",
+    "sort",
+    "readings",
+    "digest",
+    "ready",
+    "query",
+    "learning",
+    "replay",
+    "evidence",
+    "answer",
+    "guarded",
+    "launched",
+    "worker",
+    "joined"
+  ],
+  "end_utc": "2026-12-12T19:46:16+00:00",
+  "note": "A is the original overlapped probe (pilot arm B), not an uninstrumented release. Each group's four adjacent pairs report B minus A. Host private and working_set are endpoint bytes; peak_working_set includes the next four keys. Validation uses a separate untimed fixture, not process scans in timed hosts.",
+  "reproduction": {
+    "mapped/Fixture.cpp": "// Untimed scratch fixture only. Map inspection is not in either timed host.\n#define NOMINMAX\n#include <windows.h>\n#include <psapi.h>\n#include <iostream>\n#include <string>\n#include <string_view>\n#include <cstdint>\n#include <stdexcept>\nnamespace perf05c {\n    bool useMapping = false;\n    size_t checked = 0, beforeReset = 0, afterReset = 0;\n    size_t views() noexcept {\n        // Inspect mapped sections of this fixture process only. Never print paths.\n        constexpr std::wstring_view suffix = L\"\\\\language-evidence.sqlite\";\n        wchar_t name[32768];\n        MEMORY_BASIC_INFORMATION info{};\n        uintptr_t p = 0;\n        size_t bytes = 0;\n        while (VirtualQuery(reinterpret_cast<const void *>(p), &info, sizeof(info))) {\n            if (info.Type == MEM_MAPPED && info.State == MEM_COMMIT) {\n                const auto n = GetMappedFileNameW(GetCurrentProcess(), info.BaseAddress, name, 32768);\n                if (n >= 32768) return SIZE_MAX;\n                if (n >= suffix.size()) {\n                    const auto match = CompareStringOrdinal(name+n-suffix.size(), int(suffix.size()),\n                                                            suffix.data(), int(suffix.size()), TRUE);\n                    if (!match) return SIZE_MAX;\n                    if (match == CSTR_EQUAL) bytes += info.RegionSize;\n                }\n            }\n            const uintptr_t next = reinterpret_cast<uintptr_t>(info.BaseAddress)+info.RegionSize;\n            if (next <= p) return SIZE_MAX;\n            p = next;\n        }\n        return GetLastError() == ERROR_INVALID_PARAMETER && p > (uint64_t{1}<<32) ? bytes : SIZE_MAX;\n    }\n}\n#define wmain snapshotCheck\n#include \"Windows/BaseDictionaryCheck.cpp\"\n#undef wmain\n#define wmain snapshotTests\n#include \"Windows/tests/BaseDictionaryTests.cpp\"\n#undef wmain\n\nint wmain(int argc, wchar_t **argv) {\n    if (argc < 2) return 1;\n    wchar_t option[2]{};\n    perf05c::useMapping = GetEnvironmentVariableW(L\"PERF05C_ISOLATED_FIXTURE_MMAP\", option, 2) == 1 && option[0] == L'1';\n#ifndef HARUKOTO_PERF05C_MMAP\n    if (perf05c::useMapping) return 2;\n#endif\n    const std::wstring_view arg(argv[1]);\n    if (arg == L\"--snapshot\" || arg == L\"--store\") return snapshotCheck(argc,argv);\n    if (arg != L\"--verify-views\" || argc!=3) return snapshotTests(argc,argv);\n    try {\n        using namespace base_dictionary;\n        const std::filesystem::path folder = argv[2];\n        const auto db = folder / files[1];\n        const auto size = std::filesystem::file_size(db);\n        if (perf05c::views() || size > 100663296) throw std::runtime_error(\"unexpected initial state\");\n        auto snap = Snapshot::load(folder, manifestGeneration(folder), Preparation::OverlapPinyin);\n        if (perf05c::checked != size_t(perf05c::useMapping) ||\n            (perf05c::useMapping && perf05c::beforeReset < size) || perf05c::views())\n            throw std::runtime_error(\"mapping was ineffective or persisted\");\n        if (snap->evidence().dictionary(\"nihao\",true).empty() ||\n            snap->evidence().dictionary(\"nihao\",false).empty() || perf05c::views())\n            throw std::runtime_error(\"query after restore\");\n        for (auto *suffix : {L\"-journal\",L\"-shm\",L\"-wal\"}) {\n            if (std::filesystem::exists(db.native()+suffix)) throw std::runtime_error(\"sidecar\");\n        }\n        snap.reset();\n        if (perf05c::views()) throw std::runtime_error(\"view after close\");\n        std::cout << \"{\\\"mmap\\\":\" << int(perf05c::useMapping) << \",\\\"file\\\":\" << size\n                  << \",\\\"before_reset\\\":\" << perf05c::beforeReset << \",\\\"after_reset\\\":\" << perf05c::afterReset\n                  << \",\\\"after_read\\\":0,\\\"closed\\\":0,\\\"sidecars\\\":0}\\n\";\n        return 0;\n    } catch (const std::exception &e) {\n        std::cerr << e.what() << '\\n';\n        return 1;\n    }\n}\n",
+    "mapped/MappedSwitch.inc": "// Included only inside the WordEvidence class in a throwaway test build.\n// Keep the original integrity check body unchanged, including its result semantics.\n    bool integrityCheck() const {\n#ifdef HARUKOTO_PERF05C_FIXTURE\n        if (!perf05c::useMapping) return originalCheck();\n#endif\n        if (!ready()) return false;\n        const auto scalar = [this](const char *sql, const char *expected) noexcept {\n            void *q = nullptr;\n            const auto status = prepare(db, sql, -1, &q, nullptr);\n            if (status != 0 || !q) {\n                if (q) finalize(q);\n                return false;\n            }\n            const auto *v = step(q) == 100 ? reinterpret_cast<const char *>(text(q, 0)) : nullptr;\n            const bool okay = v && std::strcmp(v, expected) == 0 && step(q) == 101;\n            return finalize(q) == 0 && okay;\n        };\n        if (!scalar(\"PRAGMA mmap_size\", \"0\"))\n            throw std::runtime_error(\"PERF05c expected an unmapped, supported connection\");\n        const bool configured = scalar(\"PRAGMA mmap_size=100663296\", \"100663296\") &&\n                                scalar(\"PRAGMA mmap_size\", \"100663296\");\n        // No early return on rejected indexes or setup failure. The original\n        // checker calls only SQLite C functions and strcmp; it does not throw.\n        const bool accepted = configured && originalCheck();\n#ifdef HARUKOTO_PERF05C_FIXTURE\n        const auto beforeReset = perf05c::views();\n#endif\n        const bool reset = scalar(\"PRAGMA mmap_size=0\", \"0\");\n        const bool readback = scalar(\"PRAGMA mmap_size\", \"0\");\n        if (!configured || !reset || !readback)\n            throw std::runtime_error(\"PERF05c invalid configuration or restoration\");\n#ifdef HARUKOTO_PERF05C_FIXTURE\n        perf05c::beforeReset = beforeReset;\n        perf05c::afterReset = perf05c::views();\n        if (beforeReset == SIZE_MAX || perf05c::afterReset)\n            throw std::runtime_error(\"PERF05c file view not measurable or still present\");\n        ++perf05c::checked;\n#endif\n        return accepted;\n    }\n",
+    "mapped/CMakeLists.txt": "cmake_minimum_required(VERSION 3.16)\nproject(Perf05cTrial LANGUAGES CXX)\nif(NOT (WIN32 AND MSVC AND CMAKE_SIZEOF_VOID_P EQUAL 8))\n    message(FATAL_ERROR \"test probe requires x64 MSVC\")\nendif()\nset(CMAKE_MSVC_RUNTIME_LIBRARY \"MultiThreaded$<$<CONFIG:Debug>:Debug>\")\noption(PERF05C_MAPPED \"Opt in to the isolated mapped probe; never for release builds\" OFF)\nfind_package(Threads REQUIRED)\nadd_executable(harukoto_perf03_host Windows/EngineHost.cpp Core/MeowpuutCore.cpp)\ntarget_compile_definitions(harukoto_perf03_host PRIVATE HARUKOTO_PERF03=1)\ntarget_include_directories(harukoto_perf03_host PRIVATE Core Windows/tests)\ntarget_link_libraries(harukoto_perf03_host PRIVATE advapi32 bcrypt Threads::Threads)\nadd_executable(snapshot_probe Fixture.cpp)\ntarget_link_libraries(snapshot_probe PRIVATE \"${CMAKE_CURRENT_SOURCE_DIR}/../build/core/Release/MeowpuutCore.lib\" bcrypt psapi)\ntarget_compile_definitions(snapshot_probe PRIVATE HARUKOTO_PERF05C_FIXTURE=1)\ntarget_compile_options(snapshot_probe PRIVATE /UNDEBUG /W4)\nforeach(name IN ITEMS harukoto_perf03_host snapshot_probe)\n    target_compile_features(${name} PRIVATE cxx_std_17)\n    target_compile_options(${name} PRIVATE /utf-8)\n    if(PERF05C_MAPPED)\n        target_compile_definitions(${name} PRIVATE HARUKOTO_PERF05C_MMAP=1)\n    endif()\nendforeach()\n",
+    "mapped/Prepare.py": "\"\"\"Only generate in fresh shadow directories beneath this script. No benchmark.\"\"\"\nfrom pathlib import Path\nimport difflib\nimport hashlib\nimport json\nimport subprocess\nhere = Path(__file__).resolve().parent\nsrc = here.parent / \"src\"\nrecord = json.loads((here.parent/\"profile.json\").read_bytes())\ndef git(*args):\n    return subprocess.check_output([\"git\",\"-C\",src,*args])\nif git(\"rev-parse\",\"HEAD\").decode().strip()!=record[\"metadata\"][\"source\"] or \\\n   hashlib.sha256(git(\"diff\",\"--no-ext-diff\")).hexdigest()!=record[\"metadata\"][\"overlay\"]:\n    raise SystemExit(\"probe copy differs from recorded source\")\ndef save(dest,data):\n    if dest.is_symlink() or dest.resolve().parent not in (here,here/\"Windows\",here/\"Core\",here/\"Windows/tests\"):\n        raise ValueError(\"unexpected target\")\n    if dest.exists():\n        if dest.read_bytes()!=data:\n            raise FileExistsError(\"unexpected change in shadow tree: \"+dest.name)\n    else:\n        with dest.open(\"xb\") as fp:\n            fp.write(data)\nfor rel in (\"Core\",\"Windows\",\"Windows/tests\"):\n    d = here/rel\n    if d.resolve()!=d:\n        raise ValueError(\"unexpected directory\")\n    d.mkdir(exist_ok=True)\nfiles = [src/f for f in (\"Core/MeowpuutCore.h\",\"Core/MeowpuutCore.cpp\",\"Windows/EngineHost.cpp\",\n         \"Windows/BaseDictionaryCheck.cpp\",\"Windows/tests/BaseDictionaryTests.cpp\",\n         \"Windows/tests/Perf03Clock.h\",\"Windows/tests/Perf03Stages.h\")]\nfiles += sorted((src/\"Windows\").glob(\"*.h\"))\nfor f in files:\n    data = f.read_bytes()\n    if f.name == \"WordEvidence.h\":\n        original = f.read_text(encoding=\"utf-8\")\n        sig = \"    bool integrityCheck() const {\"\n        if original.count(sig)!=1 or original.count(\"    void open(\")!=1:\n            raise ValueError(\"unexpected WordEvidence\")\n        modified = original.replace(sig,'''#if defined(HARUKOTO_PERF05C_MMAP)\n# if !defined(HARUKOTO_PERF03) && !defined(HARUKOTO_PERF05C_FIXTURE)\n#  error diagnostic builds only\n# endif\n#include \"../MappedSwitch.inc\"\nprivate:\n    bool originalCheck() const {\n#else\n    bool integrityCheck() const {\n#endif''').replace(\"    void open(\",'''#if defined(HARUKOTO_PERF05C_MMAP)\npublic:\n#endif\n    void open(''')\n        data = modified.encode(\"utf-8\")\n        diff = difflib.unified_diff(original.splitlines(True),modified.splitlines(True),\n                                   fromfile=\"a/Windows/WordEvidence.h\",tofile=\"b/Windows/WordEvidence.h\")\n        save(here/\"mapped-only.patch\",\"\".join(diff).encode(\"utf-8\"))\n    save(here/f.relative_to(src),data)\nprint(\"Verified generated shadow sources; only WordEvidence.h differs from the parallel instrumented tree.\")\n",
+    "mapped/mapped-only.patch": "--- a/Windows/WordEvidence.h\n+++ b/Windows/WordEvidence.h\n@@ -17,7 +17,16 @@\n     void disconnect() { close(); }\n \n     // Snapshot preparation only; never run this full database scan on a key.\n+#if defined(HARUKOTO_PERF05C_MMAP)\n+# if !defined(HARUKOTO_PERF03) && !defined(HARUKOTO_PERF05C_FIXTURE)\n+#  error diagnostic builds only\n+# endif\n+#include \"../MappedSwitch.inc\"\n+private:\n+    bool originalCheck() const {\n+#else\n     bool integrityCheck() const {\n+#endif\n         if (!ready()) return false;\n         void *query = nullptr;\n         if (prepare(db, \"PRAGMA integrity_check\", -1, &query, nullptr) != 0) return false;\n@@ -28,6 +37,9 @@\n         return ok;\n     }\n \n+#if defined(HARUKOTO_PERF05C_MMAP)\n+public:\n+#endif\n     void open(const std::filesystem::path &path) {\n         close();\n         library = LoadLibraryExW(L\"winsqlite3.dll\", nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32);\n",
+    "mapped-trial.py": "\"\"\"Offline by default. --preflight is untimed. --measure requires a matching successful preflight.\"\"\"\nfrom pathlib import Path\nimport argparse\nimport json\nimport os\nimport re\nimport shutil\nimport statistics\nimport subprocess\nimport sys\nimport tempfile\n\nimport measure as m\n\nroot = Path(__file__).resolve().parent\nshadow = root/\"mapped\"\nrelease = root/\"mapped-b/Release\"\ntest = release/\"snapshot_probe.exe\"\nprobe = release/\"harukoto_perf03_host.exe\"\ncontrol = m.B\narchive = json.loads((root/\"profile.json\").read_bytes())\nproof = root/\"mapped-preflight.json\"\ncheck = m.require\n\ndef metadata():\n    original = m.metadata()\n    check(original == archive[\"metadata\"], \"original probe sources or inputs have changed\")\n    subprocess.run([sys.executable, \"-B\", shadow/\"Prepare.py\"],check=True)\n    unique = b\"PRAGMA mmap_size=100663296\"\n    check(unique not in (control/probe.name).read_bytes(), \"A is not the default arm\")\n    check(unique in probe.read_bytes() and unique in test.read_bytes(), \"B not opted into mapped reads\")\n    inputs = [shadow/name for name in (\"Prepare.py\",\"Fixture.cpp\",\"MappedSwitch.inc\",\"CMakeLists.txt\",\"mapped-only.patch\")]\n    inputs += [Path(__file__), test, probe, root/\"src/Windows/tests/test_base_dictionary_native.py\"]\n    return {\"A\":original,\"B\":{f.name:m.sha(f) for f in inputs}}\n\ndef reject_sidecars(folder):\n    check({f.name for f in folder.iterdir()}==set(m.base_dictionary.FILES)|{m.base_dictionary.MANIFEST},\n          \"unexpected member / SQLite sidecar\")\n\ndef verify_hashes(folder,generation):\n    reject_sidecars(folder)\n    manifest=m.base_dictionary.verify(folder)\n    check(generation == m.base_dictionary.identity(manifest),\"snapshot changed\")\n    for name in m.base_dictionary.FILES:\n        check(manifest[\"files\"][name][\"sha256\"]==archive[\"metadata\"][\"inputs\"][name],\"unexpected input\")\n\ndef run_fixture(args,enabled):\n    env = os.environ.copy()\n    env.update(PERF05C_ISOLATED_FIXTURE_MMAP=str(int(enabled)), PYTHONDONTWRITEBYTECODE=\"1\")\n    return subprocess.run(args,env=env,timeout=100,text=True,capture_output=True,encoding=\"utf-8\")\n\ndef preflight():\n    check(not proof.exists(),\"preflight file already exists\")\n    info = metadata()\n    recorded = dict(metadata=info,kind=\"untimed read-only full snapshot and synthetic safety validation\",groups={})\n    with tempfile.TemporaryDirectory(prefix=\"p05c-safety-\") as tmp:\n        folder = Path(tmp)/\"base\"\n        generation = m.base_dictionary.create(m.I,folder,\"1.0.0-perf05c\")\n        verify_hashes(folder,generation)\n        for arm in (\"A\",\"B\"):\n            enabled = arm == \"B\"\n            result = run_fixture([sys.executable,\"-B\",\"-X\",\"utf8\",root/\"src/Windows/tests/test_base_dictionary_native.py\",test,test,\"-v\"],enabled)\n            print(arm,result.stderr,flush=True)\n            names = re.findall(r\"(?m)^(test_\\w+)\\s.* \\.\\.\\. ok\\s*$\",result.stderr)\n            check(result.returncode==0 and len(names)==11 and \"test_overlapped_preparation_is_all_or_nothing\" in names,\n                  \"native corruption/lock regression failed\")\n            result=run_fixture([test,\"--verify-views\",folder],enabled)\n            check(result.returncode==0, \"untimed mapping check failed: \"+result.stderr)\n            views=json.loads(result.stdout)\n            check(views[\"mmap\"]==int(enabled) and views[\"file\"]==(folder/\"language-evidence.sqlite\").stat().st_size and\n                  (views[\"before_reset\"]>=views[\"file\"] if enabled else views[\"before_reset\"]==0) and\n                  all(views[k]==0 for k in (\"after_reset\",\"after_read\",\"closed\",\"sidecars\")),\"unsafe mapping state\")\n            print(arm,views,flush=True)\n            verify_hashes(folder,generation)\n            sidecars = []\n            for suffix in (\"-wal\",\"-shm\",\"-journal\"):\n                extra = folder/(\"language-evidence.sqlite\"+suffix)\n                with extra.open(\"xb\"):\n                    pass\n                try:\n                    rejected = run_fixture([test,\"--snapshot\",folder],enabled)\n                    check(rejected.returncode==1 and \"sidecar\" in rejected.stderr,\"sidecar accepted\")\n                    sidecars.append(suffix)\n                finally:\n                    extra.unlink()\n            verify_hashes(folder,generation)\n            recorded[\"groups\"][arm]=dict(views=views,native=names,rejected_sidecars=sidecars)\n    check(metadata()==info,\"preflight files changed\")\n    recorded[\"end_utc\"]=m.stamp()\n    with proof.open(\"x\",encoding=\"utf-8\") as f:\n        json.dump(recorded,f,indent=2)\n        f.write(\"\\n\")\n    print(\"Validated both fixture arms. No timing collected.\",flush=True)\n\ndef summarize(rows):\n    fields={\"wall_ms\":lambda r:r[\"wall\"],\"integrity_interval_ms\":lambda r:r[\"ms\"][\"full_integrity\"],\n            \"worker_exposed_ms\":lambda r:r[\"ms\"][\"worker_exposed\"],\n            \"pinyin_from_guards_ms\":lambda r:r[\"ms\"][\"pinyin_from_guards\"],\n            \"integrity_minus_pinyin_ms\":lambda r:r[\"ms\"][\"main_minus_pinyin\"],\n            \"private_endpoint_MiB\":lambda r:r[\"raw\"][\"host\"][\"private\"]/1048576,\n            \"peak_ws_MiB\":lambda r:r[\"raw\"][\"host\"][\"peak_working_set\"]/1048576,\n            \"endpoint_ws_MiB\":lambda r:r[\"raw\"][\"host\"][\"working_set\"]/1048576}\n    stats={}\n    for label,value in fields.items():\n        paired=[]\n        for i in range(0,len(rows),2):\n            pair={r[\"path\"]:value(r) for r in rows[i:i+2]}\n            paired.append(round(pair[\"B\"]-pair[\"A\"],5))\n        field=dict(paired_B_minus_A=paired)\n        for arm in (\"A\",\"B\"):\n            values = [value(r) for r in rows if r[\"path\"]==arm]\n            field[arm] = dict(median=round(statistics.median(values),5), maximum=round(max(values),5))\n        stats[label]=field\n    return stats\n\ndef measure(out):\n    check(out.parent==root and not out.exists() and out.suffix==\".json\",\"choose a new local JSON file\")\n    info=metadata()\n    validation=json.loads(proof.read_bytes())\n    check(validation[\"metadata\"]==info and sorted(validation[\"groups\"])==[\"A\",\"B\"],\"preflight inputs changed\")\n    record=dict(metadata=info,preflight=validation[\"groups\"],preflight_sha256=m.sha(proof),start_utc=m.stamp(),\n                scope=\"Both arms are the parallel probe. A original, B only 96 MiB mmap request during full integrity_check, including setup, readback and reset in that interval. Not a shipping benchmark. No disk cache flush.\",\n                order=\"ABBAABBA\",groups={},stages=m.STAGES)\n    with tempfile.TemporaryDirectory(prefix=\"p05c-arm-\") as tmp:\n        scratch=Path(tmp)\n        base=scratch/\"base\"\n        themes=scratch/\"themes\"\n        generation=m.base_dictionary.create(m.I,base,\"1.0.0-perf05c\")\n        verify_hashes(base,generation)\n        m.change(themes,\"import\",m.S/\"Resources/DictionaryPackages/ff14/full/manifest.json\")\n        m.change(themes,\"enable\",\"harukoto-ff14\")\n        arms={}\n        for arm in (\"A\",\"B\"):\n            directory=scratch/arm\n            directory.mkdir()\n            for part, sha in info[\"A\"][\"binaries\"].items():\n                f=control/(\"harukoto_\"+part+\".exe\")\n                if part==\"perf03_host\" and arm==\"B\":\n                    f=probe\n                    sha=info[\"B\"][probe.name]\n                copied=Path(shutil.copyfile(f,directory/f.name))\n                check(m.sha(copied)==sha,\"host or client copy mismatch\")\n            arms[arm]=directory\n        try:\n            for name,theme in [(\"base\",None),(\"ff14\",themes)]:\n                expected=str(archive[\"groups\"][name][\"samples\"][0][\"raw\"][\"client\"][\"digest\"])\n                rows=[]\n                for arm in record[\"order\"]:\n                    reject_sidecars(base)\n                    m.B=arms[arm]\n                    row=m.run(base,theme,True)\n                    row[\"path\"]=arm\n                    client=row[\"raw\"][\"client\"]\n                    client[\"digest\"]=str(client[\"digest\"])\n                    check(client[\"digest\"]==expected,\"visible page fingerprint changed\")\n                    check(row[\"raw\"][\"owner\"][\"private\"]>0,\"not resident\")\n                    reject_sidecars(base)\n                    rows.append(row)\n                    print(name,arm,row[\"wall\"],row[\"ms\"][\"full_integrity\"],row[\"raw\"][\"host\"],flush=True)\n                stats=summarize(rows)\n                record[\"groups\"][name]=dict(samples=rows,summary=stats)\n                print(name,json.dumps(stats),flush=True)\n        finally:\n            m.B=control\n        verify_hashes(base,generation)\n    check(metadata()==info and m.sha(proof)==record[\"preflight_sha256\"],\"source, binary, input or preflight changed\")\n    record[\"end_utc\"]=m.stamp()\n    with out.open(\"x\",encoding=\"utf-8\") as f:\n        json.dump(record,f,indent=2,allow_nan=False)\n        f.write(\"\\n\")\n    print(\"Completed 16 probe-only startup measurements\",flush=True)\n\nif __name__==\"__main__\":\n    parser=argparse.ArgumentParser(description=__doc__)\n    group=parser.add_mutually_exclusive_group(required=True)\n    group.add_argument(\"--preflight\",action=\"store_true\")\n    group.add_argument(\"--measure\",type=Path)\n    args=parser.parse_args()\n    if args.preflight:\n        preflight()\n    else:\n        measure(args.measure.resolve())\n"
+  }
+}
