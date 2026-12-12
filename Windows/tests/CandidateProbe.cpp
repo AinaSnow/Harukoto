@@ -45,7 +45,7 @@ int main(int argc, char **argv) {
         uint32_t fuzzy = 0;
         // Optional --typo=0 turns CN-05 typo correction off (on by default);
         // --scores adds each core candidate's generation score and typo flag.
-        bool typo = true, scores = false;
+        bool typo = true, scores = false, composeDetails = false;
         std::vector<char *> positional{argv[0]};
         for (int i = 1; i < argc; ++i) {
             const std::string_view argument(argv[i]);
@@ -54,10 +54,11 @@ int main(int argc, char **argv) {
             else if (argument.substr(0, 8) == "--fuzzy=") fuzzy = static_cast<uint32_t>(std::stoul(std::string(argument.substr(8)), nullptr, 0));
             else if (argument.substr(0, 7) == "--typo=") typo = argument.substr(7) != "0";
             else if (argument == "--scores") scores = true;
+            else if (argument == "--compose-details") composeDetails = true;
             else positional.push_back(argv[i]);
         }
         argc = static_cast<int>(positional.size()); argv = positional.data();
-        if (argc != 3 && argc != 4) throw std::runtime_error("Usage: candidate_probe LEXICON hans|hant [SNAPSHOT_ROOT] [--personal=N] [--user-words=N] [--fuzzy=MASK] [--typo=0|1] [--scores]");
+        if (argc != 3 && argc != 4) throw std::runtime_error("Usage: candidate_probe LEXICON hans|hant [SNAPSHOT_ROOT] [--personal=N] [--user-words=N] [--fuzzy=MASK] [--typo=0|1] [--scores] [--compose-details]");
         const bool simplified = std::string(argv[2]) == "hans";
         if (!simplified && std::string(argv[2]) != "hant") throw std::runtime_error("Invalid script");
         const auto started = Clock::now();
@@ -167,6 +168,7 @@ int main(int argc, char **argv) {
             ",\"user_first_key_ms\":" << userPrepareMs << ',';
         if (fuzzy) std::cout << "\"fuzzy\":" << mpn_fuzzy_pinyin(session) << ',';
         if (!typo) std::cout << "\"typo\":0,";
+        if (composeDetails) std::cout << "\"compose_details\":1,";
         std::cout << memory() << "}\n";
         for (std::string input; std::getline(std::cin, input);) {
             if (!input.empty() && input.back() == '\r') input.pop_back();
@@ -178,7 +180,7 @@ int main(int argc, char **argv) {
                     throw std::runtime_error("Compose line must be a-z<TAB>text");
                 // Cheapest way to produce the text by selection alone. One unit
                 // per selection and per PageDown needed to reach the choice.
-                struct Best { size_t cost = SIZE_MAX; std::string text; size_t rank = 0, count = 0, next = 0, nextDone = 0; };
+                struct Best { size_t cost = SIZE_MAX; std::string text; size_t rank = 0, count = 0, next = 0, nextDone = 0; bool typo = false; };
                 std::map<std::pair<size_t, size_t>, Best> memo; size_t states = 0;
                 const auto lookup = [&](const std::string &value) { return evidence.dictionary(value, simplified); };
                 // Each state is rebuilt from the remaining keys, with the text
@@ -198,7 +200,7 @@ int main(int argc, char **argv) {
                         mpn_expand_candidates(session);
                         appendCandidateExpansion(session, choices, windowsCandidates(session, words, lookup, false));
                     }
-                    struct Option { std::string text; size_t rank, consumed; };
+                    struct Option { std::string text; size_t rank, consumed; bool typo; };
                     std::vector<Option> options;
                     std::set<std::pair<size_t, size_t>> targets; // Only the earliest rank of each outcome matters.
                     for (size_t i = 0; i < choices.size(); ++i) {
@@ -206,15 +208,23 @@ int main(int argc, char **argv) {
                         const size_t consumed = c.coreIndex ? mpn_candidate_consumed(session, *c.coreIndex) : reading.size() - offset;
                         if (!c.japanese && consumed && expected.compare(done, c.text.size(), c.text) == 0 &&
                             targets.emplace(consumed, c.text.size()).second)
-                            options.push_back({c.text, i + 1, consumed});
+                            // Capture before recursion rebuilds the session. The generic
+                            // correction kind also covers abbreviations, not just slips.
+                            options.push_back({c.text, i + 1, consumed,
+                                composeDetails && c.coreIndex && mpn_candidate_typo(session, *c.coreIndex)});
                     }
                     const size_t count = choices.size();
                     Best best;
                     for (const auto &option : options) {
+                        const size_t stepCost = 1 + (option.rank - 1) / 7;
+                        // CN-09 only. A nonempty suffix needs another selection;
+                        // ties always keep the earlier option. Never prune a
+                        // potentially cheaper path or change legacy traversal.
+                        if (composeDetails && stepCost + (offset + option.consumed < reading.size()) >= best.cost) continue;
                         const auto rest = compose(offset + option.consumed, done + option.text.size());
                         if (rest == SIZE_MAX) continue;
-                        const size_t cost = rest + 1 + (option.rank - 1) / 7;
-                        if (cost < best.cost) best = {cost, option.text, option.rank, count, offset + option.consumed, done + option.text.size()};
+                        const size_t cost = rest + stepCost;
+                        if (cost < best.cost) best = {cost, option.text, option.rank, count, offset + option.consumed, done + option.text.size(), option.typo};
                     }
                     memo[{offset, done}] = best;
                     return best.cost;
@@ -225,7 +235,10 @@ int main(int argc, char **argv) {
                 for (std::pair<size_t, size_t> state{0, 0}; ok && state.first < reading.size();) {
                     const auto &step = memo[state];
                     std::cout << (state.first ? "," : "") << "{\"text\":" << json(step.text) << ",\"rank\":" << step.rank <<
-                        ",\"candidates\":" << step.count << '}';
+                        ",\"candidates\":" << step.count;
+                    if (composeDetails) std::cout << ",\"consumed\":" << step.next - state.first <<
+                        ",\"typo\":" << (step.typo ? "true" : "false");
+                    std::cout << '}';
                     state = {step.next, step.nextDone};
                 }
                 std::cout << "]}\n";

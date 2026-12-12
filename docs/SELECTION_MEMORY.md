@@ -173,6 +173,28 @@ UTF-8（可带 BOM），每行一个词：
 
 目前只有命令行入口，设置窗口里还没有对应的开关。单独忘记一个学到的选词或个人词频，可以在打拼音时用 Ctrl+Delete／Shift+Delete（见下）。手动添加的个人词（DICT-02b）可以用脚本逐个添加、修订、删除，见上文。
 
+## 离线备份与恢复（CN-11，源码工具）
+
+`manage-selection-memory.ps1 -Export` 的 CSV 是查看用的汇总，不是备份。它不保留逐次选择的先后和完整衰减时间。只迁移手动添加的个人词，可用原有的 `-ExportWords`、`-ImportWords`。要连同选词和个人词频一起保存，用源码目录里的 [Backup-SelectionMemory.ps1](../Windows/Backup-SelectionMemory.ps1)，不要求已安装新版。
+
+**先退出使用晴词的应用和词库管理工具，确认没有写入再操作。** `-Offline` 表示你已确认停写，不会自动关闭程序。脚本锁住已存在的文件并复核文件名、长度和 SHA-256，无法锁住尚未创建的文件，不支持在线一致性备份。
+
+在 Windows 源码目录下使用 PowerShell 7，示例中的两个目标目录都必须尚不存在，父目录必须存在：
+
+```powershell
+$profileDir = Join-Path $env:LOCALAPPDATA 'Meowpuut'
+$backup = Join-Path $env:LOCALAPPDATA 'Harukoto-learning-backup'
+$restored = Join-Path $env:LOCALAPPDATA 'Harukoto-learning-restored'
+.\Backup-SelectionMemory.ps1 -ProfileDirectory $profileDir -Backup $backup -Offline
+.\Backup-SelectionMemory.ps1 -ProfileDirectory $restored -Restore $backup -Offline
+```
+
+第二条命令把数据恢复到独立的新目录供核对，**不会替换在用目录**。迁到一台尚未建立晴词数据目录的电脑时，把备份目录完整带过去，在首次启动前将恢复命令的 `-ProfileDirectory` 指向那台电脑的 `$profileDir`。目标已存在时脚本拒绝操作，不合并、不覆盖，不要为此删除旧目录。
+
+- 只保留现有的 `selection-memory.tsv`、`selection-memory-words.tsv`、`selection-memory-user.tsv`。不含设置、上次修订前的个人词表、日语词表或主题。没有任何学习文件、存在写入冲突、超过读取上限、清单损坏或备份中混有其他文件时会报错。
+- **备份没有加密**，原始日志可能含尚未压缩清理的已忘记词句。脚本不接受网络盘；请在可信的本地目录中操作，妥善保管，不要上传或发给他人。SHA-256 清单用于发现意外损坏，不能证明来源可信。
+- 自动测试 `cn11_learning` 在临时目录回放合成选词事件，经候选诊断程序核对“公司 → 攻丝 → 公私”的纠正及重打、简繁和开关隔离；通过管理脚本固定时钟验证同音词降权、14 天减半和淡出，再验证个人词导出导入、三文件恢复及失败不覆盖。未模拟实际游戏击键或在线迁移。
+
 ## 在候选中忘记（CN-07 第五批）
 
 打拼音时高亮一个候选，按 **Ctrl+Delete** 或 **Shift+Delete**（与 Rime 等输入法相同；只在组字时接收，空闲和英文模式下交给应用），忘记输入法为它学到的东西，候选立刻重排，候选窗状态栏显示“已忘记”或“没有学到的记录”，到下一次按键为止。词库本身不会被改动。

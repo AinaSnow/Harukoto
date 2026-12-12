@@ -1441,7 +1441,13 @@ struct HostMemoryWatch {
 };
 
 // Section 4: large personal table + selection memory.
-void runLargePersonalSection(Env &e, const std::filesystem::path &largeDir, bool hostMemory = false) {
+struct SoakConfig {
+    unsigned rounds = 0;
+    DWORD idleMs = 0;
+};
+
+void runLargePersonalSection(Env &e, const std::filesystem::path &largeDir, bool hostMemory = false,
+                             SoakConfig soak = {}) {
     const auto largePersonal = largeDir / L"japanese-custom.tsv";
     const auto largeMemoryInproc = e.root / L"large-inproc-memory.tsv";
     const auto largeMemoryEngine = e.root / L"large-engine-memory.tsv";
@@ -1472,11 +1478,21 @@ void runLargePersonalSection(Env &e, const std::filesystem::path &largeDir, bool
 
     // 2. Restart engine with the large personal + memory files, then run thin-client worker.
     std::optional<HostMemoryWatch> watch;
+    ep::Handle soakOwner;
+    DWORD hostRestarts = 0;
     if (e.residentMode) {
         e.stopResidentOwner();
         auto ensured = rs::ensure(e.snapshot(), e.ensureOptions(largePersonal, largeMemoryEngine));
         require(ensured.attach.outcome.result == hf::Result::Admitted, "large resident ensure");
-        if (hostMemory) watch.emplace(ensured.attach.outcome.session->engine());
+        const auto &admitted = ensured.attach.outcome.session->engine();
+        if (hostMemory || soak.rounds) watch.emplace(admitted);
+        if (soak.rounds) {
+            soakOwner = ep::Handle(OpenProcess(PROCESS_QUERY_INFORMATION | PROCESS_VM_READ | SYNCHRONIZE,
+                                              FALSE, admitted.ownerPid));
+            require(soakOwner && engine::discovery::created(soakOwner.get()) ==
+                                 engine::discovery::created(admitted.owner.get()), "soak owner identity");
+            hostRestarts = e.status().hostRestarts;
+        }
         e.tracked.push_back(ensured.attach.outcome.session->engine().ownerPid);
         e.tracked.push_back(ensured.attach.outcome.session->engine().hostPid);
         ensured.attach.outcome.session.reset();
@@ -1502,6 +1518,36 @@ void runLargePersonalSection(Env &e, const std::filesystem::path &largeDir, bool
             args[8] = ep->name;
             inherit.push_back(ep->process.get());
             idx.push_back(9);
+        }
+        if (soak.rounds) {
+            const auto start = ep::now();
+            const auto ownerPid = GetProcessId(soakOwner.get());
+            const auto hostPid = GetProcessId(watch->host.get());
+            auto measure = [&]() {
+                const auto state = e.status();
+                require(state.alive && !state.tripped && state.ownerPid == ownerPid &&
+                        state.hostPid == hostPid && state.hostRestarts == hostRestarts &&
+                        WaitForSingleObject(soakOwner.get(), 0) == WAIT_TIMEOUT, "soak engine replacement");
+                const auto owner = readMemory(soakOwner.get());
+                const auto host = watch->sample();
+                require(owner.priv && owner.handles && host.handles, "soak sample unavailable");
+                return "{\"elapsed_ms\":" + std::to_string(ep::now() - start) +
+                       ",\"owner\":" + memJson(owner) + ",\"host\":" + memJson(host) + "}";
+            };
+            std::cout << "{\"type\":\"soak_start\",\"initial\":" << measure() << "}\n";
+            for (unsigned i = 1; i <= soak.rounds; ++i) {
+                auto child = ChildProcess::spawn(args, inherit, idx);
+                child.waitSuccess(90000);
+                const auto worker = readWholeFile(outFile);
+                const auto end = measure();
+                require(WaitForSingleObject(watch->host.get(), soak.idleMs) == WAIT_TIMEOUT,
+                        "soak host stopped during idle");
+                const auto idle = measure();
+                std::cout << "{\"type\":\"soak_round\",\"round\":" << i
+                          << ",\"result\":" << worker << ",\"end\":" << end
+                          << ",\"idle\":" << idle << "}\n";
+            }
+            return;
         }
         if (watch) watch->before = watch->sample().priv;
         auto child = ChildProcess::spawn(args, inherit, idx);
@@ -1560,12 +1606,25 @@ int wmain(int argc, wchar_t **argv) {
         // Master:
         // <mode:resident|direct> <owner_or_host.exe> <base> <themes|-> <personal|-> <memory|-> <corpus> <counts_csv> <standby> <cold_runs> <warm_runs> <large_dir|->
         const bool hostMemory = argc == 7 && std::wstring(argv[6]) == L"--host-memory";
+        SoakConfig soak;
+        const bool soakOnly = argc == 9 && std::wstring(argv[1]) == L"--large-only" &&
+                              std::wstring(argv[6]) == L"--soak";
+        if (soakOnly) {
+            auto bounded = [](const std::wstring &s, unsigned minimum, unsigned maximum) {
+                require(!s.empty() && s.size() <= 5 && s.find_first_not_of(L"0123456789") == std::wstring::npos,
+                        "invalid soak number");
+                const auto n = std::stoul(s);
+                require(n >= minimum && n <= maximum, "soak number out of range");
+                return n;
+            };
+            soak = {static_cast<unsigned>(bounded(argv[7], 2, 20)), bounded(argv[8], 1000, 30000)};
+        }
         const bool startupOnly = argc == 8 && (std::wstring(argv[1]) == L"--perf03" || std::wstring(argv[1]) == L"--perf03-control");
 #ifdef HARUKOTO_PERF04_CLIENT
         const bool largeOnly = (argc == 6 || hostMemory) && std::wstring(argv[1]) == L"--perf04";
         require(largeOnly, "usage: --perf04 <owner> <base> <themes|-> <large_dir>");
 #else
-        const bool largeOnly = (argc == 6 || hostMemory) && std::wstring(argv[1]) == L"--large-only";
+        const bool largeOnly = (argc == 6 || hostMemory || soakOnly) && std::wstring(argv[1]) == L"--large-only";
 #endif
         require(startupOnly || largeOnly || argc == 13, "usage: <mode> <owner_or_host> <base> <themes|-> <personal|-> <memory|-> <corpus> <counts> <standby> <cold> <warm> <large_dir|->");
         Env e;
@@ -1607,7 +1666,7 @@ int wmain(int argc, wchar_t **argv) {
         }
 
         if (largeOnly) {
-            runLargePersonalSection(e, argv[5], hostMemory);
+            runLargePersonalSection(e, argv[5], hostMemory, soak);
             std::cout << "{\"type\":\"done\"}\n";
             return 0;
         }

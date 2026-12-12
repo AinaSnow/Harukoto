@@ -1,0 +1,756 @@
+{
+  "format": 1,
+  "mode": "direct-pipe",
+  "ff14": false,
+  "order": "ABBA",
+  "hashes": {
+    "harukoto_perf08_benchmark.exe": "883bd1f9e92444ee6799808daae9072b3221e6898bb02d93b04a0b433192f361",
+    "harukoto_engine_host.exe": "d45388b380b7573c2d2f73f214b0543a67fcd24a279428c6502d35bdef914a00",
+    "harukoto_perf08_host.exe": "eadbed1a4112179d71202df512c84825935ffab8991c5799981abba2d99d53bc",
+    "base": "abde6119444bb17cc3c3745a056aa4aba085a4586ba46c57549e547a7012fcc1"
+  },
+  "page_parity": true,
+  "units": "ms",
+  "groups": {
+    "initial": {
+      "setup": {
+        "n": 12,
+        "median": 0.0042,
+        "p95": 0.0063,
+        "maximum": 0.0063
+      },
+      "replay": {
+        "n": 12,
+        "median": 1.788,
+        "p95": 1.9366,
+        "maximum": 1.9366
+      },
+      "sqlite": {
+        "n": 12,
+        "median": 0.0003,
+        "p95": 0.0005,
+        "maximum": 0.0005
+      },
+      "merge": {
+        "n": 12,
+        "median": 0.1339,
+        "p95": 0.1763,
+        "maximum": 0.1763
+      },
+      "expansion": {
+        "n": 12,
+        "median": 0.0,
+        "p95": 0,
+        "maximum": 0
+      },
+      "conversion": {
+        "n": 12,
+        "median": 0.00875,
+        "p95": 0.0235,
+        "maximum": 0.0235
+      },
+      "cleanup": {
+        "n": 12,
+        "median": 0.0013,
+        "p95": 0.0018,
+        "maximum": 0.0018
+      },
+      "query": {
+        "n": 12,
+        "median": 1.93755,
+        "p95": 2.0891,
+        "maximum": 2.0891
+      },
+      "driver": {
+        "n": 12,
+        "median": 2.034,
+        "p95": 2.192,
+        "maximum": 2.192
+      },
+      "client": {
+        "n": 12,
+        "median": 0.0134,
+        "p95": 0.0173,
+        "maximum": 0.0173
+      },
+      "ingress": {
+        "n": 12,
+        "median": 0.02055,
+        "p95": 0.0273,
+        "maximum": 0.0273
+      },
+      "queue": {
+        "n": 12,
+        "median": 0.00865,
+        "p95": 0.0125,
+        "maximum": 0.0125
+      },
+      "worker": {
+        "n": 12,
+        "median": 1.9426,
+        "p95": 2.0944,
+        "maximum": 2.0944
+      },
+      "reply": {
+        "n": 12,
+        "median": 0.0277,
+        "p95": 0.0319,
+        "maximum": 0.0319
+      },
+      "egress": {
+        "n": 12,
+        "median": 0.0232,
+        "p95": 0.0261,
+        "maximum": 0.0261
+      },
+      "encode_query": {
+        "n": 12,
+        "median": 0.0053,
+        "p95": 0.0202,
+        "maximum": 0.0202
+      },
+      "encode_executor": {
+        "n": 12,
+        "median": 0.00425,
+        "p95": 0.0064,
+        "maximum": 0.0064
+      },
+      "encode_reply": {
+        "n": 12,
+        "median": 0.0077,
+        "p95": 0.0091,
+        "maximum": 0.0091
+      },
+      "encode_total": {
+        "n": 12,
+        "median": 0.018,
+        "p95": 0.0336,
+        "maximum": 0.0336
+      },
+      "control_driver": {
+        "n": 12,
+        "median": 2.0021,
+        "p95": 2.1526,
+        "maximum": 2.1526
+      }
+    },
+    "expand1": {
+      "setup": {
+        "n": 12,
+        "median": 0.00315,
+        "p95": 0.0039,
+        "maximum": 0.0039
+      },
+      "replay": {
+        "n": 12,
+        "median": 1.7612,
+        "p95": 2.027,
+        "maximum": 2.027
+      },
+      "sqlite": {
+        "n": 12,
+        "median": 0.0002,
+        "p95": 0.0003,
+        "maximum": 0.0003
+      },
+      "merge": {
+        "n": 12,
+        "median": 0.1302,
+        "p95": 0.1873,
+        "maximum": 0.1873
+      },
+      "expansion": {
+        "n": 12,
+        "median": 6.0907,
+        "p95": 6.2543,
+        "maximum": 6.2543
+      },
+      "conversion": {
+        "n": 12,
+        "median": 0.01575,
+        "p95": 0.0177,
+        "maximum": 0.0177
+      },
+      "cleanup": {
+        "n": 12,
+        "median": 0.0018,
+        "p95": 0.0019,
+        "maximum": 0.0019
+      },
+      "query": {
+        "n": 12,
+        "median": 7.99925,
+        "p95": 8.3758,
+        "maximum": 8.3758
+      },
+      "driver": {
+        "n": 12,
+        "median": 8.1203,
+        "p95": 8.4839,
+        "maximum": 8.4839
+      },
+      "client": {
+        "n": 12,
+        "median": 0.0168,
+        "p95": 0.019,
+        "maximum": 0.019
+      },
+      "ingress": {
+        "n": 12,
+        "median": 0.0192,
+        "p95": 0.0259,
+        "maximum": 0.0259
+      },
+      "queue": {
+        "n": 12,
+        "median": 0.00855,
+        "p95": 0.0126,
+        "maximum": 0.0126
+      },
+      "worker": {
+        "n": 12,
+        "median": 8.00805,
+        "p95": 8.3847,
+        "maximum": 8.3847
+      },
+      "reply": {
+        "n": 12,
+        "median": 0.035,
+        "p95": 0.0408,
+        "maximum": 0.0408
+      },
+      "egress": {
+        "n": 12,
+        "median": 0.0208,
+        "p95": 0.0227,
+        "maximum": 0.0227
+      },
+      "encode_query": {
+        "n": 12,
+        "median": 0.0093,
+        "p95": 0.0097,
+        "maximum": 0.0097
+      },
+      "encode_executor": {
+        "n": 12,
+        "median": 0.0081,
+        "p95": 0.0084,
+        "maximum": 0.0084
+      },
+      "encode_reply": {
+        "n": 12,
+        "median": 0.01195,
+        "p95": 0.0144,
+        "maximum": 0.0144
+      },
+      "encode_total": {
+        "n": 12,
+        "median": 0.0296,
+        "p95": 0.0318,
+        "maximum": 0.0318
+      },
+      "pass1_core": {
+        "n": 12,
+        "median": 5.9096,
+        "p95": 6.0922,
+        "maximum": 6.0922
+      },
+      "pass1_mixed": {
+        "n": 12,
+        "median": 0.1439,
+        "p95": 0.1791,
+        "maximum": 0.1791
+      },
+      "pass1_append": {
+        "n": 12,
+        "median": 0.0197,
+        "p95": 0.0204,
+        "maximum": 0.0204
+      },
+      "pass1_convert": {
+        "n": 12,
+        "median": 0.0029,
+        "p95": 0.0031,
+        "maximum": 0.0031
+      },
+      "core": {
+        "n": 12,
+        "median": 5.9096,
+        "p95": 6.0922,
+        "maximum": 6.0922
+      },
+      "repeated_core": {
+        "n": 12,
+        "median": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0
+      },
+      "new_core": {
+        "n": 12,
+        "median": 5.9096,
+        "p95": 6.0922,
+        "maximum": 6.0922
+      },
+      "mixed": {
+        "n": 12,
+        "median": 0.1439,
+        "p95": 0.1791,
+        "maximum": 0.1791
+      },
+      "append": {
+        "n": 12,
+        "median": 0.0197,
+        "p95": 0.0204,
+        "maximum": 0.0204
+      },
+      "repeated_passes": {
+        "n": 12,
+        "median": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0
+      },
+      "control_driver": {
+        "n": 12,
+        "median": 8.08965,
+        "p95": 8.6534,
+        "maximum": 8.6534
+      }
+    },
+    "expand2": {
+      "setup": {
+        "n": 12,
+        "median": 0.0031,
+        "p95": 0.0043,
+        "maximum": 0.0043
+      },
+      "replay": {
+        "n": 12,
+        "median": 1.75485,
+        "p95": 2.1193,
+        "maximum": 2.1193
+      },
+      "sqlite": {
+        "n": 12,
+        "median": 0.0002,
+        "p95": 0.0003,
+        "maximum": 0.0003
+      },
+      "merge": {
+        "n": 12,
+        "median": 0.1324,
+        "p95": 0.1984,
+        "maximum": 0.1984
+      },
+      "expansion": {
+        "n": 12,
+        "median": 26.34765,
+        "p95": 30.2833,
+        "maximum": 30.2833
+      },
+      "conversion": {
+        "n": 12,
+        "median": 0.0147,
+        "p95": 0.0211,
+        "maximum": 0.0211
+      },
+      "cleanup": {
+        "n": 12,
+        "median": 0.0022,
+        "p95": 0.0033,
+        "maximum": 0.0033
+      },
+      "query": {
+        "n": 12,
+        "median": 28.37835,
+        "p95": 32.1205,
+        "maximum": 32.1205
+      },
+      "driver": {
+        "n": 12,
+        "median": 28.46745,
+        "p95": 32.2351,
+        "maximum": 32.2351
+      },
+      "client": {
+        "n": 12,
+        "median": 0.0129,
+        "p95": 0.0321,
+        "maximum": 0.0321
+      },
+      "ingress": {
+        "n": 12,
+        "median": 0.01735,
+        "p95": 0.0187,
+        "maximum": 0.0187
+      },
+      "queue": {
+        "n": 12,
+        "median": 0.00795,
+        "p95": 0.0096,
+        "maximum": 0.0096
+      },
+      "worker": {
+        "n": 12,
+        "median": 28.38425,
+        "p95": 32.1265,
+        "maximum": 32.1265
+      },
+      "reply": {
+        "n": 12,
+        "median": 0.02965,
+        "p95": 0.0427,
+        "maximum": 0.0427
+      },
+      "egress": {
+        "n": 12,
+        "median": 0.023,
+        "p95": 0.0413,
+        "maximum": 0.0413
+      },
+      "encode_query": {
+        "n": 12,
+        "median": 0.00655,
+        "p95": 0.011,
+        "maximum": 0.011
+      },
+      "encode_executor": {
+        "n": 12,
+        "median": 0.00515,
+        "p95": 0.008,
+        "maximum": 0.008
+      },
+      "encode_reply": {
+        "n": 12,
+        "median": 0.00865,
+        "p95": 0.0113,
+        "maximum": 0.0113
+      },
+      "encode_total": {
+        "n": 12,
+        "median": 0.02035,
+        "p95": 0.0303,
+        "maximum": 0.0303
+      },
+      "pass1_core": {
+        "n": 12,
+        "median": 5.89365,
+        "p95": 6.9085,
+        "maximum": 6.9085
+      },
+      "pass1_mixed": {
+        "n": 12,
+        "median": 0.1475,
+        "p95": 0.1909,
+        "maximum": 0.1909
+      },
+      "pass1_append": {
+        "n": 12,
+        "median": 0.0205,
+        "p95": 0.0357,
+        "maximum": 0.0357
+      },
+      "pass1_convert": {
+        "n": 12,
+        "median": 0.003,
+        "p95": 0.0044,
+        "maximum": 0.0044
+      },
+      "pass2_core": {
+        "n": 12,
+        "median": 20.13605,
+        "p95": 23.9928,
+        "maximum": 23.9928
+      },
+      "pass2_mixed": {
+        "n": 12,
+        "median": 0.1658,
+        "p95": 0.1946,
+        "maximum": 0.1946
+      },
+      "pass2_append": {
+        "n": 12,
+        "median": 0.0314,
+        "p95": 0.0324,
+        "maximum": 0.0324
+      },
+      "pass2_convert": {
+        "n": 12,
+        "median": 0.0017,
+        "p95": 0.003,
+        "maximum": 0.003
+      },
+      "core": {
+        "n": 12,
+        "median": 25.97545,
+        "p95": 29.9225,
+        "maximum": 29.9225
+      },
+      "repeated_core": {
+        "n": 12,
+        "median": 5.89365,
+        "p95": 6.9085,
+        "maximum": 6.9085
+      },
+      "new_core": {
+        "n": 12,
+        "median": 20.13605,
+        "p95": 23.9928,
+        "maximum": 23.9928
+      },
+      "mixed": {
+        "n": 12,
+        "median": 0.3168,
+        "p95": 0.3733,
+        "maximum": 0.3733
+      },
+      "append": {
+        "n": 12,
+        "median": 0.05205,
+        "p95": 0.0673,
+        "maximum": 0.0673
+      },
+      "repeated_passes": {
+        "n": 12,
+        "median": 6.06345,
+        "p95": 7.1272,
+        "maximum": 7.1272
+      },
+      "control_driver": {
+        "n": 12,
+        "median": 28.555,
+        "p95": 31.3622,
+        "maximum": 31.3622
+      }
+    },
+    "expand3": {
+      "setup": {
+        "n": 12,
+        "median": 0.00355,
+        "p95": 0.005,
+        "maximum": 0.005
+      },
+      "replay": {
+        "n": 12,
+        "median": 1.737,
+        "p95": 2.163,
+        "maximum": 2.163
+      },
+      "sqlite": {
+        "n": 12,
+        "median": 0.0002,
+        "p95": 0.0004,
+        "maximum": 0.0004
+      },
+      "merge": {
+        "n": 12,
+        "median": 0.1324,
+        "p95": 0.2012,
+        "maximum": 0.2012
+      },
+      "expansion": {
+        "n": 12,
+        "median": 87.24415,
+        "p95": 89.8777,
+        "maximum": 89.8777
+      },
+      "conversion": {
+        "n": 12,
+        "median": 0.0221,
+        "p95": 0.0256,
+        "maximum": 0.0256
+      },
+      "cleanup": {
+        "n": 12,
+        "median": 0.00285,
+        "p95": 0.0037,
+        "maximum": 0.0037
+      },
+      "query": {
+        "n": 12,
+        "median": 89.1525,
+        "p95": 91.8879,
+        "maximum": 91.8879
+      },
+      "driver": {
+        "n": 12,
+        "median": 89.2799,
+        "p95": 92.026,
+        "maximum": 92.026
+      },
+      "client": {
+        "n": 12,
+        "median": 0.024,
+        "p95": 0.0346,
+        "maximum": 0.0346
+      },
+      "ingress": {
+        "n": 12,
+        "median": 0.0171,
+        "p95": 0.0272,
+        "maximum": 0.0272
+      },
+      "queue": {
+        "n": 12,
+        "median": 0.0082,
+        "p95": 0.0114,
+        "maximum": 0.0114
+      },
+      "worker": {
+        "n": 12,
+        "median": 89.1624,
+        "p95": 91.8979,
+        "maximum": 91.8979
+      },
+      "reply": {
+        "n": 12,
+        "median": 0.04155,
+        "p95": 0.0494,
+        "maximum": 0.0494
+      },
+      "egress": {
+        "n": 12,
+        "median": 0.0262,
+        "p95": 0.1079,
+        "maximum": 0.1079
+      },
+      "encode_query": {
+        "n": 12,
+        "median": 0.01055,
+        "p95": 0.0124,
+        "maximum": 0.0124
+      },
+      "encode_executor": {
+        "n": 12,
+        "median": 0.00875,
+        "p95": 0.0092,
+        "maximum": 0.0092
+      },
+      "encode_reply": {
+        "n": 12,
+        "median": 0.0141,
+        "p95": 0.0162,
+        "maximum": 0.0162
+      },
+      "encode_total": {
+        "n": 12,
+        "median": 0.0345,
+        "p95": 0.0371,
+        "maximum": 0.0371
+      },
+      "pass1_core": {
+        "n": 12,
+        "median": 5.8393,
+        "p95": 6.6405,
+        "maximum": 6.6405
+      },
+      "pass1_mixed": {
+        "n": 12,
+        "median": 0.1445,
+        "p95": 0.1897,
+        "maximum": 0.1897
+      },
+      "pass1_append": {
+        "n": 12,
+        "median": 0.0198,
+        "p95": 0.0216,
+        "maximum": 0.0216
+      },
+      "pass1_convert": {
+        "n": 12,
+        "median": 0.0029,
+        "p95": 0.003,
+        "maximum": 0.003
+      },
+      "pass2_core": {
+        "n": 12,
+        "median": 20.30715,
+        "p95": 21.0076,
+        "maximum": 21.0076
+      },
+      "pass2_mixed": {
+        "n": 12,
+        "median": 0.1639,
+        "p95": 0.1803,
+        "maximum": 0.1803
+      },
+      "pass2_append": {
+        "n": 12,
+        "median": 0.0316,
+        "p95": 0.0324,
+        "maximum": 0.0324
+      },
+      "pass2_convert": {
+        "n": 12,
+        "median": 0.0017,
+        "p95": 0.0019,
+        "maximum": 0.0019
+      },
+      "pass3_core": {
+        "n": 12,
+        "median": 60.41885,
+        "p95": 62.0947,
+        "maximum": 62.0947
+      },
+      "pass3_mixed": {
+        "n": 12,
+        "median": 0.198,
+        "p95": 0.2439,
+        "maximum": 0.2439
+      },
+      "pass3_append": {
+        "n": 12,
+        "median": 0.0471,
+        "p95": 0.0684,
+        "maximum": 0.0684
+      },
+      "pass3_convert": {
+        "n": 12,
+        "median": 0.0027,
+        "p95": 0.0033,
+        "maximum": 0.0033
+      },
+      "core": {
+        "n": 12,
+        "median": 86.6355,
+        "p95": 89.225,
+        "maximum": 89.225
+      },
+      "repeated_core": {
+        "n": 12,
+        "median": 26.1806,
+        "p95": 27.2552,
+        "maximum": 27.2552
+      },
+      "new_core": {
+        "n": 12,
+        "median": 60.41885,
+        "p95": 62.0947,
+        "maximum": 62.0947
+      },
+      "mixed": {
+        "n": 12,
+        "median": 0.5175,
+        "p95": 0.5735,
+        "maximum": 0.5735
+      },
+      "append": {
+        "n": 12,
+        "median": 0.0989,
+        "p95": 0.1205,
+        "maximum": 0.1205
+      },
+      "repeated_passes": {
+        "n": 12,
+        "median": 26.5401,
+        "p95": 27.6653,
+        "maximum": 27.6653
+      },
+      "control_driver": {
+        "n": 12,
+        "median": 88.2802,
+        "p95": 90.6184,
+        "maximum": 90.6184
+      }
+    }
+  }
+}

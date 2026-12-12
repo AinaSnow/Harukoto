@@ -1,0 +1,142 @@
+{
+  "format": 1,
+  "source_context": "a3ef546 after phase 3; instrumented Release, windows x64; shared desktop, no A/B",
+  "config": {
+    "themes": false,
+    "large": {
+      "jp": 12000,
+      "phrases": 12000,
+      "words": 12000,
+      "user_words": 2400
+    },
+    "binary_sha256": {
+      "benchmark": "176662f7ad237815320547474bf852cf8e76631e604a48dd63406f1c357ec819",
+      "owner": "c4d8ffbaf8c5174341a25e939eb560e9e45033d91e7e6499a1bb1911bbca9496",
+      "host": "bf68b33bdd4667249954869c90d767553a261baee62455e504e15a5ff24b87be"
+    }
+  },
+  "metrics": [
+    {
+      "n": 10,
+      "median_when_evicted_ms": 0.00495,
+      "median_ms": {
+        "total": 8.8479,
+        "settings": 2.0652,
+        "user_digest": 0.0,
+        "word_digest": 2.0633,
+        "send_reply": 6.3291,
+        "merge": 0.0028,
+        "queue": 0.0092,
+        "execute": 6.19915,
+        "reply": 0.03035,
+        "query": 6.19335,
+        "match": 4.66015,
+        "refresh": 0.24905,
+        "copy": 2.6554,
+        "digest": 1.5775,
+        "evict": 0.00415,
+        "personal": 0.35035
+      },
+      "totals": {
+        "refresh_count": 10,
+        "copy_count": 20,
+        "digest_count": 10,
+        "evict_count": 6,
+        "personal_count": 10
+      }
+    },
+    {
+      "n": 10,
+      "median_when_evicted_ms": 0.00445,
+      "median_ms": {
+        "total": 6.2018,
+        "settings": 1.3623,
+        "user_digest": 0.0,
+        "word_digest": 1.36075,
+        "send_reply": 4.4717,
+        "merge": 0.00255,
+        "queue": 0.0092,
+        "execute": 4.3462,
+        "reply": 0.03085,
+        "query": 4.34075,
+        "match": 3.14905,
+        "refresh": 0.2421,
+        "copy": 1.5928,
+        "digest": 1.2674,
+        "evict": 0.00375,
+        "personal": 0.1863
+      },
+      "totals": {
+        "refresh_count": 10,
+        "copy_count": 20,
+        "digest_count": 10,
+        "evict_count": 6,
+        "personal_count": 10
+      }
+    },
+    {
+      "n": 10,
+      "median_when_evicted_ms": 0.00485,
+      "median_ms": {
+        "total": 8.6202,
+        "settings": 2.07765,
+        "user_digest": 0.0,
+        "word_digest": 2.0751,
+        "send_reply": 6.2431,
+        "merge": 0.00275,
+        "queue": 0.0103,
+        "execute": 6.11235,
+        "reply": 0.0318,
+        "query": 6.10665,
+        "match": 4.72925,
+        "refresh": 0.2469,
+        "copy": 2.7026,
+        "digest": 1.6352,
+        "evict": 0.00415,
+        "personal": 0.3406
+      },
+      "totals": {
+        "refresh_count": 10,
+        "copy_count": 20,
+        "digest_count": 10,
+        "evict_count": 6,
+        "personal_count": 10
+      }
+    }
+  ],
+  "host_memory": [
+    {
+      "interval_ms": 10,
+      "samples": 143,
+      "idle_ms": 500,
+      "before_mib": 134.46,
+      "sampled_peak_mib": 164.45,
+      "end_mib": 164.26,
+      "idle_mib": 164.26,
+      "peak_growth_mib": 30.0,
+      "idle_growth_mib": 29.8
+    },
+    {
+      "interval_ms": 10,
+      "samples": 138,
+      "idle_ms": 500,
+      "before_mib": 133.98,
+      "sampled_peak_mib": 164.28,
+      "end_mib": 163.61,
+      "idle_mib": 163.61,
+      "peak_growth_mib": 30.3,
+      "idle_growth_mib": 29.62
+    },
+    {
+      "interval_ms": 10,
+      "samples": 144,
+      "idle_ms": 500,
+      "before_mib": 134.05,
+      "sampled_peak_mib": 164.79,
+      "end_mib": 164.79,
+      "idle_mib": 164.79,
+      "peak_growth_mib": 30.74,
+      "idle_growth_mib": 30.74
+    }
+  ]
+}

@@ -3,6 +3,9 @@
 #endif
 #include "EngineHost.h"
 #include "EngineWindows.h"
+#ifdef HARUKOTO_PERF08_HOST
+#include "tests/Perf08HostProfile.h"
+#endif
 #ifdef HARUKOTO_PERF04_HOST
 #include "tests/Perf04HostProfile.h"
 #endif
@@ -121,6 +124,12 @@ int wmain(int argc, wchar_t **argv) {
             throw std::invalid_argument("invalid private host control");
         std::unique_ptr<control::Server> endpointControl;
         if (controlCount) endpointControl = std::make_unique<control::Server>(std::move(privateControl));
+#ifdef HARUKOTO_PERF08_HOST
+        if (options.threads != 1 || names.size() != 1 || tracePath.empty() ||
+                !personal.empty() || !memory.empty() || !baseStore.empty())
+            throw std::invalid_argument("invalid PERF-08 fixture");
+        perf08::Profile profile;
+#endif
 #ifdef HARUKOTO_PERF04_HOST
         perf04::HostProfile profile;
         if (!tracePath.empty() || !profile.create(memory)) throw std::invalid_argument("invalid PERF-04 fixture");
@@ -152,6 +161,9 @@ int wmain(int argc, wchar_t **argv) {
         // Step 6d: the same rule as the TSF service: a published snapshot if
         // there is one, otherwise the version folder; theme packages while on.
         auto sources = currentSources(base,baseStore,themes,personal);
+#ifdef HARUKOTO_PERF08_HOST
+        if (!themes.empty() && sources.themes.empty()) throw std::invalid_argument("missing PERF-08 theme");
+#endif
 #ifdef HARUKOTO_PERF03
         perf03::mark(perf03::sources);
 #endif
@@ -164,14 +176,22 @@ int wmain(int argc, wchar_t **argv) {
         }
         options.identity = dictionary->identity();
         Host::Observer observer;
-#ifdef HARUKOTO_PERF04_HOST
+#ifdef HARUKOTO_PERF08_HOST
+        observer = [&](const EngineTrace &row) { traces->append(row); profile.replied(); };
+#elif defined(HARUKOTO_PERF04_HOST)
         observer = [&](const EngineTrace &row) { profile.observe(row); };
-        Host host(names,dictionary,generation,[&profile](const ServerConnection::Ticket &work) {
 #else
         if (traces) observer = [&](const EngineTrace &row) { traces->append(row); };
+#endif
+#if defined(HARUKOTO_PERF04_HOST) || defined(HARUKOTO_PERF08_HOST)
+        Host host(names,dictionary,generation,[&profile](const ServerConnection::Ticket &work) {
+#else
         Host host(names,dictionary,generation,[](const ServerConnection::Ticket &work) {
 #endif
             if (!work->dictionary) throw std::invalid_argument("missing engine snapshot");
+#ifdef HARUKOTO_PERF08_HOST
+            return profile.query(work);
+#else
 #ifdef HARUKOTO_PERF04_HOST
             if (profile.begin()) {
                 memoryTimings = {};
@@ -189,6 +209,7 @@ int wmain(int argc, wchar_t **argv) {
             }
 #endif
             return work->dictionary->query(work);
+#endif
         },options,std::move(observer),std::move(endpointControl));
         // Step 6d: adopt newly published data. Load and verify everything on
         // this thread, then hand it to the host, which switches between
@@ -244,6 +265,9 @@ int wmain(int argc, wchar_t **argv) {
                     << ",\"finished\":" << t.finished << ",\"published\":" << t.published << ",\"taken\":" << t.taken
                     << ",\"enqueued\":" << row.enqueued << "}\n";
             }
+#ifdef HARUKOTO_PERF08_HOST
+            profile.write(data, traces->rows());
+#endif
             const auto text = data.str(); size_t position = 0;
             while (position < text.size()) {
                 DWORD written = 0; const auto bytes = static_cast<DWORD>(std::min<size_t>(text.size()-position,65536));

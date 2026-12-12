@@ -1,5 +1,8 @@
 #pragma once
 #include "EngineProtocol.h"
+#ifdef HARUKOTO_PERF08_HOST
+#include "tests/Perf08Timing.h"
+#endif
 #include <algorithm>
 #include <string>
 #include <unordered_set>
@@ -198,6 +201,9 @@ inline std::vector<uint8_t> encodePayload(const KeyMessage &m) {
     return b;
 }
 inline std::vector<uint8_t> encodePayload(const CandidatePage &p) {
+#ifdef HARUKOTO_PERF08_HOST
+    perf08::EncodeClock encodeClock;
+#endif
     if (!valid(p)) throw std::invalid_argument("invalid candidate page");
     std::vector<uint8_t> b; put(b, static_cast<uint16_t>(Payload::Candidates), 2);
     putString(b, p.input); put(b, (p.more ? 1 : 0) | (p.behind ? 2 : 0) | (p.inspect ? 4 : 0), 1); put(b, p.words.size(), 2);

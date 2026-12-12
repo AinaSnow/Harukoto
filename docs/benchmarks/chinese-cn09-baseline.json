@@ -1,0 +1,395 @@
+{
+  "format": "harukoto-cn09-v1",
+  "policy": {
+    "script": "hans",
+    "theme": false,
+    "fuzzy": 0,
+    "typo": 1,
+    "page_size": 7,
+    "strategy": "各中文段独立，展开全部候选，选择和翻页各计 1，总代价最小；同价优先靠前的候选。",
+    "selections": "每个中文段第一笔选择为基准，额外选词为其余选择。非首选另计每次名次大于 1 的选择。",
+    "corrections": "仅统计实际选中带 mpn_candidate_typo 标志的候选；不是手动回删或所有拼写错误，不另加键。",
+    "keystrokes": "拼音字母＋字面段码点＋选择＋翻页。不模拟大小写、模式切换、标点组合键或应用呈现。",
+    "denominator": "仅计整行可达样本的全部目标码点（含字面段）。不可达行与字数单列，不当作零代价。"
+  },
+  "split_sha256_lf": {
+    "dev": "8d8ad91895905cc7b770eb24563e0131faf0e7d16c4626ae0034f7ad774266f3",
+    "holdout": "70465266ba5b334f683e9dbf8acedcdad38ee8c2ea23f2b7b99a8725354f63d0"
+  },
+  "counts": {
+    "dev": {
+      "chat": 240,
+      "game": 160,
+      "work": 160,
+      "net": 80,
+      "long": 80,
+      "mixed": 80
+    },
+    "holdout": {
+      "chat": 60,
+      "game": 40,
+      "work": 40,
+      "net": 20,
+      "long": 20,
+      "mixed": 20
+    }
+  },
+  "jobs": 3,
+  "revision": "a3ef546861e845109741de6fb1d28690738814e8",
+  "dirty": true,
+  "hashes": {
+    "harukoto_candidate_probe.exe": "d50ea4c021c332a911cc3df82df63d95e93ead9eaddb7262a4b060f40e3b7291",
+    "evaluate-cn09.py": "fba37973d7432e3224fa6e6716d2f3e962079c20619763e011441fe7f3c2acea",
+    "CandidateProbe.cpp": "8e6278caa3313d219d01db572b10f4f0cf9edec2adb2d6250c8f9e0588fa77c6",
+    "native-pinyin.tsv": "2ddbee63379ecb88c511693a17af46eee848f627901458990551f960eb5d9d09",
+    "japanese.tsv": "34c9274ad3d46364efd1ee804b1ff9c3648091c023c36c6e05e484eab41b653c",
+    "language-evidence.sqlite": "d825eb1c4ac55133e5ece68b00da2320275443e060755afb6351d39889fa4b7f",
+    "japanese-conjugations.bin": "29cc5c3eac69a14e43f16e3a5a094fe69057d648c6c4ca688ec88d1cb844dbba"
+  },
+  "runs": {
+    "dev": {
+      "summary": {
+        "samples": 800,
+        "reachable": 800,
+        "unreachable": 0,
+        "counted_chars": 8134,
+        "excluded_chars": 0,
+        "totals": {
+          "extra_selections": 803,
+          "nonfirst_selections": 1234,
+          "page_downs": 936,
+          "corrections": 0,
+          "keystrokes": 26201,
+          "pinyin_keys": 23245,
+          "literal_keys": 339,
+          "selections": 1681
+        },
+        "per_100_chars": {
+          "extra_selections": 9.8721,
+          "nonfirst_selections": 15.1709,
+          "page_downs": 11.5073,
+          "corrections": 0.0,
+          "keystrokes": 322.117
+        }
+      },
+      "by_category": {
+        "chat": {
+          "samples": 240,
+          "reachable": 240,
+          "unreachable": 0,
+          "counted_chars": 1798,
+          "excluded_chars": 0,
+          "totals": {
+            "extra_selections": 157,
+            "nonfirst_selections": 276,
+            "page_downs": 250,
+            "corrections": 0,
+            "keystrokes": 6008,
+            "pinyin_keys": 5344,
+            "literal_keys": 13,
+            "selections": 401
+          },
+          "per_100_chars": {
+            "extra_selections": 8.7319,
+            "nonfirst_selections": 15.3504,
+            "page_downs": 13.9043,
+            "corrections": 0.0,
+            "keystrokes": 334.1491
+          }
+        },
+        "game": {
+          "samples": 160,
+          "reachable": 160,
+          "unreachable": 0,
+          "counted_chars": 1225,
+          "excluded_chars": 0,
+          "totals": {
+            "extra_selections": 131,
+            "nonfirst_selections": 217,
+            "page_downs": 156,
+            "corrections": 0,
+            "keystrokes": 4165,
+            "pinyin_keys": 3707,
+            "literal_keys": 8,
+            "selections": 294
+          },
+          "per_100_chars": {
+            "extra_selections": 10.6939,
+            "nonfirst_selections": 17.7143,
+            "page_downs": 12.7347,
+            "corrections": 0.0,
+            "keystrokes": 340.0
+          }
+        },
+        "work": {
+          "samples": 160,
+          "reachable": 160,
+          "unreachable": 0,
+          "counted_chars": 1406,
+          "excluded_chars": 0,
+          "totals": {
+            "extra_selections": 105,
+            "nonfirst_selections": 195,
+            "page_downs": 141,
+            "corrections": 0,
+            "keystrokes": 4602,
+            "pinyin_keys": 4189,
+            "literal_keys": 7,
+            "selections": 265
+          },
+          "per_100_chars": {
+            "extra_selections": 7.468,
+            "nonfirst_selections": 13.8691,
+            "page_downs": 10.0284,
+            "corrections": 0.0,
+            "keystrokes": 327.3115
+          }
+        },
+        "net": {
+          "samples": 80,
+          "reachable": 80,
+          "unreachable": 0,
+          "counted_chars": 683,
+          "excluded_chars": 0,
+          "totals": {
+            "extra_selections": 63,
+            "nonfirst_selections": 108,
+            "page_downs": 91,
+            "corrections": 0,
+            "keystrokes": 2253,
+            "pinyin_keys": 2009,
+            "literal_keys": 8,
+            "selections": 145
+          },
+          "per_100_chars": {
+            "extra_selections": 9.224,
+            "nonfirst_selections": 15.8126,
+            "page_downs": 13.3236,
+            "corrections": 0.0,
+            "keystrokes": 329.8682
+          }
+        },
+        "long": {
+          "samples": 80,
+          "reachable": 80,
+          "unreachable": 0,
+          "counted_chars": 2099,
+          "excluded_chars": 0,
+          "totals": {
+            "extra_selections": 327,
+            "nonfirst_selections": 369,
+            "page_downs": 271,
+            "corrections": 0,
+            "keystrokes": 6845,
+            "pinyin_keys": 6167,
+            "literal_keys": 0,
+            "selections": 407
+          },
+          "per_100_chars": {
+            "extra_selections": 15.5788,
+            "nonfirst_selections": 17.5798,
+            "page_downs": 12.9109,
+            "corrections": 0.0,
+            "keystrokes": 326.1077
+          }
+        },
+        "mixed": {
+          "samples": 80,
+          "reachable": 80,
+          "unreachable": 0,
+          "counted_chars": 923,
+          "excluded_chars": 0,
+          "totals": {
+            "extra_selections": 20,
+            "nonfirst_selections": 69,
+            "page_downs": 27,
+            "corrections": 0,
+            "keystrokes": 2328,
+            "pinyin_keys": 1829,
+            "literal_keys": 303,
+            "selections": 169
+          },
+          "per_100_chars": {
+            "extra_selections": 2.1668,
+            "nonfirst_selections": 7.4756,
+            "page_downs": 2.9252,
+            "corrections": 0.0,
+            "keystrokes": 252.221
+          }
+        }
+      }
+    },
+    "holdout": {
+      "summary": {
+        "samples": 200,
+        "reachable": 200,
+        "unreachable": 0,
+        "counted_chars": 2016,
+        "excluded_chars": 0,
+        "totals": {
+          "extra_selections": 212,
+          "nonfirst_selections": 312,
+          "page_downs": 250,
+          "corrections": 0,
+          "keystrokes": 6587,
+          "pinyin_keys": 5829,
+          "literal_keys": 76,
+          "selections": 432
+        },
+        "per_100_chars": {
+          "extra_selections": 10.5159,
+          "nonfirst_selections": 15.4762,
+          "page_downs": 12.4008,
+          "corrections": 0.0,
+          "keystrokes": 326.7361
+        }
+      },
+      "by_category": {
+        "chat": {
+          "samples": 60,
+          "reachable": 60,
+          "unreachable": 0,
+          "counted_chars": 442,
+          "excluded_chars": 0,
+          "totals": {
+            "extra_selections": 49,
+            "nonfirst_selections": 80,
+            "page_downs": 73,
+            "corrections": 0,
+            "keystrokes": 1501,
+            "pinyin_keys": 1313,
+            "literal_keys": 4,
+            "selections": 111
+          },
+          "per_100_chars": {
+            "extra_selections": 11.086,
+            "nonfirst_selections": 18.0995,
+            "page_downs": 16.5158,
+            "corrections": 0.0,
+            "keystrokes": 339.5928
+          }
+        },
+        "game": {
+          "samples": 40,
+          "reachable": 40,
+          "unreachable": 0,
+          "counted_chars": 309,
+          "excluded_chars": 0,
+          "totals": {
+            "extra_selections": 35,
+            "nonfirst_selections": 53,
+            "page_downs": 42,
+            "corrections": 0,
+            "keystrokes": 1046,
+            "pinyin_keys": 927,
+            "literal_keys": 1,
+            "selections": 76
+          },
+          "per_100_chars": {
+            "extra_selections": 11.3269,
+            "nonfirst_selections": 17.1521,
+            "page_downs": 13.5922,
+            "corrections": 0.0,
+            "keystrokes": 338.5113
+          }
+        },
+        "work": {
+          "samples": 40,
+          "reachable": 40,
+          "unreachable": 0,
+          "counted_chars": 348,
+          "excluded_chars": 0,
+          "totals": {
+            "extra_selections": 30,
+            "nonfirst_selections": 47,
+            "page_downs": 35,
+            "corrections": 0,
+            "keystrokes": 1155,
+            "pinyin_keys": 1049,
+            "literal_keys": 1,
+            "selections": 70
+          },
+          "per_100_chars": {
+            "extra_selections": 8.6207,
+            "nonfirst_selections": 13.5057,
+            "page_downs": 10.0575,
+            "corrections": 0.0,
+            "keystrokes": 331.8966
+          }
+        },
+        "net": {
+          "samples": 20,
+          "reachable": 20,
+          "unreachable": 0,
+          "counted_chars": 172,
+          "excluded_chars": 0,
+          "totals": {
+            "extra_selections": 14,
+            "nonfirst_selections": 26,
+            "page_downs": 16,
+            "corrections": 0,
+            "keystrokes": 555,
+            "pinyin_keys": 502,
+            "literal_keys": 2,
+            "selections": 35
+          },
+          "per_100_chars": {
+            "extra_selections": 8.1395,
+            "nonfirst_selections": 15.1163,
+            "page_downs": 9.3023,
+            "corrections": 0.0,
+            "keystrokes": 322.6744
+          }
+        },
+        "long": {
+          "samples": 20,
+          "reachable": 20,
+          "unreachable": 0,
+          "counted_chars": 511,
+          "excluded_chars": 0,
+          "totals": {
+            "extra_selections": 74,
+            "nonfirst_selections": 84,
+            "page_downs": 64,
+            "corrections": 0,
+            "keystrokes": 1698,
+            "pinyin_keys": 1540,
+            "literal_keys": 0,
+            "selections": 94
+          },
+          "per_100_chars": {
+            "extra_selections": 14.4814,
+            "nonfirst_selections": 16.4384,
+            "page_downs": 12.5245,
+            "corrections": 0.0,
+            "keystrokes": 332.2896
+          }
+        },
+        "mixed": {
+          "samples": 20,
+          "reachable": 20,
+          "unreachable": 0,
+          "counted_chars": 234,
+          "excluded_chars": 0,
+          "totals": {
+            "extra_selections": 10,
+            "nonfirst_selections": 22,
+            "page_downs": 20,
+            "corrections": 0,
+            "keystrokes": 632,
+            "pinyin_keys": 498,
+            "literal_keys": 68,
+            "selections": 46
+          },
+          "per_100_chars": {
+            "extra_selections": 4.2735,
+            "nonfirst_selections": 9.4017,
+            "page_downs": 8.547,
+            "corrections": 0.0,
+            "keystrokes": 270.0855
+          }
+        }
+      }
+    }
+  }
+}

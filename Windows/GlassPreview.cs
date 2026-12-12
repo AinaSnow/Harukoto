@@ -102,12 +102,13 @@ internal static class GlassPreview
             {
                 ChangeWindowMessageFilterEx(receiver.Handle, 0x004A, 1, IntPtr.Zero);
                 IntPtr foreground = IntPtr.Zero;
+                var frames = new CandidateFrameQueue(app.Dispatcher, GetForegroundWindow);
                 receiver.AddHook(delegate(IntPtr hwnd, int message, IntPtr sender, IntPtr data, ref bool handled)
                 {
                     if (message == 0x0010)
                     {
                         handled = true;
-                        app.Dispatcher.BeginInvoke(new Action(app.Shutdown));
+                        frames.PostBarrier(app.Shutdown);
                         return IntPtr.Zero;
                     }
                     const int copyDataMessage = 0x004A;
@@ -125,21 +126,16 @@ internal static class GlassPreview
                         return IntPtr.Zero;
                     if (parsed.Hide)
                     {
-                        app.Dispatcher.BeginInvoke(new Action(() =>
+                        frames.PostBarrier(() =>
                         {
                             if (sender == foreground)
                                 window.Hide();
-                        }));
+                        });
                         return new IntPtr(1);
                     }
 
-                    if (sender != GetForegroundWindow())
-                        return IntPtr.Zero;
-
-                    app.Dispatcher.BeginInvoke(new Action(() =>
+                    bool accepted = frames.TryShow(sender, () =>
                     {
-                        if (sender != GetForegroundWindow())
-                            return;
                         foreground = sender;
                         preedit.Text = parsed.Preedit;
                         header.Visibility = Visibility.Visible;
@@ -149,8 +145,8 @@ internal static class GlassPreview
                         UpdateCandidates(strip, parsed.RenderFields, parsed.Highlighted, -1, parsed.Expanded, paw);
 
                         CandidateLayout.Show(window, work, parsed.X, parsed.Y);
-                    }));
-                    return new IntPtr(1);
+                    });
+                    return accepted ? new IntPtr(1) : IntPtr.Zero;
                 });
                 var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(200) };
                 timer.Tick += (sender, args) =>

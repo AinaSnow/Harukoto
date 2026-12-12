@@ -48,9 +48,9 @@ internal static class CandidateLayout
     internal static void Apply(FrameworkElement root, Panel panel, LayoutOptions options, double width)
     {
         ((Border)root).Padding = new Thickness(options.Outer);
-        // The configured width is a maximum; CandidateView.Render narrows Width to the row.
+        // Publish only the limit. CandidateView.Render reads MaxWidth and sets
+        // the final Width; expanding to the limit first invalidates a stable row.
         panel.MaxWidth = Math.Max(100, width - 2 * options.Outer - 2);
-        panel.Width = panel.MaxWidth;
     }
 
     internal static void Show(Window window, Rect work, int x, int y)

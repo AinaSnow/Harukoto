@@ -4,6 +4,7 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Media;
+using System.Windows.Threading;
 
 // Shared by the live host and isolated settings preview. No registry or IPC
 // beyond reading the system colour settings in CandidateTheme.
@@ -120,4 +121,51 @@ internal static class CandidateView
         return CandidateKind(candidate) == "ja-direct";
     }
 
+}
+
+// PERF-07b: the WM_COPYDATA hook and these callbacks share one UI thread.
+// Only replace a not-yet-started show at the tail of the same sender's burst.
+// No HWND, candidate data or coalescing state survives a dispatched batch.
+internal sealed class CandidateFrameQueue
+{
+    private sealed class Pending
+    {
+        internal IntPtr Sender;
+        internal Action Apply;
+    }
+    private readonly Dispatcher dispatcher;
+    private readonly Func<IntPtr> foreground;
+    private Pending tail;
+
+    internal CandidateFrameQueue(Dispatcher dispatcher, Func<IntPtr> foreground)
+    {
+        this.dispatcher = dispatcher;
+        this.foreground = foreground;
+    }
+
+    internal bool TryShow(IntPtr sender, Action apply)
+    {
+        dispatcher.VerifyAccess();
+        if (sender != foreground()) return false;
+        if (tail != null && tail.Sender == sender) {
+            tail.Apply = apply;
+            return true;
+        }
+        var batch = new Pending { Sender = sender, Apply = apply };
+        tail = batch;
+        dispatcher.BeginInvoke(new Action(() => {
+            // Rendering may re-enter the receiver. Never fold a new update
+            // into the running callback or clear a later sender's pending work.
+            if (tail == batch) tail = null;
+            if (batch.Sender == foreground()) batch.Apply();
+        }));
+        return true;
+    }
+
+    internal void PostBarrier(Action hideOrClose)
+    {
+        dispatcher.VerifyAccess();
+        tail = null;
+        dispatcher.BeginInvoke(hideOrClose);
+    }
 }

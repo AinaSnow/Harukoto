@@ -55,6 +55,10 @@ class WindowsDictionary {
     WindowsDictionary() = default;
 public:
     struct QueryTimings {
+#ifdef HARUKOTO_PERF08_HOST
+        std::array<perf08::Pass, 3> passes{};
+        size_t passCount = 0;
+#endif
 #ifdef HARUKOTO_PERF04_HOST
         uint64_t matchNs = 0;
 #endif
@@ -335,11 +339,31 @@ private:
             } else {
                 size_t pageCursor = p0, prevEnd = n0;
                 for (int r = 1; r <= 3 && mpn_candidates_can_expand(session.get()); ++r) {
+#ifdef HARUKOTO_PERF08_HOST
+                    const auto start = perf08::now();
+                    mpn_expand_candidates(session.get());
+                    const auto core = perf08::now();
+                    {
+                        const auto more = windowsCandidates(session.get(), relevant, lookup, locked);
+                        const auto mixed = perf08::now();
+                        appendCandidateExpansion(session.get(), choices, more);
+                        if (timings) timings->passes[timings->passCount++] =
+                            {core - start, mixed - core, perf08::now() - mixed, 0};
+                    }
+#else
                     mpn_expand_candidates(session.get());
                     appendCandidateExpansion(session.get(), choices, windowsCandidates(session.get(), relevant, lookup, locked));
+#endif
                     rounds.resize(choices.size(), static_cast<uint8_t>(r));
                     mark(&QueryTimings::expansion_ms);
+#ifdef HARUKOTO_PERF08_HOST
+                    const auto convertStart = perf08::now();
+                    convert();
+                    if (timings) timings->passes[r - 1].convert = perf08::now() - convertStart;
+                    mark(&QueryTimings::conversion_ms);
+#else
                     convert(); mark(&QueryTimings::conversion_ms);
+#endif
                     const size_t nr = converted.size() - prevEnd;
                     if (!nr) continue;
                     const size_t pr = (nr + pageSize - 1) / pageSize;
