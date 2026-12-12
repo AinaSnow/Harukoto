@@ -241,7 +241,7 @@ public:
     ITfUIElement *element = nullptr;
     DWORD id = TF_INVALID_UIELEMENTID;
     unsigned begun = 0, updates = 0, ended = 0;
-    std::function<void()> onEnd;
+    std::function<void()> onEnd, onUpdate;
     HRESULT STDMETHODCALLTYPE QueryInterface(REFIID iid, void **out) override {
         *out = nullptr;
         if (iid == IID_IUnknown || iid == IID_ITfThreadMgr) *out = static_cast<ITfThreadMgr *>(this);
@@ -284,6 +284,7 @@ public:
     HRESULT STDMETHODCALLTYPE UpdateUIElement(DWORD updated) override {
         assert(element && updated == id);
         ++updates;
+        if (auto callback = std::exchange(onUpdate, {})) callback();
         return S_OK;
     }
     HRESULT STDMETHODCALLTYPE EndUIElement(DWORD ending) override {
@@ -1606,11 +1607,25 @@ struct ServiceFocusTest {
                 return reply;
             }
         };
-        for (bool reenter : {false, true}) {
+        enum class Dispatch {
+            ReplyFirst, DuringEnd, NavigationFirst, F6First, F6ThenNavigate, F6ThenBlur, F6ThenBack, F6ThenEscape, F6ThenClose,
+            F6Fallback, F6Selection, F6Show, F6Terminated, F6Ordinary
+        };
+        TestKey root(L"Software\\HarukotoRelistService-");
+        for (const auto order : {Dispatch::ReplyFirst, Dispatch::DuringEnd, Dispatch::NavigationFirst, Dispatch::F6First,
+                                 Dispatch::F6ThenNavigate, Dispatch::F6ThenBlur, Dispatch::F6ThenBack, Dispatch::F6ThenEscape,
+                                 Dispatch::F6ThenClose, Dispatch::F6Fallback, Dispatch::F6Selection, Dispatch::F6Show,
+                                 Dispatch::F6Terminated, Dispatch::F6Ordinary}) {
+            hold({});
+            const bool dismissed = order == Dispatch::F6ThenBlur || order == Dispatch::F6ThenEscape ||
+                order == Dispatch::F6ThenClose || order == Dispatch::F6Terminated;
+            const bool fallback = order == Dispatch::F6Fallback;
             RecordingContext context; context.composable = true;
             FakeThreadManager manager; manager.show = FALSE;
             Service s;
             s.rendererSwitchOverride = false;
+            s.preferenceRoot = root.root;
+            s.engineSwitch = true;
             s.engineClient.enabled = true;
             s.engineClient.factory = [] { return tsf_engine::Link::manual([](uint64_t) { return std::make_unique<Reply>(); }); };
             const std::string data = "MEOWPUUT-PINYIN-1\nni\tni3\t你\t你\t9000\n";
@@ -1631,34 +1646,131 @@ struct ServiceFocusTest {
                 assert(old->Finalize() == E_FAIL && old->Abort() == E_FAIL);
             };
             const auto deliver = [&] {
-                assert(s.engineClient.link()->pump());
-                s.onEngineReply();
-                assert(s.candidateElement && s.candidateElement != old && s.choices.size() == 1 && s.choices[0].text == "新");
+                if (!fallback) assert(s.engineClient.link()->pump());
+                // F6 with no conjugation passes through: OnKeyDown is not called.
+                const auto passF6 = [&] {
+                    BOOL eaten = TRUE;
+                    assert(s.OnTestKeyDown(&context, VK_F6, 0, &eaten) == S_OK && !eaten);
+                    assert(!s.engineClient.pending() && !s.choices.empty() && s.choices[0].text == (fallback ? "你" : "新"));
+                };
+                const auto handle = [&](WPARAM key) {
+                    BOOL eaten = FALSE;
+                    assert(s.OnTestKeyDown(&context, key, 0, &eaten) == S_OK && eaten);
+                    assert(!manager.element && context.edits == edits);
+                    assert(s.OnKeyDown(&context, key, 0, &eaten) == S_OK && eaten);
+                };
+                if (order == Dispatch::ReplyFirst || order == Dispatch::DuringEnd) {
+                    s.onEngineReply();
+                    if (order == Dispatch::ReplyFirst) {
+                        passF6();
+                        assert(!s.pendingDisplayEpoch && !s.engineWindow); // No settlement, no work scheduled.
+                    }
+                } else if (order == Dispatch::NavigationFirst) {
+                    handle(VK_UP);
+                } else {
+                    // Same message-only window as the production client, no installed engine.
+                    passF6();
+                    const HWND window = s.engineWindow;
+                    assert(window);
+                    assert(!manager.element && context.edits == edits);
+                    MSG posted{};
+                    assert(PeekMessageW(&posted, window, Service::EngineReplyMessage, Service::EngineReplyMessage, PM_REMOVE));
+                    if (order == Dispatch::F6First) {
+                        s.onEngineReply(); // Original worker notification wins the race.
+                        assert(manager.element && manager.begun == 2);
+                    }
+                    if (order == Dispatch::F6ThenNavigate) handle(VK_UP);
+                    if (order == Dispatch::F6ThenBlur) assert(s.OnSetFocus(FALSE) == S_OK);
+                    if (order == Dispatch::F6Terminated) {
+                        context.composing = false; // TSF, not the service, ended the inline composition.
+                        assert(context.sink->OnCompositionTerminated(1, context.current) == S_OK);
+                        context.current = nullptr;
+                    }
+                    if (order == Dispatch::F6ThenBack) { s.engineSwitch = false; handle(VK_BACK); }
+                    if (order == Dispatch::F6ThenEscape) handle(VK_ESCAPE);
+                    if (order == Dispatch::F6ThenClose) {
+                        s.Deactivate();
+                        assert(!IsWindow(window) && !manager.element && manager.begun == 1 && !context.composing);
+                        return;
+                    }
+                    DispatchMessageW(&posted);
+                    // No worker notification at all in the synchronous fallback.
+                    if (fallback) assert(manager.element && manager.begun == 2);
+                }
+                s.onEngineReply(); // Late/duplicate notification must not request another edit.
+                if (dismissed) {
+                    assert(!manager.element && manager.begun == 1 && manager.ended == 1 && !context.composing);
+                    assert(s.choices.empty() && !*mpn_input(s.session) && context.text.empty());
+                    return;
+                }
+                assert(manager.begun == 2 && manager.ended == 1 && manager.element);
+                assert(s.candidateElement && s.candidateElement != old);
+                if (order == Dispatch::F6ThenBack) {
+                    assert(std::string(mpn_input(s.session)) == "n");
+                    for (const auto &choice : s.choices) assert(choice.text != "新");
+                    return;
+                }
+                if (!fallback) assert(s.choices.size() == 1 && s.choices[0].text == "新");
                 assert(s.candidateElement->SetSelection(0) == S_OK);
                 s.popupForeground = HWND_MESSAGE; // hideOwnWindow would clear this sentinel.
             };
             bool called = false;
             manager.onEnd = [&] {
                 called = true; retired();
-                if (reenter) deliver();
+                if (order == Dispatch::DuringEnd) deliver();
                 retired();
             };
             assert(s.engineClient.ready(GetTickCount64(), {}, true));
             s.engineSent = s.engineSettings();
+            if (order == Dispatch::F6Selection || order == Dispatch::F6Show || order == Dispatch::F6Ordinary) {
+                // A normal async refresh keeps the old UI element alive. Even
+                // if a host callback pumps messages, refresh it only once.
+                manager.onEnd = {};
+                s.choices.clear();
+                assert(s.engineClient.send("ni", s.simplified, GetTickCount64(), s.engineSent));
+                assert(s.engineClient.link()->pump());
+                BOOL eaten = TRUE;
+                assert(s.OnTestKeyDown(&context, VK_F6, 0, &eaten) == S_OK && !eaten);
+                assert(!s.engineClient.pending() && s.choices.size() == 1 && s.choices[0].text == "新");
+                MSG posted{};
+                assert(s.engineWindow && PeekMessageW(&posted, s.engineWindow, Service::EngineReplyMessage, Service::EngineReplyMessage, PM_REMOVE));
+                const auto previous = manager.updates;
+                if (order == Dispatch::F6Selection) {
+                    manager.onUpdate = [&] { DispatchMessageW(&posted); };
+                    assert(old->SetSelection(0) == S_OK);
+                } else {
+                    if (order == Dispatch::F6Show) {
+                        s.candidateShown = true; // Hand the list back to the host without a popup.
+                        assert(old->Show(FALSE) == S_OK);
+                    }
+                    DispatchMessageW(&posted);
+                }
+                s.onEngineReply();
+                assert(!manager.onUpdate && manager.updates == previous + 1);
+                assert(context.edits == edits + (order == Dispatch::F6Show ? 1 : 0));
+                assert(manager.begun == 1 && manager.element && context.current == composition && context.text.empty());
+                old->Release(); s.Deactivate();
+                assert(manager.ended == 1 && manager.refs == 1 && context.refs == 1 && !context.composing);
+                continue;
+            }
             s.relistEngine("ni");
             retired();
             s.updateCandidateDisplay();
             assert(called && context.current == composition && s.inlineWanted());
-            if (!reenter) {
+            if (order != Dispatch::DuringEnd) {
                 assert(!manager.element && context.edits == edits && s.engineClient.pending());
                 deliver();
             }
-            assert(s.popupForeground == HWND_MESSAGE && context.edits == edits + 1);
-            assert(context.current == composition && !context.compositionsEnded && context.text.empty());
-            assert(s.chineseLocked && s.composedSegments == 1 && s.composedText == "我" && s.composedReading == "wo");
+            if (!dismissed) {
+                assert(order == Dispatch::F6ThenBack || s.popupForeground == HWND_MESSAGE);
+                assert(context.edits == edits + 1);
+                assert(context.current == composition && !context.compositionsEnded && context.text.empty());
+                assert(s.chineseLocked && s.composedSegments == 1 && s.composedText == "我" && s.composedReading == "wo");
+            }
             retired(); old->Release(); s.Deactivate();
-            assert(manager.ended == 2 && manager.refs == 1 && context.refs == 1 && !context.composing);
+            assert(manager.ended == manager.begun && manager.refs == 1 && context.refs == 1 && !context.composing);
         }
+        root.remove();
     }
 
     // WIN-08 through the real key callbacks: a host that draws the

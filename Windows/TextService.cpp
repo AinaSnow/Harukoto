@@ -9,7 +9,9 @@
 #include <fstream>
 #include <iterator>
 #include <memory>
+#include <optional>
 #include <unordered_map>
+#include <utility>
 #include "PendingDelivery.h"
 #include "PinyinPunctuation.h"
 #include "PunctuationMode.h"
@@ -467,6 +469,7 @@ public:
         detachMode();
         runtimeStatus.close();
         if (memory) { memory->flush(); memory.reset(); }
+        pendingDisplayEpoch.reset();
         engineClient.cancel();
         engineClient.factory = nullptr;
         engineClient.sequenceFactory = nullptr;
@@ -581,10 +584,21 @@ public:
     HRESULT STDMETHODCALLTYPE OnTestKeyDown(ITfContext *context, WPARAM key, LPARAM flags, BOOL *eaten) override {
         trackKeyDown(key, flags);
         // WIN-03 step 6a: these keys are taken only with candidates to act on.
+        const auto before = candidateDisplayEpoch;
         if (context == activeContext && (navigation(key) || key == VK_F4 || key == VK_F6)) {
             try { settleEngine(key); } catch (...) {}
         }
+        const auto settled = candidateDisplayEpoch;
         *eaten = accepts(context, key);
+        // A passed-through key (e.g. F6 with no conjugation) has no OnKeyDown
+        // to paint a reply consumed above. Never edit the host in TestKeyDown.
+        if (!*eaten && before != settled && settled == candidateDisplayEpoch &&
+            context && context == activeContext && session && *mpn_input(session)) {
+            pendingDisplayEpoch = settled;
+            // A synchronous local fallback may have no worker notification.
+            ensureEngineWindow();
+            if (engineWindow) PostMessageW(engineWindow, EngineReplyMessage, 0, 0);
+        }
         return S_OK;
     }
     // Shift is never eaten: hosts keep seeing it as a modifier. A tap is
@@ -1618,7 +1632,7 @@ private:
         if (localLexiconLoaded && !tsf_engine::representable(session)) return "unrepresentable";
         return nullptr;
     }
-    std::unique_ptr<tsf_engine::Link> engineLink() {
+    void ensureEngineWindow() {
         if (!engineWindow) {
             engineWindow = CreateWindowExW(0, L"STATIC", nullptr, 0, 0, 0, 0, 0, HWND_MESSAGE, nullptr, module, nullptr);
             if (engineWindow) {
@@ -1627,11 +1641,14 @@ private:
                     engineWindow, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(&engineWindowProc)));
             }
         }
+    }
+    std::unique_ptr<tsf_engine::Link> engineLink() {
+        ensureEngineWindow();
         const HWND target = engineWindow;
         // Step 6c: an owner started by this service serves the data it uses.
         harukoto::engine::resident::EnsureOptions options;
         options.ownerArguments = engineLayout();
-        return tsf_engine::Link::threaded(tsf_engine::residentConnect({}, options), [target] { if (target) PostMessageW(target, WM_APP + 0x31, 0, 0); });
+        return tsf_engine::Link::threaded(tsf_engine::residentConnect({}, options), [target] { if (target) PostMessageW(target, EngineReplyMessage, 0, 0); });
     }
     std::vector<std::wstring> engineLayout() const {
         // Step 6d: the version folder and the roots; the engine picks the
@@ -1640,7 +1657,7 @@ private:
     }
     static LRESULT CALLBACK engineWindowProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam) {
         auto *service = reinterpret_cast<Service *>(GetWindowLongPtrW(window, GWLP_USERDATA));
-        if (message == WM_APP + 0x31 && service) {
+        if (message == EngineReplyMessage && service) {
             try { service->onEngineReply(); } catch (...) {}
             return 0;
         }
@@ -1846,8 +1863,14 @@ private:
             refreshCandidates(true);
             updated = !engineClient.pending() && !engineDeferred;
         }
-        if (updated && activeContext && session && delivery && delivery->queue.canDeliver()) {
-            updateCandidateDisplay();
+        // A key or focus change supersedes a deferred display. Consume before
+        // calling out: host callbacks can pump the original notification.
+        const auto pending = std::exchange(pendingDisplayEpoch, std::nullopt);
+        if ((updated || pending == candidateDisplayEpoch) && activeContext && session && delivery && delivery->queue.canDeliver()) {
+            // A live element already has its inline reading. Relisting may
+            // have retired it, in which case re-establish the host contract.
+            if (!updated && candidateElement && candidateElement->owner) updatePopup();
+            else updateCandidateDisplay();
         }
         const auto now = GetTickCount64();
         if (engineClient.standby() && dictionaryBoundary() && !engineClient.pending())
@@ -2340,6 +2363,8 @@ private:
     }
 
     void updatePopup() {
+        // A host SetSelection/Show may publish the new list before our message.
+        pendingDisplayEpoch.reset();
         if (!*mpn_input(session)) {
             endCandidateElement();
             sendGlass({});
@@ -2686,6 +2711,8 @@ private:
     bool engineRelisting = false;
     bool relistInline = false;
     uint64_t candidateDisplayEpoch = 0;
+    std::optional<uint64_t> pendingDisplayEpoch;
+    static constexpr UINT EngineReplyMessage = WM_APP + 0x31;
     uint8_t engineExpansionRound = 0, engineFetchedMaxRound = 0;
     std::array<std::vector<harukoto::engine::Candidate>, 3> engineExtraRounds;
     static constexpr UINT_PTR EngineIdleTimerId = 0x32;
