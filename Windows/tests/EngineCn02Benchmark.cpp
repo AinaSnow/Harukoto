@@ -1400,8 +1400,48 @@ void runDeepPageSection(Env &e) {
     runOne(true);
 }
 
+// PERF-04d: observe only the verified synthetic host. The sampled maximum
+// spans worker startup through exit, not host startup or the idle follow-up.
+struct HostMemoryWatch {
+    static constexpr DWORD IntervalMs = 10, IdleMs = 500;
+    ep::Handle host;
+    uint64_t samples = 0, peak = 0, before = 0, idle = 0;
+    MemoryInfo end;
+
+    explicit HostMemoryWatch(const engine::discovery::Engine &admitted)
+        : host(OpenProcess(PROCESS_QUERY_INFORMATION | PROCESS_VM_READ | SYNCHRONIZE, FALSE, admitted.hostPid)) {
+        require(host && engine::discovery::created(host.get()) == engine::discovery::created(admitted.host.get()),
+                "host memory identity");
+    }
+    MemoryInfo sample() {
+        const auto m = readMemory(host.get());
+        require(m.priv && WaitForSingleObject(host.get(), 0) == WAIT_TIMEOUT, "host memory unavailable");
+        peak = (std::max)(peak, m.priv);
+        ++samples;
+        return m;
+    }
+    void wait(ChildProcess &child, const Env &e) {
+        const auto deadline = ep::now() + 180000;
+        while (WaitForSingleObject(child.process.get(), IntervalMs) == WAIT_TIMEOUT) {
+            require(ep::now() < deadline, "large worker timeout");
+            sample();
+        }
+        child.waitSuccess(0);
+        end = sample();
+        require(WaitForSingleObject(host.get(), IdleMs) == WAIT_TIMEOUT, "host stopped while idle");
+        idle = readMemory(host.get()).priv;
+        require(idle && e.status().hostPid == GetProcessId(host.get()) &&
+                WaitForSingleObject(host.get(), 0) == WAIT_TIMEOUT, "host changed while idle");
+    }
+    void write(std::ostream &out) const {
+        out << ",\"host_memory\":{\"interval_ms\":" << IntervalMs << ",\"samples\":" << samples
+            << ",\"before_bytes\":" << before << ",\"sampled_peak_bytes\":" << peak
+            << ",\"end_bytes\":" << end.priv << ",\"idle_ms\":" << IdleMs << ",\"idle_bytes\":" << idle << '}';
+    }
+};
+
 // Section 4: large personal table + selection memory.
-void runLargePersonalSection(Env &e, const std::filesystem::path &largeDir) {
+void runLargePersonalSection(Env &e, const std::filesystem::path &largeDir, bool hostMemory = false) {
     const auto largePersonal = largeDir / L"japanese-custom.tsv";
     const auto largeMemoryInproc = e.root / L"large-inproc-memory.tsv";
     const auto largeMemoryEngine = e.root / L"large-engine-memory.tsv";
@@ -1431,10 +1471,12 @@ void runLargePersonalSection(Env &e, const std::filesystem::path &largeDir) {
     }
 
     // 2. Restart engine with the large personal + memory files, then run thin-client worker.
+    std::optional<HostMemoryWatch> watch;
     if (e.residentMode) {
         e.stopResidentOwner();
         auto ensured = rs::ensure(e.snapshot(), e.ensureOptions(largePersonal, largeMemoryEngine));
         require(ensured.attach.outcome.result == hf::Result::Admitted, "large resident ensure");
+        if (hostMemory) watch.emplace(ensured.attach.outcome.session->engine());
         e.tracked.push_back(ensured.attach.outcome.session->engine().ownerPid);
         e.tracked.push_back(ensured.attach.outcome.session->engine().hostPid);
         ensured.attach.outcome.session.reset();
@@ -1461,11 +1503,15 @@ void runLargePersonalSection(Env &e, const std::filesystem::path &largeDir) {
             inherit.push_back(ep->process.get());
             idx.push_back(9);
         }
+        if (watch) watch->before = watch->sample().priv;
         auto child = ChildProcess::spawn(args, inherit, idx);
-        child.waitSuccess(180000);
+        if (watch) watch->wait(child, e);
+        else child.waitSuccess(180000);
         std::cout << "{\"type\":\"large_personal\",\"result\":" << readWholeFile(outFile)
                   << ",\"owner\":" << memJson(engineOwnerMemory(e))
-                  << ",\"host\":" << memJson(engineHostMemory(e)) << "}\n";
+                  << ",\"host\":" << memJson(watch ? watch->end : engineHostMemory(e));
+        if (watch) watch->write(std::cout);
+        std::cout << "}\n";
     }
 }
 
@@ -1513,12 +1559,13 @@ int wmain(int argc, wchar_t **argv) {
         }
         // Master:
         // <mode:resident|direct> <owner_or_host.exe> <base> <themes|-> <personal|-> <memory|-> <corpus> <counts_csv> <standby> <cold_runs> <warm_runs> <large_dir|->
+        const bool hostMemory = argc == 7 && std::wstring(argv[6]) == L"--host-memory";
         const bool startupOnly = argc == 8 && (std::wstring(argv[1]) == L"--perf03" || std::wstring(argv[1]) == L"--perf03-control");
 #ifdef HARUKOTO_PERF04_CLIENT
-        const bool largeOnly = argc == 6 && std::wstring(argv[1]) == L"--perf04";
+        const bool largeOnly = (argc == 6 || hostMemory) && std::wstring(argv[1]) == L"--perf04";
         require(largeOnly, "usage: --perf04 <owner> <base> <themes|-> <large_dir>");
 #else
-        const bool largeOnly = argc == 6 && std::wstring(argv[1]) == L"--large-only";
+        const bool largeOnly = (argc == 6 || hostMemory) && std::wstring(argv[1]) == L"--large-only";
 #endif
         require(startupOnly || largeOnly || argc == 13, "usage: <mode> <owner_or_host> <base> <themes|-> <personal|-> <memory|-> <corpus> <counts> <standby> <cold> <warm> <large_dir|->");
         Env e;
@@ -1560,7 +1607,7 @@ int wmain(int argc, wchar_t **argv) {
         }
 
         if (largeOnly) {
-            runLargePersonalSection(e, argv[5]);
+            runLargePersonalSection(e, argv[5], hostMemory);
             std::cout << "{\"type\":\"done\"}\n";
             return 0;
         }

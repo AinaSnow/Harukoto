@@ -1,8 +1,11 @@
 #include "../EngineWindows.h"
 #include "../EngineExecutor.h"
+#include "../EngineMemoryReclaimer.h"
+#include <atomic>
 #include <cassert>
 #include <future>
 #include <iostream>
+#include <thread>
 using namespace harukoto::engine;
 static bool writable(const std::filesystem::path &path) {
     const auto handle = CreateFileW(path.c_str(), GENERIC_WRITE, FILE_SHARE_READ, nullptr, OPEN_EXISTING, 0, nullptr);
@@ -322,12 +325,101 @@ static void lazyPhraseDigest(const std::filesystem::path &path) {
     assert(hashes==1 && memoryTimings.digestCount==2);
 #endif
 }
+// Keep a finalizer in flight while the caller fills the only remaining
+// slot. Events determine ordering; timeouts are deadlock guards only.
+static void boundedRetirement() {
+    static_assert(MemoryReclaimer::Capacity==2);
+    const auto guard=std::chrono::seconds(20);
+    const auto caller=std::this_thread::get_id();
+    std::promise<void> firstStarted, releaseFirst, secondStarted, releaseSecond, stopping;
+    auto firstGate=releaseFirst.get_future(), secondGate=releaseSecond.get_future();
+    std::atomic<int> finished{0};
+    auto queue=std::make_unique<MemoryReclaimer>();
+    using Item=std::shared_ptr<const void>;
+    Item first(&firstStarted,[&](const void *) {
+        assert(std::this_thread::get_id()!=caller);
+        firstStarted.set_value();
+        assert(firstGate.wait_for(guard)==std::future_status::ready);
+        ++finished;
+    });
+    Item second(&secondStarted,[&](const void *) {
+        secondStarted.set_value();
+        assert(secondGate.wait_for(guard)==std::future_status::ready);
+        ++finished;
+    });
+    Item overflow(&finished,[&](const void *) {
+        assert(std::this_thread::get_id()==caller);
+        ++finished;
+    });
+    assert(queue->tryRetire(first) && !first);
+    assert(firstStarted.get_future().wait_for(guard)==std::future_status::ready);
+    assert(queue->tryRetire(second) && !second);
+    assert(!queue->tryRetire(overflow) && overflow && overflow.use_count()==1);
+    overflow.reset(); // Saturation must permit synchronous release on the caller.
+    assert(finished==1);
+
+    auto shutdown=std::async(std::launch::async,[&,owner=std::move(queue)]() mutable {
+        stopping.set_value();
+        owner.reset();
+        return finished.load();
+    });
+    assert(stopping.get_future().wait_for(guard)==std::future_status::ready);
+    releaseFirst.set_value();
+    assert(secondStarted.get_future().wait_for(guard)==std::future_status::ready);
+    assert(shutdown.wait_for(std::chrono::seconds(0))!=std::future_status::ready);
+    releaseSecond.set_value();
+    assert(shutdown.wait_for(guard)==std::future_status::ready && shutdown.get()==3);
+}
+
+// The queue holds retired objects, not additional queryable history. A reader
+// can keep an evicted view alive even after the mirror and worker shut down.
+static void historyChurn(const std::filesystem::path &path) {
+    std::shared_ptr<const MemoryView> pinned;
+    std::vector<std::weak_ptr<const MemoryView>> views;
+    std::vector<QuerySettings> states;
+    {
+        selection_memory::Store writer(path);
+        MemoryMirror mirror(path);
+        for(int i=0;i<10;++i) {
+            writer.record("ceshi",i ? "测乙" : "测甲",true);
+            writer.recordWord("ceshi","测试",true,500000+i);
+            assert(writer.flush());
+            QuerySettings q;
+            q.memory=true;
+            q.phrases=memoryDigest(writer.model());
+            q.words=memoryDigest(writer.words());
+            q.user=memoryDigest(writer.userWords());
+            auto view=mirror.match(q,100+i);
+            assert(view);
+            if(!i) pinned=view;
+            views.push_back(view);
+            states.push_back(q);
+        }
+        const auto counts=mirror.stats();
+        assert(counts.queued+counts.synchronous==5 && counts.queued>0);
+        for(size_t i=5;i<10;++i) {
+            const auto view=mirror.match(states[i],200+i);
+            assert(view && view==views[i].lock());
+        }
+        assert(mirror.stats().reloads==0);
+        assert(!mirror.match(states[4],300) && !mirror.match(states[0],301));
+        assert(mirror.stats().reloads==1 && mirror.stats().behind==2);
+        assert(mirror.match(states.back(),302));
+    }
+    for(size_t i=1;i<views.size();++i) assert(views[i].expired());
+    assert(pinned->matches(states.front()) && pinned->phrases.recall("ceshi",true).at(0)=="测甲");
+    assert(pinned->personal(true,500000));
+    pinned.reset();
+    assert(views.front().expired());
+}
 int main(int argc,char **argv) {
     try {
         assert(argc==5);
         const auto first=std::filesystem::u8path(argv[1]), second=std::filesystem::u8path(argv[2]);
         const auto theme=std::filesystem::u8path(argv[3]), personal=std::filesystem::u8path(argv[4]);
         lazyPhraseDigest(personal.parent_path()/"perf04-lazy.tsv");
+        boundedRetirement();
+        historyChurn(personal.parent_path()/"perf04-churn.tsv");
         std::weak_ptr<const WindowsDictionary> weak;
         ServerConnection::Ticket retained;
         {

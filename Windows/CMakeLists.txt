@@ -545,7 +545,7 @@ if(BUILD_TESTING)
                     set_tests_properties(engine_windows_full PROPERTIES TIMEOUT 180)
                     add_test(NAME perf04_first_key_profile COMMAND "${Python3_EXECUTABLE}" -X utf8 "${CMAKE_CURRENT_SOURCE_DIR}/../scripts/benchmark-cn02.py"
                         --benchmark $<TARGET_FILE:harukoto_perf04_benchmark> --engine $<TARGET_FILE:harukoto_engine_owner_test>
-                        --lexicon "${MEOWPUUT_LEXICON_DIR}" --perf04 --no-themes --large-entries 500)
+                        --lexicon "${MEOWPUUT_LEXICON_DIR}" --perf04 --host-memory --no-themes --large-entries 500)
                     set_tests_properties(perf04_first_key_profile PROPERTIES TIMEOUT 180)
                     add_test(NAME engine_tsf_full COMMAND "${Python3_EXECUTABLE}" -X utf8 "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_engine_tsf.py" $<TARGET_FILE:harukoto_engine_tsf_test> $<TARGET_FILE:harukoto_engine_host> "${MEOWPUUT_LEXICON_DIR}" "${HARUKOTO_PWSH}" $<TARGET_FILE:harukoto_engine_owner_test>)
                     set_tests_properties(engine_tsf_full PROPERTIES TIMEOUT 3600)

@@ -256,6 +256,20 @@ def validate_profile(rows, stats):
         raise ValueError('PERF-04 首键耗时与统计不符')
 
 
+def host_memory_summary(event):
+    data = event.get('host_memory')
+    fields = {'interval_ms', 'samples', 'before_bytes', 'sampled_peak_bytes', 'end_bytes', 'idle_ms', 'idle_bytes'}
+    if not isinstance(data, dict) or set(data) != fields or any(type(v) is not int or v <= 0 for v in data.values()):
+        raise ValueError('宿主私有内存采样数据无效')
+    before, peak, end, idle = (data[k + '_bytes'] for k in ('before', 'sampled_peak', 'end', 'idle'))
+    if data['samples'] < 3 or peak < max(before, end) or event['host']['private'] != end:
+        raise ValueError('宿主私有内存采样不足或与端点不符')
+    # Idle is a separate observation, not part of the sampled maximum.
+    return dict(interval_ms=data['interval_ms'], samples=data['samples'], idle_ms=data['idle_ms'],
+                before_mib=mib(before), sampled_peak_mib=mib(peak), end_mib=mib(end), idle_mib=mib(idle),
+                peak_growth_mib=mib(peak - before), idle_growth_mib=mib(idle - before))
+
+
 def profile_summary(rows):
     evictions = [r['evict_ms'] for r in rows if r['evict_count']]
     return dict(n=len(rows),
@@ -387,8 +401,11 @@ def file_hashes():
 
 
 def run(benchmark_exe, engine_exe, lexicon_dir, *, mode='resident', counts=(1, 2, 4, 8), standby=4,
-        cold=5, warm=10, corpus_limit=None, themes=True, large_entries=5000, large_only=False, perf04=False):
+        cold=5, warm=10, corpus_limit=None, themes=True, large_entries=5000, large_only=False, perf04=False,
+        host_memory=False):
     large_only = large_only or perf04
+    if host_memory and not large_only:
+        raise ValueError('--host-memory 仅用于 --large-only 或 --perf04')
     if large_only and (mode != 'resident' or large_entries <= 0):
         raise ValueError('大个人表专项需要 resident 模式及正数 --large-entries')
     benchmark_exe = Path(benchmark_exe).resolve()
@@ -424,6 +441,13 @@ def run(benchmark_exe, engine_exe, lexicon_dir, *, mode='resident', counts=(1, 2
         if large_only:
             cmd = [str(benchmark_exe), '--perf04' if perf04 else '--large-only', str(engine_exe),
                    str(base), str(themes_dir) if themes else '-', str(large_dir)]
+        if host_memory:
+            cmd.append('--host-memory')
+            # For paired runs the owner and host may come from a different build
+            # than the benchmark. Source hashes alone cannot identify that host.
+            host = engine_exe.with_name('harukoto_perf04_host.exe' if perf04 else 'harukoto_engine_host.exe')
+            binaries = {'benchmark': benchmark_exe, 'owner': engine_exe, 'host': host}
+            binary_hashes = {k: hashlib.sha256(path.read_bytes()).hexdigest() for k, path in binaries.items()}
         proc = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', timeout=1800)
         if proc.returncode != 0:
             raise RuntimeError(f'cn02 benchmark exited {proc.returncode}:\nSTDOUT:\n{proc.stdout[-2000:]}\nSTDERR:\n{proc.stderr[-3000:]}')
@@ -435,16 +459,22 @@ def run(benchmark_exe, engine_exe, lexicon_dir, *, mode='resident', counts=(1, 2
             by = {'large_personal': events[:2]}
             validate_large(by, perf04)
             summary = {'large_personal': summarize(by)['large_personal']}
+            engine_event = next(ev for ev in events[:2] if ev['result']['mode'] == 'engine')
             if perf04:
-                result = next(ev['result'] for ev in events[:2] if ev['result']['mode'] == 'engine')
-                summary['perf04'] = profile_summary(result['perf04'])
+                summary['perf04'] = profile_summary(engine_event['result']['perf04'])
+            config = dict(themes=themes, large=large_meta)
+            if host_memory:
+                if any(hashlib.sha256(path.read_bytes()).hexdigest() != binary_hashes[k] for k, path in binaries.items()):
+                    raise ValueError('内存采样期间测试程序发生变化')
+                config['binary_sha256'] = binary_hashes
+                summary['host_memory'] = host_memory_summary(engine_event)
             hashes = file_hashes()
             for rel in ('Windows/EngineMemory.h', 'Windows/EngineHost.cpp', 'Windows/EngineTrace.h',
                         'Windows/tests/Perf04ClientProfile.h', 'Windows/tests/Perf04HostProfile.h'):
                 hashes[rel] = hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
             return dict(format=1, step='PERF-04b' if perf04 else 'PERF-04b-control', mode=mode,
                         timestamp=time.strftime('%Y-%m-%dT%H:%M:%S%z'), git=git_info(), hashes=hashes,
-                        config=dict(themes=themes, large=large_meta), summary=summary, events=events)
+                        config=config, summary=summary, events=events)
         by = validate(events, mode, counts, standby, cold, warm, keys_expected, len(rows), has_large=(large_entries > 0))
         return dict(
             format=1,
@@ -477,6 +507,7 @@ def main():
     group = p.add_mutually_exclusive_group()
     group.add_argument('--large-only', action='store_true', help='只测大个人表（普通 CN-02 对照组）')
     group.add_argument('--perf04', action='store_true', help='只测大个人表首键分段（传 harukoto_perf04_benchmark.exe）')
+    p.add_argument('--host-memory', action='store_true', help='配合 --large-only 或 --perf04 采样宿主私有内存')
     p.add_argument('--output', type=Path, default=None)
     args = p.parse_args()
 
@@ -485,7 +516,7 @@ def main():
         mode=args.mode, counts=tuple(args.counts), standby=args.standby,
         cold=args.cold, warm=args.warm, corpus_limit=args.corpus_limit,
         themes=not args.no_themes, large_entries=args.large_entries,
-        large_only=args.large_only, perf04=args.perf04,
+        large_only=args.large_only, perf04=args.perf04, host_memory=args.host_memory,
     )
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)

@@ -1,6 +1,7 @@
 #pragma once
 #include "BaseDictionaryFiles.h"
 #include "EngineMessages.h"
+#include "EngineMemoryReclaimer.h"
 #include "SelectionMemory.h"
 #include "../Core/MeowpuutCore.h"
 #ifdef HARUKOTO_MEMORY_TIMING
@@ -166,7 +167,22 @@ class MemoryMirror {
     // it has already written what the choice taught.
     std::deque<std::shared_ptr<const MemoryView>> history_;
     uint64_t reloaded_ = 0;
-    struct Stats { uint64_t refreshes = 0, reloads = 0, behind = 0; } stats_;
+    struct Stats { uint64_t refreshes = 0, reloads = 0, behind = 0, queued = 0, synchronous = 0; } stats_;
+    MemoryReclaimer reclaimer_;
+
+    // At most one eviction per match: the second refresh, if any, starts
+    // with no current view. A full queue leaves this reference on the
+    // producer's stack, not in the queue. Release it after the mirror lock
+    // even on early returns or exceptions.
+    struct Fallback {
+        std::shared_ptr<const void> view;
+        ~Fallback() {
+            if (view) {
+                HARUKOTO_MEMORY_STAGE(evict, 0);
+                view.reset();
+            }
+        }
+    };
     static std::filesystem::path sibling(const std::filesystem::path &path, const wchar_t *suffix) {
         auto name = path.stem(); name += suffix; name += path.extension();
         return path.parent_path() / name;
@@ -178,7 +194,7 @@ class MemoryMirror {
         std::fill(std::begin(seen_), std::end(seen_), 0);
     }
     // Reads what changed (read-only) and publishes a new view when needed.
-    void refresh() {
+    void refresh(Fallback &fallback) {
         ++stats_.refreshes;
         {
             HARUKOTO_MEMORY_STAGE(refresh, 1);
@@ -190,10 +206,14 @@ class MemoryMirror {
                                                 phrases_->model(), words_->model(), user_->model());
         if (view_) {
             history_.push_front(view_);
-            while (history_.size() > 4) {
-                // Includes synchronous destruction only if this was the last owner.
+            if (history_.size() > 4) {
+                // Measure query-side work only: pop, submit (including lazy
+                // startup), and any synchronous release in ~Fallback.
                 HARUKOTO_MEMORY_STAGE(evict, 1);
+                fallback.view = std::move(history_.back());
                 history_.pop_back();
+                if (reclaimer_.tryRetire(fallback.view)) ++stats_.queued;
+                else ++stats_.synchronous;
             }
         }
         view_ = std::move(view);
@@ -207,16 +227,17 @@ public:
     // The view whose models equal the client's, or null when the engine
     // cannot reach that state now ("behind").
     std::shared_ptr<const MemoryView> match(const QuerySettings &q, uint64_t now) {
+        Fallback fallback; // Destruction order matters: unlock before release.
         std::lock_guard<std::mutex> lock(mutex_);
         if (view_ && view_->matches(q)) return view_;
-        refresh();
+        refresh(fallback);
         if (view_->matches(q)) return view_;
         for (const auto &earlier : history_) if (earlier->matches(q)) return earlier;
         // A rewritten file of unchanged length, or an engine ahead of a client
         // that has not looked yet: re-read everything, at most once a second.
         if (!reloaded_ || now - reloaded_ >= 1000) {
             reloaded_ = now; ++stats_.reloads;
-            open(); view_.reset(); refresh();
+            open(); view_.reset(); refresh(fallback);
             if (view_->matches(q)) return view_;
         }
         ++stats_.behind;
