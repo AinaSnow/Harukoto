@@ -39,7 +39,7 @@ Windows 中文拼音输入法，带日语辅助输入和游戏主题词库（FF1
 
 当前试用版为 0.4.4-alpha.37，尚无正式版。日常中文输入与独立引擎已进入实机验收。开发版已修复移动键与 Shift 组合时可能误切中英文的问题，尚未打包，Apex 滑铲仍待实机验证。
 
-[性能专项](docs/PERFORMANCE_PLAN.md)已测量候选窗离屏绘制和冷启动耗时，并在开发版减少词频变更后的引擎刷新开销。真实应用中的首键响应仍待验证。后续中文体验、Beta 与日语扩展安排见[开发计划](docs/DEVELOPMENT_PLAN.md)，验证进度见[开发状态](docs/DEVELOPMENT_STATUS.md)。
+[性能专项](docs/PERFORMANCE_PLAN.md)已测量候选窗离屏绘制和冷启动耗时，开发版在常驻引擎基准中缩短了学习后的首键耗时。真实应用中的首键响应仍待验证。后续中文体验、Beta 与日语扩展安排见[开发计划](docs/DEVELOPMENT_PLAN.md)，验证进度见[开发状态](docs/DEVELOPMENT_STATUS.md)。
 
 | 平台 | 状态 |
 | --- | --- |

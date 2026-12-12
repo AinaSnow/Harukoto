@@ -2,6 +2,7 @@
 #include <windows.h>
 #include <algorithm>
 #include <atomic>
+#include <charconv>
 #include <cmath>
 #include <cstdint>
 #include <cstring>
@@ -376,14 +377,32 @@ public:
     }
     // WIN-03 step 6b: the exact internal state, weights as bit patterns.
     std::string state() const {
-        std::string out = "words " + std::to_string(clock_) + ' ' + std::to_string(latest_) + ' ' + std::to_string(entries_) + '\n';
+        // PERF-04c: write the same decimal ASCII directly into one string.
+        // Reserve for typical rows; longer UTF-8 fields can grow it normally.
+        std::string out;
+        if (entries_) out.reserve(64 + entries_ * 56);
+        const auto number = [&out](auto value, char separator) {
+            char digits[20]; // Enough for any signed or unsigned 64-bit decimal.
+            const auto end = std::to_chars(digits, digits + sizeof(digits), value).ptr;
+            out.append(digits, end);
+            out += separator;
+        };
+        out += "words ";
+        number(clock_, ' ');
+        number(latest_, ' ');
+        number(entries_, '\n');
         for (const auto &group : readings_)
             for (const auto &text : group.second) {
                 uint64_t bits = 0;
                 static_assert(sizeof(bits) == sizeof(text.second.weight), "double layout");
                 std::memcpy(&bits, &text.second.weight, sizeof(bits));
-                out += group.first + '\t' + text.first + '\t' + std::to_string(bits) + '\t' + std::to_string(text.second.hour) +
-                    '\t' + std::to_string(text.second.order) + '\n';
+                out += group.first;
+                out += '\t';
+                out += text.first;
+                out += '\t';
+                number(bits, '\t');
+                number(text.second.hour, '\t');
+                number(text.second.order, '\n');
             }
         return out;
     }

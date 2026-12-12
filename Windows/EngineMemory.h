@@ -87,7 +87,26 @@ class MemoryView {
         }
         return state;
     }
-    std::shared_ptr<const Snapshot<selection_memory::Model>> phrases_;
+    // TSF normally sends its recall instead of a phrase digest. Only an
+    // explicit digest request needs the hash, even for a historical view.
+    // Cache it once on the shared phrase snapshot, not on each view.
+    struct PhraseSnapshot {
+        selection_memory::Model model;
+        mutable std::once_flag once;
+        mutable std::string digest;
+        explicit PhraseSnapshot(const selection_memory::Model &source) {
+            HARUKOTO_MEMORY_STAGE(copy, 1);
+            model = source;
+        }
+        const std::string &hash() const {
+            std::call_once(once, [this] {
+                HARUKOTO_MEMORY_STAGE(digest, 1);
+                digest = memoryDigest(model);
+            });
+            return digest;
+        }
+    };
+    std::shared_ptr<const PhraseSnapshot> phrases_;
     std::shared_ptr<const Snapshot<selection_memory::WordModel>> words_;
     std::shared_ptr<const Snapshot<selection_memory::UserWordModel>> user_;
     // Only the word and user snapshots affect buildPersonal. Share the
@@ -101,14 +120,13 @@ public:
     const selection_memory::Model &phrases = phrases_->model;
     const selection_memory::WordModel &words = words_->model;
     const selection_memory::UserWordModel &user = user_->model;
-    const std::string &phrasesDigest = phrases_->digest;
     const std::string &wordsDigest = words_->digest;
     const std::string &userDigest = user_->digest;
 
     MemoryView(const MemoryView *previous, const uint64_t (&seen)[3], const uint64_t (&now)[3],
                const selection_memory::Model &p, const selection_memory::WordModel &w,
                const selection_memory::UserWordModel &u)
-        : phrases_(previous && seen[0] == now[0] ? previous->phrases_ : snapshot(p)),
+        : phrases_(previous && seen[0] == now[0] ? previous->phrases_ : std::make_shared<const PhraseSnapshot>(p)),
           words_(previous && seen[1] == now[1] ? previous->words_ : snapshot(w)),
           user_(previous && seen[2] == now[2] ? previous->user_ : snapshot(u)),
           tables_(previous && words_ == previous->words_ && user_ == previous->user_
@@ -117,8 +135,10 @@ public:
     MemoryView &operator=(const MemoryView &) = delete;
 
     bool matches(const QuerySettings &q) const {
-        // Step 6d: an empty phrases digest means the client sent its recall.
-        return q.user == userDigest && (!q.memory || ((q.phrases.empty() || q.phrases == phrasesDigest) && q.words == wordsDigest));
+        if (q.user != userDigest) return false;
+        if (!q.memory) return true;
+        if (q.words != wordsDigest) return false;
+        return q.phrases.empty() || q.phrases == phrases_->hash();
     }
     PersonalTable personal(bool memory, int64_t hour) const {
         std::lock_guard<std::mutex> lock(tables_->mutex);

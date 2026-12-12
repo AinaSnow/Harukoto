@@ -66,6 +66,31 @@ static void model() {
     assert(damaged.recall("ni", true) == Texts{"你"} && damaged.recall("ni", false) == Texts{"妳"} && damaged.size() == 2);
 }
 
+// Golden bytes from the original WIN-03 serializer, shared by TSF and host.
+// Entries sort by reading/script then UTF-8 text, not by insertion order.
+static void wordState() {
+    WordModel m;
+    assert(m.state() == "words 0 0 0\n");
+    assert(m.restore("shi", "試", false, 20.0, 480001));
+    assert(m.restore("shi", "是", true, 0.05, 480000));
+    assert(m.restore("shi", "式", true, 1.25, 480000));
+    assert(m.select("ai", "爱", true, 1));
+    assert(m.state() ==
+        "words 4 480001 4\n"
+        "ai\ts\t爱\t4607182418800017408\t1\t4\n"
+        "shi\ts\t式\t4608308318706860032\t480000\t3\n"
+        "shi\ts\t是\t4587366580439587226\t480000\t2\n"
+        "shi\tt\t試\t4626322717216342016\t480001\t1\n");
+    assert(m.forget("shi", "是", true, INT64_MAX));
+    assert(m.state() ==
+        "words 4 9223372036854775807 3\n"
+        "ai\ts\t爱\t4607182418800017408\t1\t4\n"
+        "shi\ts\t式\t4608308318706860032\t480000\t3\n"
+        "shi\tt\t試\t4626322717216342016\t480001\t1\n");
+    m.clear();
+    assert(m.state() == "words 0 0 0\n");
+}
+
 // CN-06c word weights: growth, cap, correction, decay, bounds and rows.
 static void words() {
     constexpr int64_t hour = 480000; // Any hour since 1970.
@@ -506,7 +531,7 @@ static void forgetting(const std::filesystem::path &folder) {
 
 int wmain(int argc, wchar_t **argv) {
     assert(argc == 2);
-    model(); words(); candidates(); preference();
+    model(); wordState(); words(); candidates(); preference();
     const auto folder = std::filesystem::path(argv[1]) / (L"selection-memory-" + std::to_wstring(GetCurrentProcessId()));
     std::filesystem::create_directories(folder);
     store(folder);

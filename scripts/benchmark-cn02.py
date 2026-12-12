@@ -234,8 +234,12 @@ def validate_profile(rows, stats):
     for r in rows:
         if not isinstance(r, dict) or set(r) != fields or not all(finite(x) for x in r.values()):
             raise ValueError('PERF-04 样本字段或耗时无效')
-        if any(type(r[k]) is not int for k in COUNTERS) or r['copy_count'] != r['digest_count']:
+        if any(type(r[k]) is not int for k in COUNTERS):
             raise ValueError('PERF-04 计数不符')
+        # Each warm learn+flush changes phrases and words, not the user table.
+        # TSF supplies recall: only words need hashing (both on the eager baseline).
+        if (r['refresh_count'], r['copy_count'], r['personal_count']) != (1, 2, 1):
+            raise ValueError('PERF-04 学习刷新、模型复制或个人表构建计数不符')
         if r['evict_count'] > r['refresh_count'] or (not r['evict_count'] and r['evict_ms']):
             raise ValueError('PERF-04 历史视图淘汰计数不符')
         # Intervals are nested, not additive. Allow rounding of serialized ms.
@@ -246,8 +250,8 @@ def validate_profile(rows, stats):
                                  ('match', ('refresh', 'copy', 'digest', 'evict'))):
             if sum(r[k + '_ms'] for k in children) > r[parent + '_ms'] + 0.00001:
                 raise ValueError(f'PERF-04 分段超出 {parent}')
-    if not any(r['refresh_count'] and r['personal_count'] for r in rows):
-        raise ValueError('PERF-04 未触发学习刷新和个人表构建')
+    if {r['digest_count'] for r in rows} not in ({1}, {2}):
+        raise ValueError('PERF-04 摘要计数应整组为 1（按需）或 2（基线）')
     if abs(statistics.median(r['total_ms'] for r in rows) - stats['median']) > 0.0001:
         raise ValueError('PERF-04 首键耗时与统计不符')
 

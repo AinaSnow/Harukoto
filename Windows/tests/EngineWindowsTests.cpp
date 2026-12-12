@@ -242,11 +242,92 @@ static void learningRefresh(std::shared_ptr<const WindowsDictionary> dictionary,
     assert(fallback.behind && fallback.words.empty());
     assert(!page(empty).behind && a->phrases.recall("ceshi",true).at(0)=="测甲");
 }
+// A TSF normally supplies recall, not a phrase digest. A later explicit
+// request must still see the historical phrase snapshot, even across a
+// word-only revision and simultaneous first readers of that snapshot.
+static void lazyPhraseDigest(const std::filesystem::path &path) {
+    selection_memory::Store writer(path);
+    MemoryMirror mirror(path);
+    auto recall=[&] {
+        QuerySettings q;
+        q.memory=true;
+        q.user=memoryDigest(writer.userWords());
+        q.words=memoryDigest(writer.words());
+        q.remembered=writer.recall("ceshi",true);
+        return q;
+    };
+#ifdef HARUKOTO_MEMORY_TIMING
+    memoryTimings={};
+#endif
+    assert(mirror.match(recall(),1));
+#ifdef HARUKOTO_MEMORY_TIMING
+    assert(memoryTimings.copyCount==3 && memoryTimings.digestCount==2);
+    memoryTimings={};
+#endif
+    writer.record("ceshi","测甲",true);
+    writer.recordWord("ceshi","测试",true,500000);
+    assert(writer.flush());
+    auto first=recall();
+    const auto a=mirror.match(first,2);
+    assert(a && a->phrases.recall("ceshi",true)==first.remembered);
+    first.phrases=memoryDigest(writer.model());
+    first.remembered.clear();
+#ifdef HARUKOTO_MEMORY_TIMING
+    assert(memoryTimings.copyCount==2 && memoryTimings.digestCount==1);
+    memoryTimings={};
+#endif
+    writer.recordWord("ceshi","测试",true,500001);
+    assert(writer.flush());
+    auto second=recall();
+    const auto b=mirror.match(second,3);
+    assert(b && b!=a && &a->phrases==&b->phrases && !b->matches(first));
+    second.phrases=first.phrases;
+    second.remembered.clear();
+    writer.record("ceshi","测乙",true);
+    writer.recordWord("ceshi","测试",true,500002);
+    assert(writer.flush());
+    const auto current=mirror.match(recall(),4);
+    assert(current && current!=b && !current->matches(second));
+#ifdef HARUKOTO_MEMORY_TIMING
+    assert(memoryTimings.copyCount==3 && memoryTimings.digestCount==2);
+    memoryTimings={};
+#endif
+    std::promise<void> start;
+    auto gate=start.get_future().share();
+    std::vector<std::future<uint64_t>> readers;
+    for(int i=0;i<4;++i) {
+        readers.push_back(std::async(std::launch::async,[&,gate,i]() -> uint64_t {
+#ifdef HARUKOTO_MEMORY_TIMING
+            memoryTimings={};
+#endif
+            gate.wait();
+            assert(i%2 ? a->matches(first) : b->matches(second));
+#ifdef HARUKOTO_MEMORY_TIMING
+            return memoryTimings.digestCount;
+#else
+            return 0;
+#endif
+        }));
+    }
+    start.set_value();
+    uint64_t hashes=0;
+    for(auto &reader:readers) hashes+=reader.get();
+    assert(mirror.match(first,5)==a && mirror.match(second,6)==b);
+    auto wrong=second;
+    wrong.phrases=memoryDigest(writer.model());
+    assert(!b->matches(wrong) && !mirror.match(wrong,7));
+    assert(mirror.stats().reloads==1 && mirror.stats().behind==1);
+#ifdef HARUKOTO_MEMORY_TIMING
+    // A full reopen for the unknown state hashes only current words/user.
+    assert(hashes==1 && memoryTimings.digestCount==2);
+#endif
+}
 int main(int argc,char **argv) {
     try {
         assert(argc==5);
         const auto first=std::filesystem::u8path(argv[1]), second=std::filesystem::u8path(argv[2]);
         const auto theme=std::filesystem::u8path(argv[3]), personal=std::filesystem::u8path(argv[4]);
+        lazyPhraseDigest(personal.parent_path()/"perf04-lazy.tsv");
         std::weak_ptr<const WindowsDictionary> weak;
         ServerConnection::Ticket retained;
         {
