@@ -80,6 +80,60 @@ static void verifyLongCandidateList() {
     mpn_lexicon_destroy(lexicon);
 }
 
+static void verifyThemePromotion() {
+    auto *lexicon = makeLexicon("MEOWPUUT-PINYIN-1\n"
+        "zhanshi\tzhan4shi4\t戰士\t战士\t5735\n"
+        "zhanshi\tzhan3shi4\t展示\t展示\t5389\n"
+        "zhanshi\tzhan4shi2\t暫時\t暂时\t5154\n"
+        "zhanshi\tzhan4shi4\t戰事\t战事\t4418\n"
+        "zhanshi\tzhan4shi3\t戰史\t战史\t3357\n");
+    auto *session = mpn_session_create(lexicon);
+    assert(session);
+    for (bool simplified : {false, true}) {
+        mpn_clear(session);
+        mpn_set_simplified(session, simplified);
+        type(session, "zhanshi");
+        const std::string first = simplified ? "战士" : "戰士", late = simplified ? "战史" : "戰史";
+        const auto lookup = [&](const std::string &) {
+            return ChineseEvidence{{first, 5735}, {"展示", 5389}, {simplified ? "暂时" : "暫時", 5154},
+                                   {simplified ? "战事" : "戰事", 4418}, {late, 3357}};
+        };
+        std::vector<JapaneseWord> rows{
+            {"zhanshi", "戦士", 6000, "せんし", "pinyin", "战士"},
+            {"zhanshi", "ウォリアー", 4000, "うぉりあー", "pinyin", "战士"}
+        };
+        // Same Japanese spelling/reading slots, only the Chinese-name pass differs.
+        const auto before = windowsCandidates(session, rows, lookup, false);
+        for (auto &row : rows) row.theme = true;
+        const auto after = windowsCandidates(session, rows, lookup, false);
+        assert(before.size() == after.size() && before.front().text == first && before.front().coreIndex);
+        for (size_t i = 0; i < before.size(); ++i) {
+            assert(before[i].text == after[i].text && before[i].annotation == after[i].annotation);
+            assert(before[i].coreIndex == after[i].coreIndex && before[i].japanese == after[i].japanese);
+        }
+        // Repeated aliases of a late match still share one promotion slot.
+        for (auto &row : rows) row.chinese = "战史";
+        const auto promoted = windowsCandidates(session, rows, lookup, false);
+        assert(promoted.size() == before.size() && promoted.size() >= 7 && promoted[0].text == first);
+        assert(promoted[4].text == late && promoted[4].coreIndex && promoted[5].text == "戦士" && promoted[6].text == "せんし");
+        assert(mpn_candidate_consumed(session, *promoted[4].coreIndex) == 7);
+        assert(std::count_if(promoted.begin(), promoted.end(), [&](const auto &c) { return c.text == late; }) == 1);
+        // Multiple distinct names retain the shared slot and same-text
+        // annotations. A new primary must not consume another direct slot.
+        rows.front().chinese = "展市";
+        rows.back() = {"zhanshi", "展示", 5000, "てんじ", "pinyin", "展示", true};
+        const auto multiple = windowsCandidates(session, rows, lookup, false);
+        assert(multiple.size() >= 7 && multiple[3].annotation == "主题词库 · 中文");
+        assert(std::count_if(multiple.begin(), multiple.begin() + 7, [](const auto &c) { return c.directJapanese; }) == 3);
+        assert(std::count_if(multiple.begin(), multiple.end(), [](const auto &c) { return c.text == "展示"; }) == 2);
+        const auto locked = windowsCandidates(session, rows, lookup, true);
+        assert(locked.front().text == first && std::none_of(locked.begin(), locked.end(), [](const auto &c) { return c.japanese; }));
+        assert(mpn_choose(session, *promoted[4].coreIndex) && std::string(mpn_committed(session)) == late && !*mpn_input(session));
+    }
+    mpn_session_destroy(session);
+    mpn_lexicon_destroy(lexicon);
+}
+
 static void verifySameTextDifferentConsumption() {
     const std::string data = "MEOWPUUT-PINYIN-1\n"
         "hao\thao3\t好\t好\t15000\n"
@@ -101,6 +155,13 @@ static void verifySameTextDifferentConsumption() {
         }
     }
     assert(consumed == (std::set<size_t>{5, 7}));
+    const std::vector<JapaneseWord> theme{{"nihaoni", "挨拶", 9000, "あいさつ", "pinyin", "你好", true}};
+    const auto themed = windowsCandidates(session, theme, [](const std::string &) { return ChineseEvidence{}; }, false);
+    for (const auto &candidate : choices) if (candidate.text == "你好" && candidate.coreIndex) {
+        assert(std::count_if(themed.begin(), themed.end(), [&](const auto &other) {
+            return other.text == candidate.text && other.coreIndex == candidate.coreIndex;
+        }) == 1);
+    }
     assert(partial && mpn_choose(session, *partial));
     assert(std::strcmp(mpn_committed(session), "你好") == 0);
     assert(std::strcmp(mpn_input(session), "ni") == 0);
@@ -1171,6 +1232,7 @@ int main(int argc, char **argv) {
     assert((pinyinEvidenceReadings("lu'e") == std::vector<std::string>{"lue"}));
     assert((pinyinEvidenceReadings("nu'e") == std::vector<std::string>{"nue"}));
     verifyLongCandidateList();
+    verifyThemePromotion();
     verifySameTextDifferentConsumption();
     if (argc > 1) verifyRealLexicon(argv[1]);
     if (argc > 2) verifyRealBridge(argv[1], argv[2]);

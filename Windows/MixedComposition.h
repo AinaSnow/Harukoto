@@ -337,6 +337,7 @@ std::vector<WindowsCandidate> windowsCandidates(MPNSession *session, const std::
     if (choices.empty()) append(input, {}, false);
     auto result = interleaveCandidates(std::move(choices));
     std::vector<WindowsCandidate> names;
+    std::optional<size_t> existingRank;
     std::set<std::string> included;
     for (const auto &word : dictionary) {
         if (!word.theme || word.reading != input || word.chinese.empty()) continue;
@@ -348,6 +349,7 @@ std::vector<WindowsCandidate> windowsCandidates(MPNSession *session, const std::
         // A theme name can already exist as a low-ranked composed path.
         // Promote that selection too, retaining its native consumption index.
         if (existing != result.end()) {
+            if (names.empty()) existingRank = static_cast<size_t>(existing - result.begin());
             auto promoted = *existing;
             promoted.strong = true;
             names.push_back(std::move(promoted));
@@ -357,7 +359,10 @@ std::vector<WindowsCandidate> windowsCandidates(MPNSession *session, const std::
     if (!names.empty()) {
         // Keep ordinary high-confidence Chinese first. A recorded theme name
         // precedes speculative spelling paths, with room for the Japanese pair.
-        auto position = std::find_if(result.begin(), result.end(), [&](const auto &c) {
+        // A single distinct Chinese name may move up, never down. Multiple
+        // names share a promotion slot and keep the existing page allocation.
+        const auto limit = names.size() == 1 && existingRank ? result.begin() + *existingRank : result.end();
+        auto position = std::find_if(result.begin(), limit, [&](const auto &c) {
             if (c.japanese) return true;
             if (c.strong) return false;
             if (c.coreIndex) {

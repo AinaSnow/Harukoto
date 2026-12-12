@@ -1,0 +1,314 @@
+{
+  "format": 1,
+  "baseline": "a3ef546 with unchanged legacy evaluator behavior",
+  "prototype_patch_sha256": "6596da9f53fdf2ef196b64ac368f8c919a4283847653e4b84a1582b50583279e",
+  "prototype_legacy_probe_sha256": "703305e65f529bd396ac4012c67a344813b2761f7335d56ba725c52a41560ac0",
+  "broad_readings": {
+    "exact_overlap": 1717,
+    "multiple_theme_names": 1487,
+    "intersection": 48,
+    "additional_controls": 4
+  },
+  "broad_runs": {
+    "hans": {
+      "n": 3160,
+      "noName": 0,
+      "changed": 296,
+      "top": 240,
+      "restored": 240,
+      "fewerDirectTop7": 0,
+      "firstLowerVsOld": 0,
+      "firstLowerVsReference": 8,
+      "reorderVsReference": 0,
+      "multiCases": 1487,
+      "changedMulti": 0,
+      "changedSingle": 296,
+      "directListDrift": 0,
+      "multisetDrift": 0
+    },
+    "hant": {
+      "n": 3160,
+      "noName": 0,
+      "changed": 294,
+      "top": 236,
+      "restored": 236,
+      "fewerDirectTop7": 0,
+      "firstLowerVsOld": 0,
+      "firstLowerVsReference": 8,
+      "reorderVsReference": 0,
+      "multiCases": 1485,
+      "changedMulti": 0,
+      "changedSingle": 294,
+      "directListDrift": 0,
+      "multisetDrift": 0
+    }
+  },
+  "fixed_evaluations": {
+    "tuned": {
+      "compose": {
+        "paths_changed": 0,
+        "before": {
+          "samples": 40,
+          "reachable": 39,
+          "unreachable": [
+            "homo-02"
+          ],
+          "single_selection": 39,
+          "no_paging": 39,
+          "max_selections": 1,
+          "max_page_downs": 0
+        },
+        "after": {
+          "samples": 40,
+          "reachable": 39,
+          "unreachable": [
+            "homo-02"
+          ],
+          "single_selection": 39,
+          "no_paging": 39,
+          "max_selections": 1,
+          "max_page_downs": 0
+        }
+      },
+      "hans-ff14-off": {
+        "candidate_rows_changed": 0,
+        "summary_before": {
+          "samples": 44,
+          "first": 44,
+          "top7": 44,
+          "missing": 0
+        },
+        "summary_after": {
+          "samples": 44,
+          "first": 44,
+          "top7": 44,
+          "missing": 0
+        },
+        "common_before": {
+          "samples": 44,
+          "first": 44,
+          "top7": 44,
+          "missing": 0
+        },
+        "common_after": {
+          "samples": 44,
+          "first": 44,
+          "top7": 44,
+          "missing": 0
+        }
+      },
+      "hant-ff14-off": {
+        "candidate_rows_changed": 0,
+        "summary_before": {
+          "samples": 44,
+          "first": 42,
+          "top7": 44,
+          "missing": 0
+        },
+        "summary_after": {
+          "samples": 44,
+          "first": 42,
+          "top7": 44,
+          "missing": 0
+        },
+        "common_before": {
+          "samples": 44,
+          "first": 42,
+          "top7": 44,
+          "missing": 0
+        },
+        "common_after": {
+          "samples": 44,
+          "first": 42,
+          "top7": 44,
+          "missing": 0
+        }
+      },
+      "hans-ff14-on": {
+        "candidate_rows_changed": 0,
+        "summary_before": {
+          "samples": 48,
+          "first": 48,
+          "top7": 48,
+          "missing": 0
+        },
+        "summary_after": {
+          "samples": 48,
+          "first": 48,
+          "top7": 48,
+          "missing": 0
+        },
+        "common_before": {
+          "samples": 44,
+          "first": 44,
+          "top7": 44,
+          "missing": 0
+        },
+        "common_after": {
+          "samples": 44,
+          "first": 44,
+          "top7": 44,
+          "missing": 0
+        }
+      },
+      "hant-ff14-on": {
+        "candidate_rows_changed": 0,
+        "summary_before": {
+          "samples": 48,
+          "first": 46,
+          "top7": 48,
+          "missing": 0
+        },
+        "summary_after": {
+          "samples": 48,
+          "first": 46,
+          "top7": 48,
+          "missing": 0
+        },
+        "common_before": {
+          "samples": 44,
+          "first": 42,
+          "top7": 44,
+          "missing": 0
+        },
+        "common_after": {
+          "samples": 44,
+          "first": 42,
+          "top7": 44,
+          "missing": 0
+        }
+      }
+    },
+    "holdout": {
+      "compose": {
+        "paths_changed": 0,
+        "before": {
+          "samples": 72,
+          "reachable": 72,
+          "unreachable": [],
+          "single_selection": 64,
+          "no_paging": 65,
+          "max_selections": 4,
+          "max_page_downs": 5
+        },
+        "after": {
+          "samples": 72,
+          "reachable": 72,
+          "unreachable": [],
+          "single_selection": 64,
+          "no_paging": 65,
+          "max_selections": 4,
+          "max_page_downs": 5
+        }
+      },
+      "hans-ff14-off": {
+        "candidate_rows_changed": 0,
+        "summary_before": {
+          "samples": 72,
+          "first": 54,
+          "top7": 64,
+          "missing": 5
+        },
+        "summary_after": {
+          "samples": 72,
+          "first": 54,
+          "top7": 64,
+          "missing": 5
+        },
+        "common_before": {
+          "samples": 72,
+          "first": 54,
+          "top7": 64,
+          "missing": 5
+        },
+        "common_after": {
+          "samples": 72,
+          "first": 54,
+          "top7": 64,
+          "missing": 5
+        }
+      },
+      "hant-ff14-off": {
+        "candidate_rows_changed": 0,
+        "summary_before": {
+          "samples": 72,
+          "first": 54,
+          "top7": 64,
+          "missing": 5
+        },
+        "summary_after": {
+          "samples": 72,
+          "first": 54,
+          "top7": 64,
+          "missing": 5
+        },
+        "common_before": {
+          "samples": 72,
+          "first": 54,
+          "top7": 64,
+          "missing": 5
+        },
+        "common_after": {
+          "samples": 72,
+          "first": 54,
+          "top7": 64,
+          "missing": 5
+        }
+      },
+      "hans-ff14-on": {
+        "candidate_rows_changed": 0,
+        "summary_before": {
+          "samples": 76,
+          "first": 58,
+          "top7": 68,
+          "missing": 5
+        },
+        "summary_after": {
+          "samples": 76,
+          "first": 58,
+          "top7": 68,
+          "missing": 5
+        },
+        "common_before": {
+          "samples": 72,
+          "first": 54,
+          "top7": 64,
+          "missing": 5
+        },
+        "common_after": {
+          "samples": 72,
+          "first": 54,
+          "top7": 64,
+          "missing": 5
+        }
+      },
+      "hant-ff14-on": {
+        "candidate_rows_changed": 0,
+        "summary_before": {
+          "samples": 76,
+          "first": 57,
+          "top7": 67,
+          "missing": 6
+        },
+        "summary_after": {
+          "samples": 76,
+          "first": 57,
+          "top7": 67,
+          "missing": 6
+        },
+        "common_before": {
+          "samples": 72,
+          "first": 54,
+          "top7": 64,
+          "missing": 5
+        },
+        "common_after": {
+          "samples": 72,
+          "first": 54,
+          "top7": 64,
+          "missing": 5
+        }
+      }
+    }
+  }
+}
