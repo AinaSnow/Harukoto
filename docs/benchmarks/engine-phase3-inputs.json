@@ -1,0 +1,104 @@
+{
+  "format": 1,
+  "scope": "Phase 3, ordinary resident CN-02 and in-process controls",
+  "revision": "3883308e5876bd3606c4e38d7573e67ab1931fb8",
+  "tree": "920b94ab076916716115e865d2e85e5e1ebb0756",
+  "dirty": false,
+  "start": "2026-12-13T02:45:31+08:00",
+  "end": "2026-12-13T02:46:44+08:00",
+  "configuration": "Visual Studio 18 2026 x64 Release",
+  "target": "harukoto_engine_cn02_benchmark",
+  "lexicon": "Windows/compile-lexicon.py from the clean checkout",
+  "sha256": {
+    ".build/windows/msvc/Release/harukoto_engine_cn02_benchmark.exe": "41db2733f3416d7dd3531f4ab3920bf795b4bab54c8366ba0a2b5fdb4e7be1f1",
+    ".build/windows/msvc/Release/harukoto_engine_owner_test.exe": "3c466a85fe499a24337ce6057a1e4d15d18b8209383315df729b09b05cc22ef7",
+    ".build/windows/msvc/Release/harukoto_engine_host.exe": "8bc427d5d0115e4ef08f6a01fd704422cf69e7efa198c98a38e744990cd26f84",
+    ".build/windows/ime/native-pinyin.tsv": "2ddbee63379ecb88c511693a17af46eee848f627901458990551f960eb5d9d09",
+    ".build/windows/ime/language-evidence.sqlite": "d825eb1c4ac55133e5ece68b00da2320275443e060755afb6351d39889fa4b7f",
+    ".build/windows/ime/japanese.tsv": "34c9274ad3d46364efd1ee804b1ff9c3648091c023c36c6e05e484eab41b653c",
+    ".build/windows/ime/japanese-conjugations.bin": "29cc5c3eac69a14e43f16e3a5a094fe69057d648c6c4ca688ec88d1cb844dbba",
+    "Resources/DictionaryPackages/ff14/full/manifest.json": "9d147a47468b2dde045d99d25b6e6e70b319cf86e2247c660b700abd2007af70",
+    "Resources/DictionaryPackages/ff14/full/ff14-words.txt": "dcfc1a8e3bf179c9db2950d7ed948e8973ffcf429876baad37a8db3d9de76ddc",
+    "scripts/benchmark-cn02.py": "faef3ed451d2dd0f1039b3a71e8b897d0131f7b8e604e47b51d3ba6d9f5e33d1",
+    "scripts/base_dictionary.py": "77db1c3b1655b43d0dc5226aaf2682006293742f964b96e9d1ae4d1f8003d95f",
+    "scripts/japanese_packages.py": "d998d769c62719e9ef7eb35ae56cbf99e5e75b611da85745aafe697b20191451",
+    "Windows/compile-lexicon.py": "c7953692cbeb297a3499e63caca90a06074dc648ccf3ad2bdf1b5d2f7b406cff",
+    "scripts/compile-native-lexicon.py": "175e06284e79c6be63c7f11850d33fe405fa4c8d342299cdf6216bab5c0c5c6b"
+  },
+  "preparation_sha256": "fcfd24e2e26dd9edec1d78f81834a37cec2b42e7280b4deecedb25db949bc460",
+  "machine": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu": "AMD Ryzen 7 5800X3D 8-Core Processor",
+    "logical_cpus": 16,
+    "physical_bytes": 68626546688,
+    "displays": [
+      {
+        "Name": "Parsec Virtual Display Adapter",
+        "CurrentRefreshRate": 144
+      },
+      {
+        "Name": "Virtual Desktop Monitor",
+        "CurrentRefreshRate": 165
+      },
+      {
+        "Name": "NVIDIA GeForce RTX 5060 Ti",
+        "CurrentRefreshRate": 165
+      }
+    ],
+    "power_guid": "381b4222-f694-41f0-9685-ff5bb260df2e",
+    "explorer": true,
+    "elevated": false
+  },
+  "msvc": "19.52.37029.0",
+  "reports": {
+    "base": {
+      "prepared_sha256": "cca4ae0e7a108f82115160e998ee0e7c04b610590f3d86a47a5e34d816e1f074",
+      "runner_sha256": "892280af427807f5e3f82b68b3834bb9fc0e991132da39ac1327b13d8aed7996",
+      "start": "2026-12-13T02:47:06+08:00",
+      "mode": "resident",
+      "timeout_native_seconds": 1800,
+      "control": "ordinary host, no profiling; default complete CN-02 corpus",
+      "end": "2026-12-13T02:48:27+08:00",
+      "seconds": 81.79,
+      "report_sha256": "63c2c0a42c64a7a586398d038ad68f388b12ec71e840204ae884e19eb0d6867c",
+      "observed": {
+        "live_ordinary_owner_host_hashes_verified": true,
+        "live_base_files_verified": true,
+        "themes": false
+      },
+      "isolated_temp_empty": true,
+      "test_key_absent": true
+    },
+    "ff14-050": {
+      "prepared_sha256": "cca4ae0e7a108f82115160e998ee0e7c04b610590f3d86a47a5e34d816e1f074",
+      "runner_sha256": "892280af427807f5e3f82b68b3834bb9fc0e991132da39ac1327b13d8aed7996",
+      "start": "2026-12-13T02:48:27+08:00",
+      "mode": "resident",
+      "timeout_native_seconds": 1800,
+      "control": "ordinary host, no profiling; default complete CN-02 corpus",
+      "end": "2026-12-13T02:51:25+08:00",
+      "seconds": 177.1,
+      "report_sha256": "e3ec7c76b17174eba75607bfc9296d51289ae3dbd323ad2203b86fec51fd6bd8",
+      "observed": {
+        "live_ordinary_owner_host_hashes_verified": true,
+        "live_base_files_verified": true,
+        "themes": true,
+        "enabled_snapshot_sha256": "5ef6c5ac2d7316348b020ffcb02709e1d8ad1c3d2018317371df7aece47a62ac",
+        "rows": 176400,
+        "version": "0.5.0"
+      },
+      "isolated_temp_empty": true,
+      "test_key_absent": true
+    }
+  },
+  "enabled_snapshot_sha256": "5ef6c5ac2d7316348b020ffcb02709e1d8ad1c3d2018317371df7aece47a62ac",
+  "verification_sha256": "4e83eee35b5243b97909d5a12873548162809897f20c5542a1d77d9a78d63058",
+  "notes": [
+    "Base, then FF14; full default workloads. Process cold starts, no OS cache flush.",
+    "Timing ends at candidate assembly, not TSF presentation or rendering.",
+    "Synthetic personal data only. FF14 adds three input items to the common corpus.",
+    "Memory totals in the key groups are private bytes at the held stage, not peaks.",
+    "Deep-page full-list hashes are checked as native 64-bit integers, not floating-point.",
+    "Live staged owner/host and lexicon hashes sampled once per group; scoped test directories and keys checked after exit."
+  ]
+}

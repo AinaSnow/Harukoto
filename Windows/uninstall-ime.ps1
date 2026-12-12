@@ -59,6 +59,7 @@ try {
     if (Update-HarukotoLanguageList -List $list -Remove) { Set-WinUserLanguageList $list -Force }
     $root = [IO.Path]::GetFullPath((Join-Path $env:ProgramFiles 'Meowpuut/IME')) + [IO.Path]::DirectorySeparatorChar
     Get-Process MeowpuutGlassPreview -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith($root, [StringComparison]::OrdinalIgnoreCase) } | Stop-Process
+    Remove-HarukotoDiagnosisShortcut -Programs ([Environment]::GetFolderPath('Programs'))
     foreach ($shortcut in @(
         (Join-Path ([Environment]::GetFolderPath('Startup')) 'Meowpuut Candidate Renderer.lnk'),
         (Join-Path ([Environment]::GetFolderPath('Programs')) 'Meowpuut/Meowpuut Settings.lnk'),

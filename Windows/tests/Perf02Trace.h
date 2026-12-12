@@ -16,8 +16,9 @@ void EngineTsfTest::tracePopup(const std::filesystem::path &base, engine::Engine
     out << frequency.QuadPart << '\n';
     LONGLONG collected = 0, sent = 0, sequence = 0;
     LONGLONG fetchStart = 0, fetchTicks = 0;
+    size_t fetchCalls = 0;
     s->probeFetch = [&](bool start) {
-        if (start) fetchStart = tick();
+        if (start) { ++fetchCalls; fetchStart = tick(); }
         else fetchTicks += tick() - fetchStart;
     };
     s->probeCollected = [&] { collected = tick(); };
@@ -33,6 +34,7 @@ void EngineTsfTest::tracePopup(const std::filesystem::path &base, engine::Engine
     };
     auto measure = [&](const char *kind, int key, bool paced = true) {
         collected = sent = fetchTicks = 0;
+        fetchCalls = 0;
         const auto start = tick();
         if (key) {
             require(mpn_key(s->session, key) != 0, "edit");
@@ -59,7 +61,7 @@ void EngineTsfTest::tracePopup(const std::filesystem::path &base, engine::Engine
         const auto returned = tick();
         require(sent != 0, "missing popup");
         out << sequence << ',' << kind << ',' << start << ',' << collected << ',' << readyAt << ',' << sent
-            << ',' << returned << ',' << fetchTicks << '\n';
+            << ',' << returned << ',' << fetchTicks << ',' << fetchCalls << '\n';
         if (paced) require(WaitForSingleObject(drawn.get(), 5000) == WAIT_OBJECT_0, "draw timeout");
         return true;
     };

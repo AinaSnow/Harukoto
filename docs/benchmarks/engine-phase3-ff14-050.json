@@ -1,0 +1,3048 @@
+{
+  "format": 1,
+  "step": "WIN-03-step-8-CN-02",
+  "mode": "resident",
+  "timestamp": "2026-12-13T02:51:24+0800",
+  "machine": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu": "AMD64 Family 25 Model 33 Stepping 2, AuthenticAMD",
+    "logical_cpus": 16
+  },
+  "git": {
+    "revision": "3883308e5876bd3606c4e38d7573e67ab1931fb8",
+    "dirty": false
+  },
+  "hashes": {
+    "Core/MeowpuutCore.cpp": "c62a8e4175641a3f42f5195953cecce0458ea056269cfe9f80eedabd4429c243",
+    "Windows/TextService.cpp": "c9f3641c023c077c26ab6fd9a7494cf8b876a52f7900f07d7bd20cb2e71b7c06",
+    "Windows/EngineTsf.h": "02d57ff70e1b1907d3f8a3c49e63f398e7f286774400278ff8ab73e9fde7c2ce",
+    "Windows/EngineTsfResident.h": "6317b9fac64dadf1beebfc422c91e695cde1777be0889c2917f5c03ff1a0cbdb",
+    "Windows/EngineMessages.h": "600b747b2ec93d18157d2e262b9dee0c014df3b9bafc610e7bcf87d433c4f83d",
+    "Windows/EngineServer.h": "799b6dae27a448f30fd5e2661f6bb48aba8efd99e87522e846d203291af78920",
+    "Windows/EngineWindows.h": "b68c7a73832dce837a17fd33ae260eae98d05921afcd4e28428b80f77fb2ed54",
+    "Windows/EngineHost.h": "7e4b9174f5245328b5e9e10bc2cea6e4bbdf25b52e333947d5ee96eb0f594f8d",
+    "Windows/EngineOwner.h": "816a8ddc21c83c7eb7d583effdb824e2592b2967502e250dbc1b14c9dffbd826",
+    "Windows/EngineResident.h": "8ac37e183367a7734af81042c54388a71d6caaee7863e6115ab0d6460cc94b7f",
+    "Windows/tests/EngineCn02Benchmark.cpp": "df3dfee637de9e65615367810e7fc663cd8dbc1e8dcb50fda66bbe7891c65e59",
+    "scripts/benchmark-cn02.py": "faef3ed451d2dd0f1039b3a71e8b897d0131f7b8e604e47b51d3ba6d9f5e33d1"
+  },
+  "config": {
+    "counts": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "standby": 4,
+    "cold": 5,
+    "warm": 10,
+    "themes": true,
+    "corpus_items": 377,
+    "corpus_keys": 3464,
+    "large": {
+      "jp": 5000,
+      "phrases": 5000,
+      "words": 5000,
+      "user_words": 1000
+    }
+  },
+  "summary": {
+    "startup": {
+      "inproc": {
+        "n": 10,
+        "init_ms_median": 1783.3257,
+        "first_key_ms_median": 3.7697,
+        "total_to_first_ms_median": 1786.7505,
+        "total_to_first_ms_max": 2100.2863,
+        "next_key_ms_median": 2.9184,
+        "client_init_mib": 184.04,
+        "client_steady_mib": 184.22,
+        "owner_mib": 0.0,
+        "host_mib": 0.0
+      },
+      "engine-cold": {
+        "n": 5,
+        "init_ms_median": 0.4325,
+        "first_key_ms_median": 1298.5115,
+        "total_to_first_ms_median": 1298.9208,
+        "total_to_first_ms_max": 1366.9658,
+        "next_key_ms_median": 0.7142,
+        "client_init_mib": 1.25,
+        "client_steady_mib": 2.39,
+        "owner_mib": 1.61,
+        "host_mib": 206.41
+      },
+      "engine-warm": {
+        "n": 10,
+        "init_ms_median": 0.4108,
+        "first_key_ms_median": 5.6785,
+        "total_to_first_ms_median": 6.166,
+        "total_to_first_ms_max": 6.5634,
+        "next_key_ms_median": 0.6265,
+        "client_init_mib": 1.25,
+        "client_steady_mib": 1.77,
+        "owner_mib": 1.62,
+        "host_mib": 206.6
+      }
+    },
+    "keys": [
+      {
+        "mode": "inproc",
+        "clients": 1,
+        "standbys": 0,
+        "total_apps": 1,
+        "wall_ms": 13364.1,
+        "median_ms": 3.5063,
+        "p95_ms": 6.9302,
+        "p99_ms": 9.3112,
+        "max_ms": 15.05,
+        "delta_median_ms": 0.0,
+        "select_median_ms": 0.0047,
+        "select_p95_ms": 0.0073,
+        "select_max_ms": 0.0561,
+        "positions": {
+          "1-4": {
+            "median": 2.6537,
+            "p95": 3.8484,
+            "p99": 4.5983,
+            "max": 5.5919
+          },
+          "17+": {
+            "median": 6.7647,
+            "p95": 10.201,
+            "p99": 13.3621,
+            "max": 15.05
+          },
+          "5-8": {
+            "median": 3.9106,
+            "p95": 6.4661,
+            "p99": 8.3376,
+            "max": 10.9609
+          },
+          "9-16": {
+            "median": 4.3879,
+            "p95": 6.8138,
+            "p99": 8.5635,
+            "max": 9.8255
+          }
+        },
+        "per_client_mib": 184.71,
+        "standbys_mib": 0.0,
+        "owner_mib": 0.0,
+        "host_mib": 0.0,
+        "total_mib": 184.71,
+        "memory_saved_pct": 0.0,
+        "fallbacks": 0
+      },
+      {
+        "mode": "engine",
+        "clients": 1,
+        "standbys": 0,
+        "total_apps": 1,
+        "wall_ms": 4853.16,
+        "median_ms": 1.1241,
+        "p95_ms": 3.7661,
+        "p99_ms": 5.1774,
+        "max_ms": 9.2121,
+        "delta_median_ms": -2.3822,
+        "select_median_ms": 0.0006,
+        "select_p95_ms": 0.0008,
+        "select_max_ms": 0.098,
+        "positions": {
+          "1-4": {
+            "median": 0.573,
+            "p95": 2.6954,
+            "p99": 4.39,
+            "max": 5.1982
+          },
+          "17+": {
+            "median": 3.582,
+            "p95": 6.3925,
+            "p99": 7.5934,
+            "max": 9.2121
+          },
+          "5-8": {
+            "median": 1.289,
+            "p95": 3.0612,
+            "p99": 4.1141,
+            "max": 4.9201
+          },
+          "9-16": {
+            "median": 1.6265,
+            "p95": 3.0649,
+            "p99": 3.9949,
+            "max": 4.7524
+          }
+        },
+        "per_client_mib": 2.26,
+        "standbys_mib": 0.0,
+        "owner_mib": 1.62,
+        "host_mib": 211.08,
+        "total_mib": 214.96,
+        "memory_saved_pct": -16.4,
+        "fallbacks": 0
+      },
+      {
+        "mode": "inproc",
+        "clients": 2,
+        "standbys": 0,
+        "total_apps": 2,
+        "wall_ms": 15985.48,
+        "median_ms": 4.0603,
+        "p95_ms": 8.5208,
+        "p99_ms": 11.0324,
+        "max_ms": 18.1843,
+        "delta_median_ms": 0.0,
+        "select_median_ms": 0.0057,
+        "select_p95_ms": 0.0088,
+        "select_max_ms": 0.1103,
+        "positions": {
+          "1-4": {
+            "median": 3.1608,
+            "p95": 4.6697,
+            "p99": 5.5355,
+            "max": 7.7164
+          },
+          "17+": {
+            "median": 7.9945,
+            "p95": 12.4014,
+            "p99": 14.6156,
+            "max": 18.1843
+          },
+          "5-8": {
+            "median": 4.8173,
+            "p95": 8.2161,
+            "p99": 10.4462,
+            "max": 12.8111
+          },
+          "9-16": {
+            "median": 5.4957,
+            "p95": 8.7012,
+            "p99": 10.2108,
+            "max": 13.5183
+          }
+        },
+        "per_client_mib": 183.68,
+        "standbys_mib": 0.0,
+        "owner_mib": 0.0,
+        "host_mib": 0.0,
+        "total_mib": 367.35,
+        "memory_saved_pct": 0.0,
+        "fallbacks": 0
+      },
+      {
+        "mode": "engine",
+        "clients": 2,
+        "standbys": 0,
+        "total_apps": 2,
+        "wall_ms": 5034.23,
+        "median_ms": 1.1423,
+        "p95_ms": 3.9087,
+        "p99_ms": 5.5672,
+        "max_ms": 10.0436,
+        "delta_median_ms": -2.918,
+        "select_median_ms": 0.0005,
+        "select_p95_ms": 0.0008,
+        "select_max_ms": 0.1214,
+        "positions": {
+          "1-4": {
+            "median": 0.5911,
+            "p95": 2.8494,
+            "p99": 4.7267,
+            "max": 6.1023
+          },
+          "17+": {
+            "median": 3.7956,
+            "p95": 6.9217,
+            "p99": 8.4317,
+            "max": 10.0436
+          },
+          "5-8": {
+            "median": 1.3226,
+            "p95": 3.1592,
+            "p99": 4.1058,
+            "max": 5.0434
+          },
+          "9-16": {
+            "median": 1.6643,
+            "p95": 3.1726,
+            "p99": 4.1004,
+            "max": 4.7845
+          }
+        },
+        "per_client_mib": 2.1,
+        "standbys_mib": 0.0,
+        "owner_mib": 1.53,
+        "host_mib": 221.69,
+        "total_mib": 227.41,
+        "memory_saved_pct": 38.1,
+        "fallbacks": 0
+      },
+      {
+        "mode": "inproc",
+        "clients": 4,
+        "standbys": 0,
+        "total_apps": 4,
+        "wall_ms": 22925.64,
+        "median_ms": 6.0136,
+        "p95_ms": 11.9886,
+        "p99_ms": 15.0271,
+        "max_ms": 21.6125,
+        "delta_median_ms": 0.0,
+        "select_median_ms": 0.0095,
+        "select_p95_ms": 0.0141,
+        "select_max_ms": 0.1168,
+        "positions": {
+          "1-4": {
+            "median": 4.4376,
+            "p95": 6.8276,
+            "p99": 8.0347,
+            "max": 10.4494
+          },
+          "17+": {
+            "median": 11.6577,
+            "p95": 16.7556,
+            "p99": 19.6837,
+            "max": 21.6125
+          },
+          "5-8": {
+            "median": 7.1804,
+            "p95": 11.3171,
+            "p99": 13.7112,
+            "max": 17.5243
+          },
+          "9-16": {
+            "median": 7.8763,
+            "p95": 12.0442,
+            "p99": 14.2203,
+            "max": 18.0145
+          }
+        },
+        "per_client_mib": 184.99,
+        "standbys_mib": 0.0,
+        "owner_mib": 0.0,
+        "host_mib": 0.0,
+        "total_mib": 737.62,
+        "memory_saved_pct": 0.0,
+        "fallbacks": 0
+      },
+      {
+        "mode": "engine",
+        "clients": 4,
+        "standbys": 0,
+        "total_apps": 4,
+        "wall_ms": 5148.23,
+        "median_ms": 1.1803,
+        "p95_ms": 3.9621,
+        "p99_ms": 5.6776,
+        "max_ms": 11.0207,
+        "delta_median_ms": -4.8333,
+        "select_median_ms": 0.0005,
+        "select_p95_ms": 0.0008,
+        "select_max_ms": 0.1573,
+        "positions": {
+          "1-4": {
+            "median": 0.6159,
+            "p95": 2.9599,
+            "p99": 4.9672,
+            "max": 6.1517
+          },
+          "17+": {
+            "median": 3.7717,
+            "p95": 7.1536,
+            "p99": 8.8498,
+            "max": 11.0207
+          },
+          "5-8": {
+            "median": 1.3598,
+            "p95": 3.2199,
+            "p99": 4.1175,
+            "max": 5.3303
+          },
+          "9-16": {
+            "median": 1.6669,
+            "p95": 3.2189,
+            "p99": 4.1641,
+            "max": 4.9657
+          }
+        },
+        "per_client_mib": 2.19,
+        "standbys_mib": 0.0,
+        "owner_mib": 1.53,
+        "host_mib": 229.2,
+        "total_mib": 239.52,
+        "memory_saved_pct": 67.5,
+        "fallbacks": 0
+      },
+      {
+        "mode": "inproc",
+        "clients": 8,
+        "standbys": 4,
+        "total_apps": 12,
+        "wall_ms": 46531.86,
+        "median_ms": 12.6588,
+        "p95_ms": 21.4644,
+        "p99_ms": 25.7481,
+        "max_ms": 49.9754,
+        "delta_median_ms": 0.0,
+        "select_median_ms": 0.0131,
+        "select_p95_ms": 0.0207,
+        "select_max_ms": 0.1778,
+        "positions": {
+          "1-4": {
+            "median": 10.3281,
+            "p95": 13.9067,
+            "p99": 15.791,
+            "max": 47.2454
+          },
+          "17+": {
+            "median": 21.144,
+            "p95": 27.8254,
+            "p99": 31.0414,
+            "max": 35.2046
+          },
+          "5-8": {
+            "median": 14.5613,
+            "p95": 20.3378,
+            "p99": 23.3182,
+            "max": 49.9754
+          },
+          "9-16": {
+            "median": 15.8151,
+            "p95": 21.6771,
+            "p99": 24.4507,
+            "max": 31.4915
+          }
+        },
+        "per_client_mib": 184.77,
+        "standbys_mib": 729.49,
+        "owner_mib": 0.0,
+        "host_mib": 0.0,
+        "total_mib": 2204.58,
+        "memory_saved_pct": 0.0,
+        "fallbacks": 0
+      },
+      {
+        "mode": "engine",
+        "clients": 8,
+        "standbys": 4,
+        "total_apps": 12,
+        "wall_ms": 6137.64,
+        "median_ms": 1.3277,
+        "p95_ms": 4.9733,
+        "p99_ms": 7.4822,
+        "max_ms": 17.9,
+        "delta_median_ms": -11.3311,
+        "select_median_ms": 0.0005,
+        "select_p95_ms": 0.0009,
+        "select_max_ms": 0.1903,
+        "positions": {
+          "1-4": {
+            "median": 0.6707,
+            "p95": 3.2571,
+            "p99": 5.7731,
+            "max": 8.8044
+          },
+          "17+": {
+            "median": 4.9177,
+            "p95": 9.4172,
+            "p99": 12.0829,
+            "max": 17.9
+          },
+          "5-8": {
+            "median": 1.5475,
+            "p95": 3.8255,
+            "p99": 5.2703,
+            "max": 7.9237
+          },
+          "9-16": {
+            "median": 2.0382,
+            "p95": 4.1267,
+            "p99": 5.4271,
+            "max": 10.6783
+          }
+        },
+        "per_client_mib": 2.13,
+        "standbys_mib": 4.98,
+        "owner_mib": 1.53,
+        "host_mib": 240.7,
+        "total_mib": 264.44,
+        "memory_saved_pct": 88.0,
+        "fallbacks": 0
+      }
+    ],
+    "deep_page": {
+      "inproc": {
+        "initial_median_ms": 2.9634,
+        "expand_n": 20,
+        "expand_median_ms": 8.5533,
+        "expand_p95_ms": 40.7368,
+        "expand_max_ms": 64.8437,
+        "page_step_median_ms": 0.0005,
+        "page_step_max_ms": 64.846,
+        "total_pages": 455,
+        "total_candidates": 3158,
+        "parity_verified": true
+      },
+      "engine": {
+        "initial_median_ms": 2.1166,
+        "expand_n": 20,
+        "expand_median_ms": 6.8141,
+        "expand_p95_ms": 52.2142,
+        "expand_max_ms": 93.6941,
+        "page_step_median_ms": 0.0005,
+        "page_step_max_ms": 93.6972,
+        "total_pages": 455,
+        "total_candidates": 3158,
+        "parity_verified": true
+      }
+    },
+    "large_personal": {
+      "inproc": {
+        "ready_ms": 1610.0505,
+        "steady_key_median_ms": 4.2674,
+        "steady_key_p95_ms": 6.9805,
+        "steady_key_max_ms": 10.0675,
+        "learn_commit_median_ms": 1.6952,
+        "learn_commit_max_ms": 2.2222,
+        "post_learn_first_key_median_ms": 2.7612,
+        "post_learn_first_key_max_ms": 3.7206,
+        "client_mib": 190.93,
+        "owner_mib": 0.0,
+        "host_mib": 0.0,
+        "total_mib": 190.93,
+        "memory_behind": 0,
+        "fallbacks": 0
+      },
+      "engine": {
+        "ready_ms": 22.8979,
+        "steady_key_median_ms": 2.6489,
+        "steady_key_p95_ms": 4.5112,
+        "steady_key_max_ms": 5.7016,
+        "learn_commit_median_ms": 1.8349,
+        "learn_commit_max_ms": 2.037,
+        "post_learn_first_key_median_ms": 2.6651,
+        "post_learn_first_key_max_ms": 4.2165,
+        "client_mib": 7.72,
+        "owner_mib": 1.62,
+        "host_mib": 221.2,
+        "total_mib": 230.54,
+        "memory_behind": 0,
+        "fallbacks": 0
+      }
+    }
+  },
+  "events": [
+    {
+      "type": "setup",
+      "mode": "resident",
+      "protocol": 2,
+      "host_threads": 8,
+      "corpus_items": 377,
+      "corpus_keys": 3464
+    },
+    {
+      "type": "startup",
+      "kind": "inproc",
+      "run": 0,
+      "client": {
+        "init_ms": 2095.6013,
+        "first_key_ms": 4.685,
+        "total_to_first_ms": 2100.2863,
+        "next_key_median_ms": 3.5708,
+        "thin": false,
+        "fallbacks": 0,
+        "digest": 103160581252768556,
+        "mem_init": {
+          "private": 192114688,
+          "working_set": 192774144,
+          "peak_working_set": 257785856,
+          "handles": 107
+        },
+        "mem_first": {
+          "private": 192135168,
+          "working_set": 192892928,
+          "peak_working_set": 257785856,
+          "handles": 107
+        },
+        "mem_steady": {
+          "private": 192258048,
+          "working_set": 193073152,
+          "peak_working_set": 257785856,
+          "handles": 107
+        }
+      },
+      "owner": {
+        "private": 0,
+        "working_set": 0,
+        "peak_working_set": 0,
+        "handles": 0
+      },
+      "host": {
+        "private": 0,
+        "working_set": 0,
+        "peak_working_set": 0,
+        "handles": 0
+      }
+    },
+    {
+      "type": "startup",
+      "kind": "inproc",
+      "run": 1,
+      "client": {
+        "init_ms": 1892.3029,
+        "first_key_ms": 3.0849,
+        "total_to_first_ms": 1895.3878,
+        "next_key_median_ms": 2.5564,
+        "thin": false,
+        "fallbacks": 0,
+        "digest": 103160581252768556,
+        "mem_init": {
+          "private": 192995328,
+          "working_set": 192724992,
+          "peak_working_set": 257724416,
+          "handles": 107
+        },
+        "mem_first": {
+          "private": 192999424,
+          "working_set": 192831488,
+          "peak_working_set": 257724416,
+          "handles": 107
+        },
+        "mem_steady": {
+          "private": 193167360,
+          "working_set": 193015808,
+          "peak_working_set": 257724416,
+          "handles": 107
+        }
+      },
+      "owner": {
+        "private": 0,
+        "working_set": 0,
+        "peak_working_set": 0,
+        "handles": 0
+      },
+      "host": {
+        "private": 0,
+        "working_set": 0,
+        "peak_working_set": 0,
+        "handles": 0
+      }
+    },
+    {
+      "type": "startup",
+      "kind": "inproc",
+      "run": 2,
+      "client": {
+        "init_ms": 1691.9682,
+        "first_key_ms": 3.9762,
+        "total_to_first_ms": 1695.9444,
+        "next_key_median_ms": 2.7658,
+        "thin": false,
+        "fallbacks": 0,
+        "digest": 103160581252768556,
+        "mem_init": {
+          "private": 192258048,
+          "working_set": 192053248,
+          "peak_working_set": 257810432,
+          "handles": 107
+        },
+        "mem_first": {
+          "private": 192270336,
+          "working_set": 192163840,
+          "peak_working_set": 257810432,
+          "handles": 107
+        },
+        "mem_steady": {
+          "private": 192421888,
+          "working_set": 192348160,
+          "peak_working_set": 257810432,
+          "handles": 107
+        }
+      },
+      "owner": {
+        "private": 0,
+        "working_set": 0,
+        "peak_working_set": 0,
+        "handles": 0
+      },
+      "host": {
+        "private": 0,
+        "working_set": 0,
+        "peak_working_set": 0,
+        "handles": 0
+      }
+    },
+    {
+      "type": "startup",
+      "kind": "inproc",
+      "run": 3,
+      "client": {
+        "init_ms": 1922.862,
+        "first_key_ms": 4.8709,
+        "total_to_first_ms": 1927.7329,
+        "next_key_median_ms": 3.5143,
+        "thin": false,
+        "fallbacks": 0,
+        "digest": 103160581252768556,
+        "mem_init": {
+          "private": 192983040,
+          "working_set": 192843776,
+          "peak_working_set": 257839104,
+          "handles": 107
+        },
+        "mem_first": {
+          "private": 192983040,
+          "working_set": 192946176,
+          "peak_working_set": 257839104,
+          "handles": 107
+        },
+        "mem_steady": {
+          "private": 193179648,
+          "working_set": 193155072,
+          "peak_working_set": 257839104,
+          "handles": 107
+        }
+      },
+      "owner": {
+        "private": 0,
+        "working_set": 0,
+        "peak_working_set": 0,
+        "handles": 0
+      },
+      "host": {
+        "private": 0,
+        "working_set": 0,
+        "peak_working_set": 0,
+        "handles": 0
+      }
+    },
+    {
+      "type": "startup",
+      "kind": "inproc",
+      "run": 4,
+      "client": {
+        "init_ms": 1761.0055,
+        "first_key_ms": 3.2862,
+        "total_to_first_ms": 1764.2917,
+        "next_key_median_ms": 2.7328,
+        "thin": false,
+        "fallbacks": 0,
+        "digest": 103160581252768556,
+        "mem_init": {
+          "private": 191778816,
+          "working_set": 192126976,
+          "peak_working_set": 257871872,
+          "handles": 107
+        },
+        "mem_first": {
+          "private": 191778816,
+          "working_set": 192229376,
+          "peak_working_set": 257871872,
+          "handles": 107
+        },
+        "mem_steady": {
+          "private": 191909888,
+          "working_set": 192393216,
+          "peak_working_set": 257871872,
+          "handles": 107
+        }
+      },
+      "owner": {
+        "private": 0,
+        "working_set": 0,
+        "peak_working_set": 0,
+        "handles": 0
+      },
+      "host": {
+        "private": 0,
+        "working_set": 0,
+        "peak_working_set": 0,
+        "handles": 0
+      }
+    },
+    {
+      "type": "startup",
+      "kind": "inproc",
+      "run": 5,
+      "client": {
+        "init_ms": 1710.0213,
+        "first_key_ms": 3.0373,
+        "total_to_first_ms": 1713.0586,
+        "next_key_median_ms": 3.0437,
+        "thin": false,
+        "fallbacks": 0,
+        "digest": 103160581252768556,
+        "mem_init": {
+          "private": 192995328,
+          "working_set": 192823296,
+          "peak_working_set": 257822720,
+          "handles": 107
+        },
+        "mem_first": {
+          "private": 192999424,
+          "working_set": 192929792,
+          "peak_working_set": 257822720,
+          "handles": 107
+        },
+        "mem_steady": {
+          "private": 193167360,
+          "working_set": 193114112,
+          "peak_working_set": 257822720,
+          "handles": 107
+        }
+      },
+      "owner": {
+        "private": 0,
+        "working_set": 0,
+        "peak_working_set": 0,
+        "handles": 0
+      },
+      "host": {
+        "private": 0,
+        "working_set": 0,
+        "peak_working_set": 0,
+        "handles": 0
+      }
+    },
+    {
+      "type": "startup",
+      "kind": "inproc",
+      "run": 6,
+      "client": {
+        "init_ms": 1861.9597,
+        "first_key_ms": 4.3075,
+        "total_to_first_ms": 1866.2672,
+        "next_key_median_ms": 2.923,
+        "thin": false,
+        "fallbacks": 0,
+        "digest": 103160581252768556,
+        "mem_init": {
+          "private": 192987136,
+          "working_set": 192737280,
+          "peak_working_set": 257732608,
+          "handles": 107
+        },
+        "mem_first": {
+          "private": 192987136,
+          "working_set": 192839680,
+          "peak_working_set": 257732608,
+          "handles": 107
+        },
+        "mem_steady": {
+          "private": 193183744,
+          "working_set": 193048576,
+          "peak_working_set": 257732608,
+          "handles": 107
+        }
+      },
+      "owner": {
+        "private": 0,
+        "working_set": 0,
+        "peak_working_set": 0,
+        "handles": 0
+      },
+      "host": {
+        "private": 0,
+        "working_set": 0,
+        "peak_working_set": 0,
+        "handles": 0
+      }
+    },
+    {
+      "type": "startup",
+      "kind": "inproc",
+      "run": 7,
+      "client": {
+        "init_ms": 1693.3228,
+        "first_key_ms": 3.055,
+        "total_to_first_ms": 1696.3778,
+        "next_key_median_ms": 2.5847,
+        "thin": false,
+        "fallbacks": 0,
+        "digest": 103160581252768556,
+        "mem_init": {
+          "private": 192983040,
+          "working_set": 192802816,
+          "peak_working_set": 257798144,
+          "handles": 107
+        },
+        "mem_first": {
+          "private": 192983040,
+          "working_set": 192905216,
+          "peak_working_set": 257798144,
+          "handles": 107
+        },
+        "mem_steady": {
+          "private": 193179648,
+          "working_set": 193114112,
+          "peak_working_set": 257798144,
+          "handles": 107
+        }
+      },
+      "owner": {
+        "private": 0,
+        "working_set": 0,
+        "peak_working_set": 0,
+        "handles": 0
+      },
+      "host": {
+        "private": 0,
+        "working_set": 0,
+        "peak_working_set": 0,
+        "handles": 0
+      }
+    },
+    {
+      "type": "startup",
+      "kind": "inproc",
+      "run": 8,
+      "client": {
+        "init_ms": 1805.646,
+        "first_key_ms": 3.5632,
+        "total_to_first_ms": 1809.2092,
+        "next_key_median_ms": 3.0801,
+        "thin": false,
+        "fallbacks": 0,
+        "digest": 103160581252768556,
+        "mem_init": {
+          "private": 192999424,
+          "working_set": 192770048,
+          "peak_working_set": 257769472,
+          "handles": 107
+        },
+        "mem_first": {
+          "private": 193003520,
+          "working_set": 192876544,
+          "peak_working_set": 257769472,
+          "handles": 107
+        },
+        "mem_steady": {
+          "private": 193171456,
+          "working_set": 193060864,
+          "peak_working_set": 257769472,
+          "handles": 107
+        }
+      },
+      "owner": {
+        "private": 0,
+        "working_set": 0,
+        "peak_working_set": 0,
+        "handles": 0
+      },
+      "host": {
+        "private": 0,
+        "working_set": 0,
+        "peak_working_set": 0,
+        "handles": 0
+      }
+    },
+    {
+      "type": "startup",
+      "kind": "inproc",
+      "run": 9,
+      "client": {
+        "init_ms": 1725.5135,
+        "first_key_ms": 4.0815,
+        "total_to_first_ms": 1729.595,
+        "next_key_median_ms": 2.9139,
+        "thin": false,
+        "fallbacks": 0,
+        "digest": 103160581252768556,
+        "mem_init": {
+          "private": 192995328,
+          "working_set": 192819200,
+          "peak_working_set": 257818624,
+          "handles": 107
+        },
+        "mem_first": {
+          "private": 192999424,
+          "working_set": 192925696,
+          "peak_working_set": 257818624,
+          "handles": 107
+        },
+        "mem_steady": {
+          "private": 193167360,
+          "working_set": 193110016,
+          "peak_working_set": 257818624,
+          "handles": 107
+        }
+      },
+      "owner": {
+        "private": 0,
+        "working_set": 0,
+        "peak_working_set": 0,
+        "handles": 0
+      },
+      "host": {
+        "private": 0,
+        "working_set": 0,
+        "peak_working_set": 0,
+        "handles": 0
+      }
+    },
+    {
+      "type": "startup",
+      "kind": "engine-cold",
+      "run": 0,
+      "client": {
+        "init_ms": 0.4325,
+        "first_key_ms": 1366.5333,
+        "total_to_first_ms": 1366.9658,
+        "next_key_median_ms": 0.7188,
+        "thin": true,
+        "fallbacks": 0,
+        "digest": 103160581252768556,
+        "mem_init": {
+          "private": 1318912,
+          "working_set": 8499200,
+          "peak_working_set": 8499200,
+          "handles": 98
+        },
+        "mem_first": {
+          "private": 2498560,
+          "working_set": 14585856,
+          "peak_working_set": 19591168,
+          "handles": 202
+        },
+        "mem_steady": {
+          "private": 2523136,
+          "working_set": 14659584,
+          "peak_working_set": 19591168,
+          "handles": 202
+        }
+      },
+      "owner": {
+        "private": 1753088,
+        "working_set": 9977856,
+        "peak_working_set": 10031104,
+        "handles": 148
+      },
+      "host": {
+        "private": 216498176,
+        "working_set": 215539712,
+        "peak_working_set": 219656192,
+        "handles": 96
+      }
+    },
+    {
+      "type": "startup",
+      "kind": "engine-cold",
+      "run": 1,
+      "client": {
+        "init_ms": 0.481,
+        "first_key_ms": 1290.7943,
+        "total_to_first_ms": 1291.2753,
+        "next_key_median_ms": 0.6579,
+        "thin": true,
+        "fallbacks": 0,
+        "digest": 103160581252768556,
+        "mem_init": {
+          "private": 1306624,
+          "working_set": 8503296,
+          "peak_working_set": 8503296,
+          "handles": 98
+        },
+        "mem_first": {
+          "private": 2461696,
+          "working_set": 14569472,
+          "peak_working_set": 19570688,
+          "handles": 202
+        },
+        "mem_steady": {
+          "private": 2490368,
+          "working_set": 14630912,
+          "peak_working_set": 19570688,
+          "handles": 202
+        }
+      },
+      "owner": {
+        "private": 1687552,
+        "working_set": 9478144,
+        "peak_working_set": 9543680,
+        "handles": 142
+      },
+      "host": {
+        "private": 216420352,
+        "working_set": 215113728,
+        "peak_working_set": 219234304,
+        "handles": 90
+      }
+    },
+    {
+      "type": "startup",
+      "kind": "engine-cold",
+      "run": 2,
+      "client": {
+        "init_ms": 0.4093,
+        "first_key_ms": 1298.5115,
+        "total_to_first_ms": 1298.9208,
+        "next_key_median_ms": 0.6711,
+        "thin": true,
+        "fallbacks": 0,
+        "digest": 103160581252768556,
+        "mem_init": {
+          "private": 1323008,
+          "working_set": 8515584,
+          "peak_working_set": 8515584,
+          "handles": 98
+        },
+        "mem_first": {
+          "private": 2453504,
+          "working_set": 14565376,
+          "peak_working_set": 19570688,
+          "handles": 202
+        },
+        "mem_steady": {
+          "private": 2494464,
+          "working_set": 14635008,
+          "peak_working_set": 19570688,
+          "handles": 202
+        }
+      },
+      "owner": {
+        "private": 1683456,
+        "working_set": 9482240,
+        "peak_working_set": 9531392,
+        "handles": 142
+      },
+      "host": {
+        "private": 216412160,
+        "working_set": 215089152,
+        "peak_working_set": 219197440,
+        "handles": 90
+      }
+    },
+    {
+      "type": "startup",
+      "kind": "engine-cold",
+      "run": 3,
+      "client": {
+        "init_ms": 0.417,
+        "first_key_ms": 1267.4021,
+        "total_to_first_ms": 1267.8191,
+        "next_key_median_ms": 0.7142,
+        "thin": true,
+        "fallbacks": 0,
+        "digest": 103160581252768556,
+        "mem_init": {
+          "private": 1314816,
+          "working_set": 8507392,
+          "peak_working_set": 8507392,
+          "handles": 98
+        },
+        "mem_first": {
+          "private": 2506752,
+          "working_set": 14585856,
+          "peak_working_set": 19591168,
+          "handles": 202
+        },
+        "mem_steady": {
+          "private": 2519040,
+          "working_set": 14639104,
+          "peak_working_set": 19591168,
+          "handles": 202
+        }
+      },
+      "owner": {
+        "private": 1683456,
+        "working_set": 9482240,
+        "peak_working_set": 9543680,
+        "handles": 142
+      },
+      "host": {
+        "private": 216436736,
+        "working_set": 215175168,
+        "peak_working_set": 219283456,
+        "handles": 90
+      }
+    },
+    {
+      "type": "startup",
+      "kind": "engine-cold",
+      "run": 4,
+      "client": {
+        "init_ms": 0.4813,
+        "first_key_ms": 1337.7755,
+        "total_to_first_ms": 1338.2568,
+        "next_key_median_ms": 0.7621,
+        "thin": true,
+        "fallbacks": 0,
+        "digest": 103160581252768556,
+        "mem_init": {
+          "private": 1310720,
+          "working_set": 8507392,
+          "peak_working_set": 8507392,
+          "handles": 98
+        },
+        "mem_first": {
+          "private": 2486272,
+          "working_set": 14573568,
+          "peak_working_set": 19582976,
+          "handles": 202
+        },
+        "mem_steady": {
+          "private": 2510848,
+          "working_set": 14643200,
+          "peak_working_set": 19582976,
+          "handles": 202
+        }
+      },
+      "owner": {
+        "private": 1708032,
+        "working_set": 9486336,
+        "peak_working_set": 9539584,
+        "handles": 142
+      },
+      "host": {
+        "private": 216436736,
+        "working_set": 215154688,
+        "peak_working_set": 219283456,
+        "handles": 90
+      }
+    },
+    {
+      "type": "startup",
+      "kind": "engine-warm",
+      "run": 0,
+      "client": {
+        "init_ms": 0.3915,
+        "first_key_ms": 6.1235,
+        "total_to_first_ms": 6.515,
+        "next_key_median_ms": 0.7497,
+        "thin": true,
+        "fallbacks": 0,
+        "digest": 103160581252768556,
+        "mem_init": {
+          "private": 1318912,
+          "working_set": 8650752,
+          "peak_working_set": 8650752,
+          "handles": 98
+        },
+        "mem_first": {
+          "private": 1867776,
+          "working_set": 9576448,
+          "peak_working_set": 9576448,
+          "handles": 140
+        },
+        "mem_steady": {
+          "private": 1871872,
+          "working_set": 9637888,
+          "peak_working_set": 9637888,
+          "handles": 140
+        }
+      },
+      "owner": {
+        "private": 1699840,
+        "working_set": 9482240,
+        "peak_working_set": 9535488,
+        "handles": 142
+      },
+      "host": {
+        "private": 216457216,
+        "working_set": 215171072,
+        "peak_working_set": 219279360,
+        "handles": 90
+      }
+    },
+    {
+      "type": "startup",
+      "kind": "engine-warm",
+      "run": 1,
+      "client": {
+        "init_ms": 0.4665,
+        "first_key_ms": 6.0969,
+        "total_to_first_ms": 6.5634,
+        "next_key_median_ms": 0.6379,
+        "thin": true,
+        "fallbacks": 0,
+        "digest": 103160581252768556,
+        "mem_init": {
+          "private": 1314816,
+          "working_set": 8646656,
+          "peak_working_set": 8646656,
+          "handles": 98
+        },
+        "mem_first": {
+          "private": 1859584,
+          "working_set": 9572352,
+          "peak_working_set": 9572352,
+          "handles": 140
+        },
+        "mem_steady": {
+          "private": 1863680,
+          "working_set": 9654272,
+          "peak_working_set": 9654272,
+          "handles": 140
+        }
+      },
+      "owner": {
+        "private": 1699840,
+        "working_set": 9490432,
+        "peak_working_set": 9535488,
+        "handles": 142
+      },
+      "host": {
+        "private": 216576000,
+        "working_set": 215261184,
+        "peak_working_set": 219279360,
+        "handles": 90
+      }
+    },
+    {
+      "type": "startup",
+      "kind": "engine-warm",
+      "run": 2,
+      "client": {
+        "init_ms": 0.3539,
+        "first_key_ms": 5.1321,
+        "total_to_first_ms": 5.486,
+        "next_key_median_ms": 0.561,
+        "thin": true,
+        "fallbacks": 0,
+        "digest": 103160581252768556,
+        "mem_init": {
+          "private": 1314816,
+          "working_set": 8646656,
+          "peak_working_set": 8646656,
+          "handles": 98
+        },
+        "mem_first": {
+          "private": 1855488,
+          "working_set": 9568256,
+          "peak_working_set": 9568256,
+          "handles": 140
+        },
+        "mem_steady": {
+          "private": 1855488,
+          "working_set": 9646080,
+          "peak_working_set": 9646080,
+          "handles": 140
+        }
+      },
+      "owner": {
+        "private": 1699840,
+        "working_set": 9490432,
+        "peak_working_set": 9535488,
+        "handles": 142
+      },
+      "host": {
+        "private": 216588288,
+        "working_set": 215281664,
+        "peak_working_set": 219279360,
+        "handles": 90
+      }
+    },
+    {
+      "type": "startup",
+      "kind": "engine-warm",
+      "run": 3,
+      "client": {
+        "init_ms": 0.43,
+        "first_key_ms": 5.9627,
+        "total_to_first_ms": 6.3927,
+        "next_key_median_ms": 0.6462,
+        "thin": true,
+        "fallbacks": 0,
+        "digest": 103160581252768556,
+        "mem_init": {
+          "private": 1323008,
+          "working_set": 8650752,
+          "peak_working_set": 8650752,
+          "handles": 98
+        },
+        "mem_first": {
+          "private": 1863680,
+          "working_set": 9572352,
+          "peak_working_set": 9572352,
+          "handles": 140
+        },
+        "mem_steady": {
+          "private": 1867776,
+          "working_set": 9654272,
+          "peak_working_set": 9654272,
+          "handles": 140
+        }
+      },
+      "owner": {
+        "private": 1699840,
+        "working_set": 9494528,
+        "peak_working_set": 9535488,
+        "handles": 142
+      },
+      "host": {
+        "private": 216596480,
+        "working_set": 215289856,
+        "peak_working_set": 219279360,
+        "handles": 90
+      }
+    },
+    {
+      "type": "startup",
+      "kind": "engine-warm",
+      "run": 4,
+      "client": {
+        "init_ms": 0.4467,
+        "first_key_ms": 5.7569,
+        "total_to_first_ms": 6.2036,
+        "next_key_median_ms": 0.6055,
+        "thin": true,
+        "fallbacks": 0,
+        "digest": 103160581252768556,
+        "mem_init": {
+          "private": 1318912,
+          "working_set": 8646656,
+          "peak_working_set": 8646656,
+          "handles": 98
+        },
+        "mem_first": {
+          "private": 1859584,
+          "working_set": 9568256,
+          "peak_working_set": 9568256,
+          "handles": 140
+        },
+        "mem_steady": {
+          "private": 1859584,
+          "working_set": 9646080,
+          "peak_working_set": 9646080,
+          "handles": 140
+        }
+      },
+      "owner": {
+        "private": 1699840,
+        "working_set": 9494528,
+        "peak_working_set": 9535488,
+        "handles": 142
+      },
+      "host": {
+        "private": 216604672,
+        "working_set": 215318528,
+        "peak_working_set": 219279360,
+        "handles": 90
+      }
+    },
+    {
+      "type": "startup",
+      "kind": "engine-warm",
+      "run": 5,
+      "client": {
+        "init_ms": 0.3752,
+        "first_key_ms": 5.9749,
+        "total_to_first_ms": 6.3501,
+        "next_key_median_ms": 0.6498,
+        "thin": true,
+        "fallbacks": 0,
+        "digest": 103160581252768556,
+        "mem_init": {
+          "private": 1323008,
+          "working_set": 8650752,
+          "peak_working_set": 8650752,
+          "handles": 98
+        },
+        "mem_first": {
+          "private": 1875968,
+          "working_set": 9584640,
+          "peak_working_set": 9584640,
+          "handles": 140
+        },
+        "mem_steady": {
+          "private": 1875968,
+          "working_set": 9654272,
+          "peak_working_set": 9654272,
+          "handles": 140
+        }
+      },
+      "owner": {
+        "private": 1699840,
+        "working_set": 9494528,
+        "peak_working_set": 9535488,
+        "handles": 142
+      },
+      "host": {
+        "private": 216657920,
+        "working_set": 215334912,
+        "peak_working_set": 219279360,
+        "handles": 90
+      }
+    },
+    {
+      "type": "startup",
+      "kind": "engine-warm",
+      "run": 6,
+      "client": {
+        "init_ms": 0.5283,
+        "first_key_ms": 5.6001,
+        "total_to_first_ms": 6.1284,
+        "next_key_median_ms": 0.6583,
+        "thin": true,
+        "fallbacks": 0,
+        "digest": 103160581252768556,
+        "mem_init": {
+          "private": 1314816,
+          "working_set": 8646656,
+          "peak_working_set": 8646656,
+          "handles": 98
+        },
+        "mem_first": {
+          "private": 1859584,
+          "working_set": 9564160,
+          "peak_working_set": 9564160,
+          "handles": 140
+        },
+        "mem_steady": {
+          "private": 1859584,
+          "working_set": 9637888,
+          "peak_working_set": 9637888,
+          "handles": 140
+        }
+      },
+      "owner": {
+        "private": 1699840,
+        "working_set": 9494528,
+        "peak_working_set": 9535488,
+        "handles": 142
+      },
+      "host": {
+        "private": 216711168,
+        "working_set": 215392256,
+        "peak_working_set": 219279360,
+        "handles": 90
+      }
+    },
+    {
+      "type": "startup",
+      "kind": "engine-warm",
+      "run": 7,
+      "client": {
+        "init_ms": 0.3517,
+        "first_key_ms": 5.0664,
+        "total_to_first_ms": 5.4181,
+        "next_key_median_ms": 0.6151,
+        "thin": true,
+        "fallbacks": 0,
+        "digest": 103160581252768556,
+        "mem_init": {
+          "private": 1310720,
+          "working_set": 8642560,
+          "peak_working_set": 8642560,
+          "handles": 98
+        },
+        "mem_first": {
+          "private": 1855488,
+          "working_set": 9564160,
+          "peak_working_set": 9564160,
+          "handles": 140
+        },
+        "mem_steady": {
+          "private": 1859584,
+          "working_set": 9641984,
+          "peak_working_set": 9641984,
+          "handles": 140
+        }
+      },
+      "owner": {
+        "private": 1699840,
+        "working_set": 9494528,
+        "peak_working_set": 9535488,
+        "handles": 142
+      },
+      "host": {
+        "private": 216764416,
+        "working_set": 215445504,
+        "peak_working_set": 219279360,
+        "handles": 90
+      }
+    },
+    {
+      "type": "startup",
+      "kind": "engine-warm",
+      "run": 8,
+      "client": {
+        "init_ms": 0.497,
+        "first_key_ms": 5.2089,
+        "total_to_first_ms": 5.7059,
+        "next_key_median_ms": 0.5565,
+        "thin": true,
+        "fallbacks": 0,
+        "digest": 103160581252768556,
+        "mem_init": {
+          "private": 1314816,
+          "working_set": 8646656,
+          "peak_working_set": 8646656,
+          "handles": 98
+        },
+        "mem_first": {
+          "private": 1855488,
+          "working_set": 9568256,
+          "peak_working_set": 9568256,
+          "handles": 140
+        },
+        "mem_steady": {
+          "private": 1859584,
+          "working_set": 9637888,
+          "peak_working_set": 9637888,
+          "handles": 140
+        }
+      },
+      "owner": {
+        "private": 1699840,
+        "working_set": 9494528,
+        "peak_working_set": 9535488,
+        "handles": 142
+      },
+      "host": {
+        "private": 216764416,
+        "working_set": 215445504,
+        "peak_working_set": 219279360,
+        "handles": 90
+      }
+    },
+    {
+      "type": "startup",
+      "kind": "engine-warm",
+      "run": 9,
+      "client": {
+        "init_ms": 0.3406,
+        "first_key_ms": 5.0018,
+        "total_to_first_ms": 5.3424,
+        "next_key_median_ms": 0.5444,
+        "thin": true,
+        "fallbacks": 0,
+        "digest": 103160581252768556,
+        "mem_init": {
+          "private": 1310720,
+          "working_set": 8646656,
+          "peak_working_set": 8646656,
+          "handles": 98
+        },
+        "mem_first": {
+          "private": 1855488,
+          "working_set": 9568256,
+          "peak_working_set": 9568256,
+          "handles": 140
+        },
+        "mem_steady": {
+          "private": 1859584,
+          "working_set": 9637888,
+          "peak_working_set": 9637888,
+          "handles": 140
+        }
+      },
+      "owner": {
+        "private": 1699840,
+        "working_set": 9498624,
+        "peak_working_set": 9535488,
+        "handles": 142
+      },
+      "host": {
+        "private": 216764416,
+        "working_set": 215445504,
+        "peak_working_set": 219279360,
+        "handles": 90
+      }
+    },
+    {
+      "type": "keys",
+      "mode": "inproc",
+      "clients": 1,
+      "standbys": 0,
+      "wall_ms": 13364.0974,
+      "served": 0,
+      "fallbacks": 0,
+      "memory_behind": 0,
+      "thin_verified": true,
+      "overall": {
+        "n": 3464,
+        "median": 3.5063,
+        "p95": 6.9302,
+        "p99": 9.3112,
+        "max": 15.05,
+        "mean": 3.857
+      },
+      "select_ms": {
+        "n": 377,
+        "median": 0.0047,
+        "p95": 0.0073,
+        "p99": 0.0118,
+        "max": 0.0561,
+        "mean": 0.0053
+      },
+      "classes": {
+        "ff14": {
+          "n": 39,
+          "median": 3.9001,
+          "p95": 5.6089,
+          "p99": 5.644,
+          "max": 5.644,
+          "mean": 3.7322
+        },
+        "holdout": {
+          "n": 1273,
+          "median": 4.0593,
+          "p95": 7.9765,
+          "p99": 10.201,
+          "max": 15.05,
+          "mean": 4.4498
+        },
+        "tuned": {
+          "n": 576,
+          "median": 3.8894,
+          "p95": 6.9818,
+          "p99": 8.6552,
+          "max": 9.8255,
+          "mean": 4.1266
+        },
+        "words": {
+          "n": 1576,
+          "median": 3.0292,
+          "p95": 5.1341,
+          "p99": 7.0595,
+          "max": 10.5674,
+          "mean": 3.2827
+        }
+      },
+      "positions": {
+        "1-4": {
+          "n": 1507,
+          "median": 2.6537,
+          "p95": 3.8484,
+          "p99": 4.5983,
+          "max": 5.5919,
+          "mean": 2.7902
+        },
+        "17+": {
+          "n": 226,
+          "median": 6.7647,
+          "p95": 10.201,
+          "p99": 13.3621,
+          "max": 15.05,
+          "mean": 7.1126
+        },
+        "5-8": {
+          "n": 1049,
+          "median": 3.9106,
+          "p95": 6.4661,
+          "p99": 8.3376,
+          "max": 10.9609,
+          "mean": 4.1856
+        },
+        "9-16": {
+          "n": 682,
+          "median": 4.3879,
+          "p95": 6.8138,
+          "p99": 8.5635,
+          "max": 9.8255,
+          "mean": 4.6298
+        }
+      },
+      "memory": {
+        "ready": {
+          "active_clients": 191397888,
+          "standby_clients": 0,
+          "owner": 0,
+          "host": 0,
+          "total": 191397888,
+          "per_active_client_mib": {
+            "n": 1,
+            "median": 182.5312,
+            "p95": 182.5312,
+            "p99": 182.5312,
+            "max": 182.5312,
+            "mean": 182.5312
+          }
+        },
+        "held": {
+          "active_clients": 193679360,
+          "standby_clients": 0,
+          "owner": 0,
+          "host": 0,
+          "total": 193679360,
+          "per_active_client_mib": {
+            "n": 1,
+            "median": 184.707,
+            "p95": 184.707,
+            "p99": 184.707,
+            "max": 184.707,
+            "mean": 184.707
+          }
+        }
+      }
+    },
+    {
+      "type": "keys",
+      "mode": "engine",
+      "clients": 1,
+      "standbys": 0,
+      "wall_ms": 4853.1596,
+      "served": 3465,
+      "fallbacks": 0,
+      "memory_behind": 0,
+      "thin_verified": true,
+      "overall": {
+        "n": 3464,
+        "median": 1.1241,
+        "p95": 3.7661,
+        "p99": 5.1774,
+        "max": 9.2121,
+        "mean": 1.4004
+      },
+      "select_ms": {
+        "n": 377,
+        "median": 0.0006,
+        "p95": 0.0008,
+        "p99": 0.0041,
+        "max": 0.098,
+        "mean": 0.0014
+      },
+      "classes": {
+        "ff14": {
+          "n": 39,
+          "median": 1.4802,
+          "p95": 3.0477,
+          "p99": 4.2509,
+          "max": 4.2509,
+          "mean": 1.5587
+        },
+        "holdout": {
+          "n": 1273,
+          "median": 1.5261,
+          "p95": 4.4904,
+          "p99": 6.3698,
+          "max": 9.2121,
+          "mean": 1.8627
+        },
+        "tuned": {
+          "n": 576,
+          "median": 1.236,
+          "p95": 3.0743,
+          "p99": 4.3461,
+          "max": 5.0993,
+          "mean": 1.4131
+        },
+        "words": {
+          "n": 1576,
+          "median": 0.7686,
+          "p95": 2.7045,
+          "p99": 4.3283,
+          "max": 5.1982,
+          "mean": 1.0185
+        }
+      },
+      "positions": {
+        "1-4": {
+          "n": 1507,
+          "median": 0.573,
+          "p95": 2.6954,
+          "p99": 4.39,
+          "max": 5.1982,
+          "mean": 0.8202
+        },
+        "17+": {
+          "n": 226,
+          "median": 3.582,
+          "p95": 6.3925,
+          "p99": 7.5934,
+          "max": 9.2121,
+          "mean": 3.8313
+        },
+        "5-8": {
+          "n": 1049,
+          "median": 1.289,
+          "p95": 3.0612,
+          "p99": 4.1141,
+          "max": 4.9201,
+          "mean": 1.4791
+        },
+        "9-16": {
+          "n": 682,
+          "median": 1.6265,
+          "p95": 3.0649,
+          "p99": 3.9949,
+          "max": 4.7524,
+          "mean": 1.756
+        }
+      },
+      "memory": {
+        "ready": {
+          "active_clients": 1875968,
+          "standby_clients": 0,
+          "owner": 1699840,
+          "host": 216764416,
+          "total": 220340224,
+          "per_active_client_mib": {
+            "n": 1,
+            "median": 1.7891,
+            "p95": 1.7891,
+            "p99": 1.7891,
+            "max": 1.7891,
+            "mean": 1.7891
+          }
+        },
+        "held": {
+          "active_clients": 2371584,
+          "standby_clients": 0,
+          "owner": 1699840,
+          "host": 221335552,
+          "total": 225406976,
+          "per_active_client_mib": {
+            "n": 1,
+            "median": 2.2617,
+            "p95": 2.2617,
+            "p99": 2.2617,
+            "max": 2.2617,
+            "mean": 2.2617
+          }
+        }
+      }
+    },
+    {
+      "type": "keys",
+      "mode": "inproc",
+      "clients": 2,
+      "standbys": 0,
+      "wall_ms": 15985.4845,
+      "served": 0,
+      "fallbacks": 0,
+      "memory_behind": 0,
+      "thin_verified": true,
+      "overall": {
+        "n": 6928,
+        "median": 4.0603,
+        "p95": 8.5208,
+        "p99": 11.0324,
+        "max": 18.1843,
+        "mean": 4.6106
+      },
+      "select_ms": {
+        "n": 754,
+        "median": 0.0057,
+        "p95": 0.0088,
+        "p99": 0.0187,
+        "max": 0.1103,
+        "mean": 0.0064
+      },
+      "classes": {
+        "ff14": {
+          "n": 78,
+          "median": 5.398,
+          "p95": 8.0206,
+          "p99": 11.5174,
+          "max": 11.5174,
+          "mean": 5.4343
+        },
+        "holdout": {
+          "n": 2546,
+          "median": 5.1769,
+          "p95": 9.6881,
+          "p99": 12.3607,
+          "max": 18.1843,
+          "mean": 5.4706
+        },
+        "tuned": {
+          "n": 1152,
+          "median": 4.416,
+          "p95": 7.9468,
+          "p99": 9.8933,
+          "max": 13.2707,
+          "mean": 4.7421
+        },
+        "words": {
+          "n": 3152,
+          "median": 3.5549,
+          "p95": 6.462,
+          "p99": 8.5245,
+          "max": 12.8111,
+          "mean": 3.8475
+        }
+      },
+      "positions": {
+        "1-4": {
+          "n": 3014,
+          "median": 3.1608,
+          "p95": 4.6697,
+          "p99": 5.5355,
+          "max": 7.7164,
+          "mean": 3.2382
+        },
+        "17+": {
+          "n": 452,
+          "median": 7.9945,
+          "p95": 12.4014,
+          "p99": 14.6156,
+          "max": 18.1843,
+          "mean": 8.3099
+        },
+        "5-8": {
+          "n": 2098,
+          "median": 4.8173,
+          "p95": 8.2161,
+          "p99": 10.4462,
+          "max": 12.8111,
+          "mean": 5.0915
+        },
+        "9-16": {
+          "n": 1364,
+          "median": 5.4957,
+          "p95": 8.7012,
+          "p99": 10.2108,
+          "max": 13.5183,
+          "mean": 5.6776
+        }
+      },
+      "memory": {
+        "ready": {
+          "active_clients": 381997056,
+          "standby_clients": 0,
+          "owner": 0,
+          "host": 0,
+          "total": 381997056,
+          "per_active_client_mib": {
+            "n": 2,
+            "median": 182.1504,
+            "p95": 182.5469,
+            "p99": 182.5469,
+            "max": 182.5469,
+            "mean": 182.1504
+          }
+        },
+        "held": {
+          "active_clients": 385196032,
+          "standby_clients": 0,
+          "owner": 0,
+          "host": 0,
+          "total": 385196032,
+          "per_active_client_mib": {
+            "n": 2,
+            "median": 183.6758,
+            "p95": 184.7227,
+            "p99": 184.7227,
+            "max": 184.7227,
+            "mean": 183.6758
+          }
+        }
+      }
+    },
+    {
+      "type": "keys",
+      "mode": "engine",
+      "clients": 2,
+      "standbys": 0,
+      "wall_ms": 5034.2331,
+      "served": 6930,
+      "fallbacks": 0,
+      "memory_behind": 0,
+      "thin_verified": true,
+      "overall": {
+        "n": 6928,
+        "median": 1.1423,
+        "p95": 3.9087,
+        "p99": 5.5672,
+        "max": 10.0436,
+        "mean": 1.4527
+      },
+      "select_ms": {
+        "n": 754,
+        "median": 0.0005,
+        "p95": 0.0008,
+        "p99": 0.0032,
+        "max": 0.1214,
+        "mean": 0.0014
+      },
+      "classes": {
+        "ff14": {
+          "n": 78,
+          "median": 1.5533,
+          "p95": 3.0837,
+          "p99": 4.5436,
+          "max": 4.5436,
+          "mean": 1.615
+        },
+        "holdout": {
+          "n": 2546,
+          "median": 1.6151,
+          "p95": 4.8508,
+          "p99": 6.8256,
+          "max": 10.0436,
+          "mean": 1.9663
+        },
+        "tuned": {
+          "n": 1152,
+          "median": 1.2538,
+          "p95": 3.1097,
+          "p99": 4.3267,
+          "max": 5.2351,
+          "mean": 1.4169
+        },
+        "words": {
+          "n": 3152,
+          "median": 0.7829,
+          "p95": 2.8713,
+          "p99": 4.4942,
+          "max": 6.1023,
+          "mean": 1.0469
+        }
+      },
+      "positions": {
+        "1-4": {
+          "n": 3014,
+          "median": 0.5911,
+          "p95": 2.8494,
+          "p99": 4.7267,
+          "max": 6.1023,
+          "mean": 0.8504
+        },
+        "17+": {
+          "n": 452,
+          "median": 3.7956,
+          "p95": 6.9217,
+          "p99": 8.4317,
+          "max": 10.0436,
+          "mean": 4.0731
+        },
+        "5-8": {
+          "n": 2098,
+          "median": 1.3226,
+          "p95": 3.1592,
+          "p99": 4.1058,
+          "max": 5.0434,
+          "mean": 1.5207
+        },
+        "9-16": {
+          "n": 1364,
+          "median": 1.6643,
+          "p95": 3.1726,
+          "p99": 4.1004,
+          "max": 4.7845,
+          "mean": 1.8107
+        }
+      },
+      "memory": {
+        "ready": {
+          "active_clients": 3764224,
+          "standby_clients": 0,
+          "owner": 1605632,
+          "host": 221274112,
+          "total": 226643968,
+          "per_active_client_mib": {
+            "n": 2,
+            "median": 1.7949,
+            "p95": 1.7969,
+            "p99": 1.7969,
+            "max": 1.7969,
+            "mean": 1.7949
+          }
+        },
+        "held": {
+          "active_clients": 4395008,
+          "standby_clients": 0,
+          "owner": 1605632,
+          "host": 232460288,
+          "total": 238460928,
+          "per_active_client_mib": {
+            "n": 2,
+            "median": 2.0957,
+            "p95": 2.1172,
+            "p99": 2.1172,
+            "max": 2.1172,
+            "mean": 2.0957
+          }
+        }
+      }
+    },
+    {
+      "type": "keys",
+      "mode": "inproc",
+      "clients": 4,
+      "standbys": 0,
+      "wall_ms": 22925.6382,
+      "served": 0,
+      "fallbacks": 0,
+      "memory_behind": 0,
+      "thin_verified": true,
+      "overall": {
+        "n": 13856,
+        "median": 6.0136,
+        "p95": 11.9886,
+        "p99": 15.0271,
+        "max": 21.6125,
+        "mean": 6.5796
+      },
+      "select_ms": {
+        "n": 1508,
+        "median": 0.0095,
+        "p95": 0.0141,
+        "p99": 0.0224,
+        "max": 0.1168,
+        "mean": 0.0104
+      },
+      "classes": {
+        "ff14": {
+          "n": 156,
+          "median": 5.6606,
+          "p95": 10.8457,
+          "p99": 13.5132,
+          "max": 13.6331,
+          "mean": 6.1304
+        },
+        "holdout": {
+          "n": 5092,
+          "median": 7.1284,
+          "p95": 13.4791,
+          "p99": 16.7445,
+          "max": 21.6125,
+          "mean": 7.5386
+        },
+        "tuned": {
+          "n": 2304,
+          "median": 6.6405,
+          "p95": 11.656,
+          "p99": 14.2148,
+          "max": 16.5288,
+          "mean": 6.8921
+        },
+        "words": {
+          "n": 6304,
+          "median": 5.411,
+          "p95": 9.5282,
+          "p99": 12.0243,
+          "max": 17.5243,
+          "mean": 5.7018
+        }
+      },
+      "positions": {
+        "1-4": {
+          "n": 6028,
+          "median": 4.4376,
+          "p95": 6.8276,
+          "p99": 8.0347,
+          "max": 10.4494,
+          "mean": 4.5531
+        },
+        "17+": {
+          "n": 904,
+          "median": 11.6577,
+          "p95": 16.7556,
+          "p99": 19.6837,
+          "max": 21.6125,
+          "mean": 11.8435
+        },
+        "5-8": {
+          "n": 4196,
+          "median": 7.1804,
+          "p95": 11.3171,
+          "p99": 13.7112,
+          "max": 17.5243,
+          "mean": 7.3942
+        },
+        "9-16": {
+          "n": 2728,
+          "median": 7.8763,
+          "p95": 12.0442,
+          "p99": 14.2203,
+          "max": 18.0145,
+          "mean": 8.0601
+        }
+      },
+      "memory": {
+        "ready": {
+          "active_clients": 764465152,
+          "standby_clients": 0,
+          "owner": 0,
+          "host": 0,
+          "total": 764465152,
+          "per_active_client_mib": {
+            "n": 4,
+            "median": 182.377,
+            "p95": 182.5352,
+            "p99": 182.5352,
+            "max": 182.5352,
+            "mean": 182.2627
+          }
+        },
+        "held": {
+          "active_clients": 773447680,
+          "standby_clients": 0,
+          "owner": 0,
+          "host": 0,
+          "total": 773447680,
+          "per_active_client_mib": {
+            "n": 4,
+            "median": 184.9941,
+            "p95": 185.043,
+            "p99": 185.043,
+            "max": 185.043,
+            "mean": 184.4043
+          }
+        }
+      }
+    },
+    {
+      "type": "keys",
+      "mode": "engine",
+      "clients": 4,
+      "standbys": 0,
+      "wall_ms": 5148.2256,
+      "served": 13860,
+      "fallbacks": 0,
+      "memory_behind": 0,
+      "thin_verified": true,
+      "overall": {
+        "n": 13856,
+        "median": 1.1803,
+        "p95": 3.9621,
+        "p99": 5.6776,
+        "max": 11.0207,
+        "mean": 1.4855
+      },
+      "select_ms": {
+        "n": 1508,
+        "median": 0.0005,
+        "p95": 0.0008,
+        "p99": 0.0032,
+        "max": 0.1573,
+        "mean": 0.0014
+      },
+      "classes": {
+        "ff14": {
+          "n": 156,
+          "median": 1.5257,
+          "p95": 2.9797,
+          "p99": 4.2064,
+          "max": 4.4656,
+          "mean": 1.5639
+        },
+        "holdout": {
+          "n": 5092,
+          "median": 1.6074,
+          "p95": 4.8401,
+          "p99": 7.0365,
+          "max": 11.0207,
+          "mean": 1.9781
+        },
+        "tuned": {
+          "n": 2304,
+          "median": 1.2521,
+          "p95": 3.1415,
+          "p99": 4.3237,
+          "max": 7.683,
+          "mean": 1.429
+        },
+        "words": {
+          "n": 6304,
+          "median": 0.831,
+          "p95": 3.0074,
+          "p99": 4.8354,
+          "max": 6.1517,
+          "mean": 1.1062
+        }
+      },
+      "positions": {
+        "1-4": {
+          "n": 6028,
+          "median": 0.6159,
+          "p95": 2.9599,
+          "p99": 4.9672,
+          "max": 6.1517,
+          "mean": 0.8891
+        },
+        "17+": {
+          "n": 904,
+          "median": 3.7717,
+          "p95": 7.1536,
+          "p99": 8.8498,
+          "max": 11.0207,
+          "mean": 4.1336
+        },
+        "5-8": {
+          "n": 4196,
+          "median": 1.3598,
+          "p95": 3.2199,
+          "p99": 4.1175,
+          "max": 5.3303,
+          "mean": 1.5509
+        },
+        "9-16": {
+          "n": 2728,
+          "median": 1.6669,
+          "p95": 3.2189,
+          "p99": 4.1641,
+          "max": 4.9657,
+          "mean": 1.825
+        }
+      },
+      "memory": {
+        "ready": {
+          "active_clients": 7532544,
+          "standby_clients": 0,
+          "owner": 1605632,
+          "host": 232431616,
+          "total": 241569792,
+          "per_active_client_mib": {
+            "n": 4,
+            "median": 1.7969,
+            "p95": 1.7969,
+            "p99": 1.7969,
+            "max": 1.7969,
+            "mean": 1.7959
+          }
+        },
+        "held": {
+          "active_clients": 9216000,
+          "standby_clients": 0,
+          "owner": 1605632,
+          "host": 240328704,
+          "total": 251150336,
+          "per_active_client_mib": {
+            "n": 4,
+            "median": 2.1895,
+            "p95": 2.2695,
+            "p99": 2.2695,
+            "max": 2.2695,
+            "mean": 2.1973
+          }
+        }
+      }
+    },
+    {
+      "type": "keys",
+      "mode": "inproc",
+      "clients": 8,
+      "standbys": 4,
+      "wall_ms": 46531.8567,
+      "served": 0,
+      "fallbacks": 0,
+      "memory_behind": 0,
+      "thin_verified": true,
+      "overall": {
+        "n": 27712,
+        "median": 12.6588,
+        "p95": 21.4644,
+        "p99": 25.7481,
+        "max": 49.9754,
+        "mean": 13.314
+      },
+      "select_ms": {
+        "n": 3016,
+        "median": 0.0131,
+        "p95": 0.0207,
+        "p99": 0.0355,
+        "max": 0.1778,
+        "mean": 0.0144
+      },
+      "classes": {
+        "ff14": {
+          "n": 312,
+          "median": 9.1902,
+          "p95": 17.6602,
+          "p99": 20.9166,
+          "max": 22.7779,
+          "mean": 9.4738
+        },
+        "holdout": {
+          "n": 10184,
+          "median": 14.6018,
+          "p95": 23.6993,
+          "p99": 27.7026,
+          "max": 35.2046,
+          "mean": 14.8907
+        },
+        "tuned": {
+          "n": 4608,
+          "median": 13.3516,
+          "p95": 20.832,
+          "p99": 23.7663,
+          "max": 30.8993,
+          "mean": 13.6171
+        },
+        "words": {
+          "n": 12608,
+          "median": 11.6709,
+          "p95": 18.2879,
+          "p99": 21.6687,
+          "max": 49.9754,
+          "mean": 12.0246
+        }
+      },
+      "positions": {
+        "1-4": {
+          "n": 12056,
+          "median": 10.3281,
+          "p95": 13.9067,
+          "p99": 15.791,
+          "max": 47.2454,
+          "mean": 10.0793
+        },
+        "17+": {
+          "n": 1808,
+          "median": 21.144,
+          "p95": 27.8254,
+          "p99": 31.0414,
+          "max": 35.2046,
+          "mean": 21.3126
+        },
+        "5-8": {
+          "n": 8392,
+          "median": 14.5613,
+          "p95": 20.3378,
+          "p99": 23.3182,
+          "max": 49.9754,
+          "mean": 14.6097
+        },
+        "9-16": {
+          "n": 5456,
+          "median": 15.8151,
+          "p95": 21.6771,
+          "p99": 24.4507,
+          "max": 31.4915,
+          "mean": 15.8181
+        }
+      },
+      "memory": {
+        "ready": {
+          "active_clients": 1529761792,
+          "standby_clients": 765296640,
+          "owner": 0,
+          "host": 0,
+          "total": 2295058432,
+          "per_active_client_mib": {
+            "n": 8,
+            "median": 182.377,
+            "p95": 182.5469,
+            "p99": 182.5469,
+            "max": 182.5469,
+            "mean": 182.3618
+          }
+        },
+        "held": {
+          "active_clients": 1546747904,
+          "standby_clients": 764923904,
+          "owner": 0,
+          "host": 0,
+          "total": 2311671808,
+          "per_active_client_mib": {
+            "n": 8,
+            "median": 184.7656,
+            "p95": 184.9062,
+            "p99": 184.9062,
+            "max": 184.9062,
+            "mean": 184.3867
+          }
+        }
+      }
+    },
+    {
+      "type": "keys",
+      "mode": "engine",
+      "clients": 8,
+      "standbys": 4,
+      "wall_ms": 6137.6369,
+      "served": 27720,
+      "fallbacks": 0,
+      "memory_behind": 0,
+      "thin_verified": true,
+      "overall": {
+        "n": 27712,
+        "median": 1.3277,
+        "p95": 4.9733,
+        "p99": 7.4822,
+        "max": 17.9,
+        "mean": 1.7665
+      },
+      "select_ms": {
+        "n": 3016,
+        "median": 0.0005,
+        "p95": 0.0009,
+        "p99": 0.0032,
+        "max": 0.1903,
+        "mean": 0.0016
+      },
+      "classes": {
+        "ff14": {
+          "n": 312,
+          "median": 1.7468,
+          "p95": 4.0403,
+          "p99": 5.5075,
+          "max": 6.0348,
+          "mean": 1.8176
+        },
+        "holdout": {
+          "n": 10184,
+          "median": 2.0402,
+          "p95": 6.4575,
+          "p99": 9.2373,
+          "max": 17.9,
+          "mean": 2.5339
+        },
+        "tuned": {
+          "n": 4608,
+          "median": 1.3765,
+          "p95": 3.5595,
+          "p99": 5.1093,
+          "max": 7.3998,
+          "mean": 1.5832
+        },
+        "words": {
+          "n": 12608,
+          "median": 0.9028,
+          "p95": 3.2894,
+          "p99": 5.4979,
+          "max": 7.7745,
+          "mean": 1.2123
+        }
+      },
+      "positions": {
+        "1-4": {
+          "n": 12056,
+          "median": 0.6707,
+          "p95": 3.2571,
+          "p99": 5.7731,
+          "max": 8.8044,
+          "mean": 0.999
+        },
+        "17+": {
+          "n": 1808,
+          "median": 4.9177,
+          "p95": 9.4172,
+          "p99": 12.0829,
+          "max": 17.9,
+          "mean": 5.3297
+        },
+        "5-8": {
+          "n": 8392,
+          "median": 1.5475,
+          "p95": 3.8255,
+          "p99": 5.2703,
+          "max": 7.9237,
+          "mean": 1.7941
+        },
+        "9-16": {
+          "n": 5456,
+          "median": 2.0382,
+          "p95": 4.1267,
+          "p99": 5.4271,
+          "max": 10.6783,
+          "mean": 2.2391
+        }
+      },
+      "memory": {
+        "ready": {
+          "active_clients": 15003648,
+          "standby_clients": 5218304,
+          "owner": 1605632,
+          "host": 240328704,
+          "total": 262156288,
+          "per_active_client_mib": {
+            "n": 8,
+            "median": 1.7891,
+            "p95": 1.793,
+            "p99": 1.793,
+            "max": 1.793,
+            "mean": 1.7886
+          }
+        },
+        "held": {
+          "active_clients": 18067456,
+          "standby_clients": 5218304,
+          "owner": 1605632,
+          "host": 252395520,
+          "total": 277286912,
+          "per_active_client_mib": {
+            "n": 8,
+            "median": 2.1309,
+            "p95": 2.2617,
+            "p99": 2.2617,
+            "max": 2.2617,
+            "mean": 2.1538
+          }
+        }
+      }
+    },
+    {
+      "type": "deep_page",
+      "result": {
+        "mode": "inproc",
+        "thin": false,
+        "fallbacks": 0,
+        "initial_ms": {
+          "n": 10,
+          "median": 2.9634,
+          "p95": 5.6168,
+          "p99": 5.6168,
+          "max": 5.6168,
+          "mean": 3.4054
+        },
+        "expand_ms": {
+          "n": 20,
+          "median": 8.5533,
+          "p95": 40.7368,
+          "p99": 64.8437,
+          "max": 64.8437,
+          "mean": 14.4033
+        },
+        "page_step_ms": {
+          "n": 445,
+          "median": 0.0005,
+          "p95": 0.0014,
+          "p99": 15.7703,
+          "max": 64.846,
+          "mean": 0.5513
+        },
+        "inputs": [
+          {
+            "reading": "shi",
+            "initial_count": 217,
+            "final_count": 217,
+            "pages": 31,
+            "expansions": 1,
+            "initial_ms": 2.8285,
+            "expand_total_ms": 8.1397,
+            "list_hash": 13670114203355115821
+          },
+          {
+            "reading": "yi",
+            "initial_count": 458,
+            "final_count": 458,
+            "pages": 66,
+            "expansions": 1,
+            "initial_ms": 3.2374,
+            "expand_total_ms": 10.0227,
+            "list_hash": 4958969116229327817
+          },
+          {
+            "reading": "ji",
+            "initial_count": 394,
+            "final_count": 394,
+            "pages": 57,
+            "expansions": 1,
+            "initial_ms": 2.6287,
+            "expand_total_ms": 7.7548,
+            "list_hash": 9948342917984979959
+          },
+          {
+            "reading": "li",
+            "initial_count": 268,
+            "final_count": 268,
+            "pages": 39,
+            "expansions": 1,
+            "initial_ms": 2.8423,
+            "expand_total_ms": 8.3665,
+            "list_hash": 9898905696592018374
+          },
+          {
+            "reading": "zhi",
+            "initial_count": 305,
+            "final_count": 305,
+            "pages": 44,
+            "expansions": 1,
+            "initial_ms": 2.9234,
+            "expand_total_ms": 8.7402,
+            "list_hash": 5507656421202839267
+          },
+          {
+            "reading": "zhongguo",
+            "initial_count": 31,
+            "final_count": 202,
+            "pages": 29,
+            "expansions": 3,
+            "initial_ms": 4.4074,
+            "expand_total_ms": 62.442,
+            "list_hash": 12286573835682480865
+          },
+          {
+            "reading": "wozaiditieshang",
+            "initial_count": 24,
+            "final_count": 180,
+            "pages": 26,
+            "expansions": 3,
+            "initial_ms": 5.6168,
+            "expand_total_ms": 97.9966,
+            "list_hash": 6587130398294488645
+          },
+          {
+            "reading": "xianzai",
+            "initial_count": 32,
+            "final_count": 698,
+            "pages": 100,
+            "expansions": 3,
+            "initial_ms": 3.9088,
+            "expand_total_ms": 44.6676,
+            "list_hash": 7532148106404384189
+          },
+          {
+            "reading": "wenti",
+            "initial_count": 28,
+            "final_count": 214,
+            "pages": 31,
+            "expansions": 3,
+            "initial_ms": 3.0035,
+            "expand_total_ms": 16.0634,
+            "list_hash": 4742354247729286622
+          },
+          {
+            "reading": "keyi",
+            "initial_count": 33,
+            "final_count": 222,
+            "pages": 32,
+            "expansions": 3,
+            "initial_ms": 2.6568,
+            "expand_total_ms": 23.8718,
+            "list_hash": 15980189130939450419
+          }
+        ]
+      }
+    },
+    {
+      "type": "deep_page",
+      "result": {
+        "mode": "engine",
+        "thin": true,
+        "fallbacks": 0,
+        "initial_ms": {
+          "n": 10,
+          "median": 2.1166,
+          "p95": 5.0869,
+          "p99": 5.0869,
+          "max": 5.0869,
+          "mean": 2.389
+        },
+        "expand_ms": {
+          "n": 20,
+          "median": 6.8141,
+          "p95": 52.2142,
+          "p99": 93.6941,
+          "max": 93.6941,
+          "mean": 16.9884
+        },
+        "page_step_ms": {
+          "n": 445,
+          "median": 0.0005,
+          "p95": 0.0011,
+          "p99": 25.4627,
+          "max": 93.6972,
+          "mean": 0.7252
+        },
+        "inputs": [
+          {
+            "reading": "shi",
+            "initial_count": 217,
+            "final_count": 217,
+            "pages": 31,
+            "expansions": 1,
+            "initial_ms": 1.4918,
+            "expand_total_ms": 2.5687,
+            "list_hash": 13670114203355115821
+          },
+          {
+            "reading": "yi",
+            "initial_count": 458,
+            "final_count": 458,
+            "pages": 66,
+            "expansions": 1,
+            "initial_ms": 5.0869,
+            "expand_total_ms": 4.6348,
+            "list_hash": 4958969116229327817
+          },
+          {
+            "reading": "ji",
+            "initial_count": 394,
+            "final_count": 394,
+            "pages": 57,
+            "expansions": 1,
+            "initial_ms": 4.3354,
+            "expand_total_ms": 4.184,
+            "list_hash": 9948342917984979959
+          },
+          {
+            "reading": "li",
+            "initial_count": 268,
+            "final_count": 268,
+            "pages": 39,
+            "expansions": 1,
+            "initial_ms": 2.3035,
+            "expand_total_ms": 2.8258,
+            "list_hash": 9898905696592018374
+          },
+          {
+            "reading": "zhi",
+            "initial_count": 305,
+            "final_count": 305,
+            "pages": 44,
+            "expansions": 1,
+            "initial_ms": 2.8528,
+            "expand_total_ms": 3.1271,
+            "list_hash": 5507656421202839267
+          },
+          {
+            "reading": "zhongguo",
+            "initial_count": 31,
+            "final_count": 202,
+            "pages": 29,
+            "expansions": 3,
+            "initial_ms": 2.1085,
+            "expand_total_ms": 72.1232,
+            "list_hash": 12286573835682480865
+          },
+          {
+            "reading": "wozaiditieshang",
+            "initial_count": 24,
+            "final_count": 180,
+            "pages": 26,
+            "expansions": 3,
+            "initial_ms": 2.1246,
+            "expand_total_ms": 131.1539,
+            "list_hash": 6587130398294488645
+          },
+          {
+            "reading": "xianzai",
+            "initial_count": 32,
+            "final_count": 698,
+            "pages": 100,
+            "expansions": 3,
+            "initial_ms": 1.9522,
+            "expand_total_ms": 77.5899,
+            "list_hash": 7532148106404384189
+          },
+          {
+            "reading": "wenti",
+            "initial_count": 28,
+            "final_count": 214,
+            "pages": 31,
+            "expansions": 3,
+            "initial_ms": 0.8279,
+            "expand_total_ms": 15.9175,
+            "list_hash": 4742354247729286622
+          },
+          {
+            "reading": "keyi",
+            "initial_count": 33,
+            "final_count": 222,
+            "pages": 32,
+            "expansions": 3,
+            "initial_ms": 0.8063,
+            "expand_total_ms": 25.6439,
+            "list_hash": 15980189130939450419
+          }
+        ]
+      }
+    },
+    {
+      "type": "large_personal",
+      "result": {
+        "mode": "inproc",
+        "thin": false,
+        "ready_ms": 1610.0505,
+        "fallbacks": 0,
+        "memory_behind": 0,
+        "steady_key_ms": {
+          "n": 432,
+          "median": 4.2674,
+          "p95": 6.9805,
+          "p99": 8.2294,
+          "max": 10.0675,
+          "mean": 4.3151
+        },
+        "learn_commit_ms": {
+          "n": 10,
+          "median": 1.6952,
+          "p95": 2.2222,
+          "p99": 2.2222,
+          "max": 2.2222,
+          "mean": 1.7472
+        },
+        "post_learn_first_key_ms": {
+          "n": 10,
+          "median": 2.7612,
+          "p95": 3.7206,
+          "p99": 3.7206,
+          "max": 3.7206,
+          "mean": 2.9251
+        },
+        "mem_ready": {
+          "private": 198717440,
+          "working_set": 200228864,
+          "peak_working_set": 261865472,
+          "handles": 107
+        },
+        "mem_end": {
+          "private": 200208384,
+          "working_set": 201027584,
+          "peak_working_set": 261865472,
+          "handles": 107
+        }
+      },
+      "owner": {
+        "private": 0,
+        "working_set": 0,
+        "peak_working_set": 0,
+        "handles": 0
+      },
+      "host": {
+        "private": 0,
+        "working_set": 0,
+        "peak_working_set": 0,
+        "handles": 0
+      }
+    },
+    {
+      "type": "large_personal",
+      "result": {
+        "mode": "engine",
+        "thin": true,
+        "ready_ms": 22.8979,
+        "fallbacks": 0,
+        "memory_behind": 0,
+        "steady_key_ms": {
+          "n": 432,
+          "median": 2.6489,
+          "p95": 4.5112,
+          "p99": 5.4547,
+          "max": 5.7016,
+          "mean": 2.4105
+        },
+        "learn_commit_ms": {
+          "n": 10,
+          "median": 1.8349,
+          "p95": 2.037,
+          "p99": 2.037,
+          "max": 2.037,
+          "mean": 1.8512
+        },
+        "post_learn_first_key_ms": {
+          "n": 10,
+          "median": 2.6651,
+          "p95": 4.2165,
+          "p99": 4.2165,
+          "max": 4.2165,
+          "mean": 2.8591
+        },
+        "mem_ready": {
+          "private": 7802880,
+          "working_set": 15454208,
+          "peak_working_set": 15454208,
+          "handles": 140
+        },
+        "mem_end": {
+          "private": 8093696,
+          "working_set": 15740928,
+          "peak_working_set": 15740928,
+          "handles": 140
+        }
+      },
+      "owner": {
+        "private": 1695744,
+        "working_set": 9482240,
+        "peak_working_set": 9535488,
+        "handles": 142
+      },
+      "host": {
+        "private": 231948288,
+        "working_set": 230215680,
+        "peak_working_set": 230215680,
+        "handles": 91
+      }
+    },
+    {
+      "type": "done"
+    }
+  ]
+}

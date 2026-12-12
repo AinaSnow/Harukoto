@@ -142,6 +142,31 @@ internal static class UpdateCheckTests
                 Check(run.GetValue(UpdateCheckOptions.RunValue) == null, "no entry without an executable");
                 Check(UpdateCheckOptions.InstalledExe(@"C:\Program Files\Meowpuut\IME\abc\MeowpuutTip.dll") == exe, "renderer beside the service");
                 Check(UpdateCheckOptions.InstalledExe(null) == null && UpdateCheckOptions.InstalledExe("") == null, "not registered");
+
+                // Exercise the same post-install path as Setup. Never use the real Run key or renderer.
+                input.DeleteValue(UpdateCheckOptions.AutoValue);
+                int prompts = 0;
+                Func<bool> ask = () => { ++prompts; return true; };
+                string newer = UpdateCheckOptions.InstalledExe(@"C:\Program Files\Meowpuut\IME\def\MeowpuutTip.dll");
+                Func<string, bool> exists = file => file == exe || file == newer;
+                Check(UpdateCheckOptions.ConfigureAfterInstall(input, run, ask, exe, exists) && prompts == 1 &&
+                    (string)run.GetValue(UpdateCheckOptions.RunValue) == UpdateCheckOptions.StartupCommand(exe), "first opt-in");
+                UpdateCheckOptions.SetStartup(run, null, false); // Uninstall retains the preference.
+                Check(run.GetValue(UpdateCheckOptions.RunValue) == null && UpdateCheckOptions.ReadAuto(input), "uninstall");
+                Check(UpdateCheckOptions.ConfigureAfterInstall(input, run, ask, exe, exists) && prompts == 1 &&
+                    (string)run.GetValue(UpdateCheckOptions.RunValue) == UpdateCheckOptions.StartupCommand(exe), "reinstall restores entry");
+                Check(UpdateCheckOptions.ConfigureAfterInstall(input, run, ask, newer, exists) && prompts == 1 &&
+                    (string)run.GetValue(UpdateCheckOptions.RunValue) == UpdateCheckOptions.StartupCommand(newer), "upgrade refreshes path");
+                Check(!UpdateCheckOptions.ConfigureAfterInstall(input, run, ask, newer, file => false) &&
+                    UpdateCheckOptions.ReadAuto(input) && run.GetValue(UpdateCheckOptions.RunValue) == null, "missing file keeps preference only");
+                foreach (var invalid in new[] { null, @"relative\MeowpuutGlassPreview.exe", @"C:\bad""dir\MeowpuutGlassPreview.exe",
+                        @"C:\old\..\MeowpuutGlassPreview.exe", @"C:\other.exe" }) {
+                    Check(!UpdateCheckOptions.ConfigureAfterInstall(input, run, ask, invalid, file => true) &&
+                        run.GetValue(UpdateCheckOptions.RunValue) == null, "invalid path rejected");
+                }
+                UpdateCheckOptions.RecordChoice(input, false);
+                Check(UpdateCheckOptions.ConfigureAfterInstall(input, run, ask, newer, exists) && prompts == 1 &&
+                    !UpdateCheckOptions.ReadAuto(input) && run.GetValue(UpdateCheckOptions.RunValue) == null, "disabled stays disabled");
             }
         } finally { Registry.CurrentUser.DeleteSubKeyTree(path, false); }
     }

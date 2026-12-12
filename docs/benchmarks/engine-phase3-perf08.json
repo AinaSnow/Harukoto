@@ -1,0 +1,1468 @@
+{
+  "base": {
+    "format": 1,
+    "mode": "direct-offscreen",
+    "ff14": false,
+    "groups": {
+      "warmup": {
+        "updates": 1,
+        "superseded": 0,
+        "late_over_20ms": 1,
+        "ms": {
+          "query": {
+            "n": 1,
+            "median": 0.3262,
+            "p95": 0.3262,
+            "maximum": 0.3262
+          },
+          "payload": {
+            "n": 1,
+            "median": 0.0271,
+            "p95": 0.0271,
+            "maximum": 0.0271
+          },
+          "send": {
+            "n": 1,
+            "median": 1.9395,
+            "p95": 1.9395,
+            "maximum": 1.9395
+          },
+          "to_receiver": {
+            "n": 1,
+            "median": 0.0596,
+            "p95": 0.0596,
+            "maximum": 0.0596
+          },
+          "parse": {
+            "n": 1,
+            "median": 1.709,
+            "p95": 1.709,
+            "maximum": 1.709
+          },
+          "queue": {
+            "n": 1,
+            "median": 1.1235,
+            "p95": 1.1235,
+            "maximum": 1.1235
+          },
+          "apply": {
+            "n": 1,
+            "median": 578.7839,
+            "p95": 578.7839,
+            "maximum": 578.7839
+          },
+          "through_collect": {
+            "n": 1,
+            "median": 0.3176,
+            "p95": 0.3176,
+            "maximum": 0.3176
+          },
+          "merge": {
+            "n": 1,
+            "median": 0.0086,
+            "p95": 0.0086,
+            "maximum": 0.0086
+          },
+          "render_wait_layout": {
+            "n": 1,
+            "median": 13.1487,
+            "p95": 13.1487,
+            "maximum": 13.1487
+          },
+          "raster": {
+            "n": 1,
+            "median": 11.339,
+            "p95": 11.339,
+            "maximum": 11.339
+          },
+          "total": {
+            "n": 1,
+            "median": 606.517,
+            "p95": 606.517,
+            "maximum": 606.517
+          }
+        }
+      },
+      "first": {
+        "updates": 12,
+        "superseded": 0,
+        "late_over_20ms": 9,
+        "ms": {
+          "query": {
+            "n": 12,
+            "median": 0.474,
+            "p95": 0.5575,
+            "maximum": 0.5575
+          },
+          "payload": {
+            "n": 12,
+            "median": 0.0094,
+            "p95": 0.0112,
+            "maximum": 0.0112
+          },
+          "send": {
+            "n": 12,
+            "median": 0.0693,
+            "p95": 0.7066,
+            "maximum": 0.7066
+          },
+          "to_receiver": {
+            "n": 12,
+            "median": 0.034,
+            "p95": 0.5455,
+            "maximum": 0.5455
+          },
+          "parse": {
+            "n": 12,
+            "median": 0.0051,
+            "p95": 0.0077,
+            "maximum": 0.0077
+          },
+          "queue": {
+            "n": 12,
+            "median": 0.0388,
+            "p95": 0.4817,
+            "maximum": 0.4817
+          },
+          "apply": {
+            "n": 12,
+            "median": 16.8731,
+            "p95": 22.7244,
+            "maximum": 22.7244
+          },
+          "through_collect": {
+            "n": 12,
+            "median": 0.457,
+            "p95": 0.5338,
+            "maximum": 0.5338
+          },
+          "merge": {
+            "n": 12,
+            "median": 0.0199,
+            "p95": 0.0237,
+            "maximum": 0.0237
+          },
+          "render_wait_layout": {
+            "n": 12,
+            "median": 0.5333,
+            "p95": 4.1169,
+            "maximum": 4.1169
+          },
+          "raster": {
+            "n": 12,
+            "median": 2.7213,
+            "p95": 3.4044,
+            "maximum": 3.4044
+          },
+          "total": {
+            "n": 12,
+            "median": 21.7067,
+            "p95": 26.9897,
+            "maximum": 26.9897
+          }
+        }
+      },
+      "edit": {
+        "updates": 180,
+        "superseded": 0,
+        "late_over_20ms": 20,
+        "ms": {
+          "query": {
+            "n": 180,
+            "median": 1.8104,
+            "p95": 3.4205,
+            "maximum": 6.0521
+          },
+          "payload": {
+            "n": 180,
+            "median": 0.0096,
+            "p95": 0.0141,
+            "maximum": 0.0216
+          },
+          "send": {
+            "n": 180,
+            "median": 0.0656,
+            "p95": 0.4171,
+            "maximum": 1.2693
+          },
+          "to_receiver": {
+            "n": 180,
+            "median": 0.0301,
+            "p95": 0.2189,
+            "maximum": 0.8363
+          },
+          "parse": {
+            "n": 180,
+            "median": 0.0057,
+            "p95": 0.0086,
+            "maximum": 0.0125
+          },
+          "queue": {
+            "n": 180,
+            "median": 0.0397,
+            "p95": 0.2269,
+            "maximum": 1.2745
+          },
+          "apply": {
+            "n": 180,
+            "median": 2.6089,
+            "p95": 13.6793,
+            "maximum": 18.0431
+          },
+          "through_collect": {
+            "n": 180,
+            "median": 1.8069,
+            "p95": 3.4132,
+            "maximum": 6.0479
+          },
+          "merge": {
+            "n": 180,
+            "median": 0.0034,
+            "p95": 0.0067,
+            "maximum": 0.0122
+          },
+          "render_wait_layout": {
+            "n": 180,
+            "median": 2.4669,
+            "p95": 9.788,
+            "maximum": 14.0603
+          },
+          "raster": {
+            "n": 180,
+            "median": 4.3484,
+            "p95": 6.3066,
+            "maximum": 8.2088
+          },
+          "total": {
+            "n": 180,
+            "median": 12.6363,
+            "p95": 21.3675,
+            "maximum": 27.3199
+          }
+        }
+      },
+      "backspace": {
+        "updates": 12,
+        "superseded": 0,
+        "late_over_20ms": 0,
+        "ms": {
+          "query": {
+            "n": 12,
+            "median": 2.0252,
+            "p95": 2.7718,
+            "maximum": 2.7718
+          },
+          "payload": {
+            "n": 12,
+            "median": 0.0099,
+            "p95": 0.021,
+            "maximum": 0.021
+          },
+          "send": {
+            "n": 12,
+            "median": 0.0633,
+            "p95": 0.623,
+            "maximum": 0.623
+          },
+          "to_receiver": {
+            "n": 12,
+            "median": 0.0277,
+            "p95": 0.2958,
+            "maximum": 0.2958
+          },
+          "parse": {
+            "n": 12,
+            "median": 0.006,
+            "p95": 0.0074,
+            "maximum": 0.0074
+          },
+          "queue": {
+            "n": 12,
+            "median": 0.0384,
+            "p95": 0.4322,
+            "maximum": 0.4322
+          },
+          "apply": {
+            "n": 12,
+            "median": 2.1956,
+            "p95": 2.9849,
+            "maximum": 2.9849
+          },
+          "through_collect": {
+            "n": 12,
+            "median": 2.0215,
+            "p95": 2.7688,
+            "maximum": 2.7688
+          },
+          "merge": {
+            "n": 12,
+            "median": 0.0028,
+            "p95": 0.0043,
+            "maximum": 0.0043
+          },
+          "render_wait_layout": {
+            "n": 12,
+            "median": 3.1196,
+            "p95": 7.3202,
+            "maximum": 7.3202
+          },
+          "raster": {
+            "n": 12,
+            "median": 4.7749,
+            "p95": 6.3689,
+            "maximum": 6.3689
+          },
+          "total": {
+            "n": 12,
+            "median": 13.1633,
+            "p95": 16.6419,
+            "maximum": 16.6419
+          }
+        }
+      },
+      "page": {
+        "updates": 264,
+        "superseded": 0,
+        "late_over_20ms": 11,
+        "ms": {
+          "query": {
+            "n": 264,
+            "median": 0.0,
+            "p95": 0.0001,
+            "maximum": 0.0003
+          },
+          "payload": {
+            "n": 264,
+            "median": 0.0146,
+            "p95": 0.0209,
+            "maximum": 0.0442
+          },
+          "send": {
+            "n": 264,
+            "median": 0.0817,
+            "p95": 0.863,
+            "maximum": 2.5982
+          },
+          "to_receiver": {
+            "n": 264,
+            "median": 0.0446,
+            "p95": 0.7041,
+            "maximum": 2.1315
+          },
+          "parse": {
+            "n": 264,
+            "median": 0.0052,
+            "p95": 0.0078,
+            "maximum": 0.0135
+          },
+          "queue": {
+            "n": 264,
+            "median": 0.0367,
+            "p95": 0.2254,
+            "maximum": 0.7546
+          },
+          "apply": {
+            "n": 264,
+            "median": 2.2529,
+            "p95": 14.8975,
+            "maximum": 36.6709
+          },
+          "render_wait_layout": {
+            "n": 264,
+            "median": 2.4055,
+            "p95": 3.9566,
+            "maximum": 8.652
+          },
+          "raster": {
+            "n": 264,
+            "median": 4.2329,
+            "p95": 5.9732,
+            "maximum": 6.7313
+          },
+          "total": {
+            "n": 264,
+            "median": 9.5208,
+            "p95": 19.1678,
+            "maximum": 42.8083
+          }
+        }
+      },
+      "expand1": {
+        "updates": 12,
+        "superseded": 0,
+        "late_over_20ms": 12,
+        "ms": {
+          "query": {
+            "n": 12,
+            "median": 9.6656,
+            "p95": 14.436,
+            "maximum": 14.436
+          },
+          "payload": {
+            "n": 12,
+            "median": 0.0098,
+            "p95": 0.0145,
+            "maximum": 0.0145
+          },
+          "send": {
+            "n": 12,
+            "median": 0.0621,
+            "p95": 1.2246,
+            "maximum": 1.2246
+          },
+          "to_receiver": {
+            "n": 12,
+            "median": 0.0297,
+            "p95": 0.3701,
+            "maximum": 0.3701
+          },
+          "parse": {
+            "n": 12,
+            "median": 0.0059,
+            "p95": 0.012,
+            "maximum": 0.012
+          },
+          "queue": {
+            "n": 12,
+            "median": 0.0358,
+            "p95": 1.5066,
+            "maximum": 1.5066
+          },
+          "apply": {
+            "n": 12,
+            "median": 16.923,
+            "p95": 25.6334,
+            "maximum": 25.6334
+          },
+          "fetch_more": {
+            "n": 12,
+            "median": 9.6553,
+            "p95": 14.4283,
+            "maximum": 14.4283
+          },
+          "query_outside_fetch": {
+            "n": 12,
+            "median": 0.0107,
+            "p95": 0.0176,
+            "maximum": 0.0176
+          },
+          "render_wait_layout": {
+            "n": 12,
+            "median": 1.2393,
+            "p95": 5.9911,
+            "maximum": 5.9911
+          },
+          "raster": {
+            "n": 12,
+            "median": 3.5607,
+            "p95": 4.8913,
+            "maximum": 4.8913
+          },
+          "total": {
+            "n": 12,
+            "median": 33.2992,
+            "p95": 49.937,
+            "maximum": 49.937
+          },
+          "offscreen_outside_fetch": {
+            "n": 12,
+            "median": 22.7191,
+            "p95": 38.4281,
+            "maximum": 38.4281
+          }
+        },
+        "fetch_calls": 12,
+        "min_fetch_calls": 1,
+        "max_fetch_calls": 1
+      },
+      "expand2": {
+        "updates": 12,
+        "superseded": 0,
+        "late_over_20ms": 12,
+        "ms": {
+          "query": {
+            "n": 12,
+            "median": 35.8601,
+            "p95": 46.2063,
+            "maximum": 46.2063
+          },
+          "payload": {
+            "n": 12,
+            "median": 0.0116,
+            "p95": 0.0208,
+            "maximum": 0.0208
+          },
+          "send": {
+            "n": 12,
+            "median": 0.1131,
+            "p95": 0.804,
+            "maximum": 0.804
+          },
+          "to_receiver": {
+            "n": 12,
+            "median": 0.0585,
+            "p95": 0.5443,
+            "maximum": 0.5443
+          },
+          "parse": {
+            "n": 12,
+            "median": 0.0087,
+            "p95": 0.0142,
+            "maximum": 0.0142
+          },
+          "queue": {
+            "n": 12,
+            "median": 0.0466,
+            "p95": 0.4151,
+            "maximum": 0.4151
+          },
+          "apply": {
+            "n": 12,
+            "median": 2.3278,
+            "p95": 3.1977,
+            "maximum": 3.1977
+          },
+          "fetch_more": {
+            "n": 12,
+            "median": 35.8451,
+            "p95": 46.1932,
+            "maximum": 46.1932
+          },
+          "query_outside_fetch": {
+            "n": 12,
+            "median": 0.0136,
+            "p95": 0.0311,
+            "maximum": 0.0311
+          },
+          "render_wait_layout": {
+            "n": 12,
+            "median": 2.5372,
+            "p95": 4.6971,
+            "maximum": 4.6971
+          },
+          "raster": {
+            "n": 12,
+            "median": 4.413,
+            "p95": 6.2283,
+            "maximum": 6.2283
+          },
+          "total": {
+            "n": 12,
+            "median": 45.7134,
+            "p95": 56.164,
+            "maximum": 56.164
+          },
+          "offscreen_outside_fetch": {
+            "n": 12,
+            "median": 9.4738,
+            "p95": 13.6977,
+            "maximum": 13.6977
+          }
+        },
+        "fetch_calls": 12,
+        "min_fetch_calls": 1,
+        "max_fetch_calls": 1
+      },
+      "expand3": {
+        "updates": 12,
+        "superseded": 0,
+        "late_over_20ms": 12,
+        "ms": {
+          "query": {
+            "n": 12,
+            "median": 109.592,
+            "p95": 145.0275,
+            "maximum": 145.0275
+          },
+          "payload": {
+            "n": 12,
+            "median": 0.0172,
+            "p95": 0.0213,
+            "maximum": 0.0213
+          },
+          "send": {
+            "n": 12,
+            "median": 0.1087,
+            "p95": 0.3518,
+            "maximum": 0.3518
+          },
+          "to_receiver": {
+            "n": 12,
+            "median": 0.0478,
+            "p95": 0.3075,
+            "maximum": 0.3075
+          },
+          "parse": {
+            "n": 12,
+            "median": 0.0126,
+            "p95": 0.017,
+            "maximum": 0.017
+          },
+          "queue": {
+            "n": 12,
+            "median": 0.0554,
+            "p95": 0.1405,
+            "maximum": 0.1405
+          },
+          "apply": {
+            "n": 12,
+            "median": 16.3706,
+            "p95": 18.3471,
+            "maximum": 18.3471
+          },
+          "fetch_more": {
+            "n": 12,
+            "median": 109.576,
+            "p95": 145.0113,
+            "maximum": 145.0113
+          },
+          "query_outside_fetch": {
+            "n": 12,
+            "median": 0.0158,
+            "p95": 0.0262,
+            "maximum": 0.0262
+          },
+          "render_wait_layout": {
+            "n": 12,
+            "median": 0.4741,
+            "p95": 3.1352,
+            "maximum": 3.1352
+          },
+          "raster": {
+            "n": 12,
+            "median": 4.0457,
+            "p95": 6.6373,
+            "maximum": 6.6373
+          },
+          "total": {
+            "n": 12,
+            "median": 128.8927,
+            "p95": 166.7992,
+            "maximum": 166.7992
+          },
+          "offscreen_outside_fetch": {
+            "n": 12,
+            "median": 21.8926,
+            "p95": 25.2918,
+            "maximum": 25.2918
+          }
+        },
+        "fetch_calls": 12,
+        "min_fetch_calls": 1,
+        "max_fetch_calls": 1
+      },
+      "burst": {
+        "updates": 132,
+        "superseded": 131,
+        "late_over_20ms": 0,
+        "ms": {
+          "query": {
+            "n": 132,
+            "median": 1.7809,
+            "p95": 3.0767,
+            "maximum": 3.5434
+          },
+          "payload": {
+            "n": 132,
+            "median": 0.0087,
+            "p95": 0.0129,
+            "maximum": 0.0701
+          },
+          "send": {
+            "n": 132,
+            "median": 2.0505,
+            "p95": 17.0561,
+            "maximum": 20.7621
+          },
+          "to_receiver": {
+            "n": 132,
+            "median": 1.9924,
+            "p95": 16.4939,
+            "maximum": 20.5529
+          },
+          "parse": {
+            "n": 132,
+            "median": 0.005,
+            "p95": 0.0076,
+            "maximum": 0.0143
+          },
+          "queue": {
+            "n": 132,
+            "median": 0.217,
+            "p95": 15.2597,
+            "maximum": 29.8118
+          },
+          "apply": {
+            "n": 132,
+            "median": 2.3925,
+            "p95": 17.7242,
+            "maximum": 21.0055
+          },
+          "through_collect": {
+            "n": 132,
+            "median": 1.7779,
+            "p95": 3.0732,
+            "maximum": 3.5399
+          },
+          "merge": {
+            "n": 132,
+            "median": 0.0035,
+            "p95": 0.0132,
+            "maximum": 0.0309
+          },
+          "render_wait_layout": {
+            "n": 1,
+            "median": 2.8982,
+            "p95": 2.8982,
+            "maximum": 2.8982
+          },
+          "raster": {
+            "n": 1,
+            "median": 4.0428,
+            "p95": 4.0428,
+            "maximum": 4.0428
+          },
+          "total": {
+            "n": 1,
+            "median": 14.3246,
+            "p95": 14.3246,
+            "maximum": 14.3246
+          }
+        }
+      }
+    }
+  },
+  "ff14": {
+    "format": 1,
+    "mode": "direct-offscreen",
+    "ff14": true,
+    "groups": {
+      "warmup": {
+        "updates": 1,
+        "superseded": 0,
+        "late_over_20ms": 1,
+        "ms": {
+          "query": {
+            "n": 1,
+            "median": 0.309,
+            "p95": 0.309,
+            "maximum": 0.309
+          },
+          "payload": {
+            "n": 1,
+            "median": 0.0251,
+            "p95": 0.0251,
+            "maximum": 0.0251
+          },
+          "send": {
+            "n": 1,
+            "median": 2.0275,
+            "p95": 2.0275,
+            "maximum": 2.0275
+          },
+          "to_receiver": {
+            "n": 1,
+            "median": 0.0629,
+            "p95": 0.0629,
+            "maximum": 0.0629
+          },
+          "parse": {
+            "n": 1,
+            "median": 1.7537,
+            "p95": 1.7537,
+            "maximum": 1.7537
+          },
+          "queue": {
+            "n": 1,
+            "median": 1.2236,
+            "p95": 1.2236,
+            "maximum": 1.2236
+          },
+          "apply": {
+            "n": 1,
+            "median": 516.4948,
+            "p95": 516.4948,
+            "maximum": 516.4948
+          },
+          "through_collect": {
+            "n": 1,
+            "median": 0.2988,
+            "p95": 0.2988,
+            "maximum": 0.2988
+          },
+          "merge": {
+            "n": 1,
+            "median": 0.0102,
+            "p95": 0.0102,
+            "maximum": 0.0102
+          },
+          "render_wait_layout": {
+            "n": 1,
+            "median": 12.8334,
+            "p95": 12.8334,
+            "maximum": 12.8334
+          },
+          "raster": {
+            "n": 1,
+            "median": 11.0418,
+            "p95": 11.0418,
+            "maximum": 11.0418
+          },
+          "total": {
+            "n": 1,
+            "median": 543.7443,
+            "p95": 543.7443,
+            "maximum": 543.7443
+          }
+        }
+      },
+      "first": {
+        "updates": 12,
+        "superseded": 0,
+        "late_over_20ms": 3,
+        "ms": {
+          "query": {
+            "n": 12,
+            "median": 0.442,
+            "p95": 0.6258,
+            "maximum": 0.6258
+          },
+          "payload": {
+            "n": 12,
+            "median": 0.0079,
+            "p95": 0.0147,
+            "maximum": 0.0147
+          },
+          "send": {
+            "n": 12,
+            "median": 0.0567,
+            "p95": 0.3057,
+            "maximum": 0.3057
+          },
+          "to_receiver": {
+            "n": 12,
+            "median": 0.0269,
+            "p95": 0.2709,
+            "maximum": 0.2709
+          },
+          "parse": {
+            "n": 12,
+            "median": 0.0045,
+            "p95": 0.0103,
+            "maximum": 0.0103
+          },
+          "queue": {
+            "n": 12,
+            "median": 0.0344,
+            "p95": 0.1097,
+            "maximum": 0.1097
+          },
+          "apply": {
+            "n": 12,
+            "median": 13.493,
+            "p95": 18.5679,
+            "maximum": 18.5679
+          },
+          "through_collect": {
+            "n": 12,
+            "median": 0.4228,
+            "p95": 0.6085,
+            "maximum": 0.6085
+          },
+          "merge": {
+            "n": 12,
+            "median": 0.0169,
+            "p95": 0.0241,
+            "maximum": 0.0241
+          },
+          "render_wait_layout": {
+            "n": 12,
+            "median": 0.543,
+            "p95": 3.0835,
+            "maximum": 3.0835
+          },
+          "raster": {
+            "n": 12,
+            "median": 2.126,
+            "p95": 3.0856,
+            "maximum": 3.0856
+          },
+          "total": {
+            "n": 12,
+            "median": 16.7605,
+            "p95": 22.5459,
+            "maximum": 22.5459
+          }
+        }
+      },
+      "edit": {
+        "updates": 180,
+        "superseded": 0,
+        "late_over_20ms": 8,
+        "ms": {
+          "query": {
+            "n": 180,
+            "median": 1.6534,
+            "p95": 3.1024,
+            "maximum": 4.4257
+          },
+          "payload": {
+            "n": 180,
+            "median": 0.0092,
+            "p95": 0.0144,
+            "maximum": 0.0241
+          },
+          "send": {
+            "n": 180,
+            "median": 0.0625,
+            "p95": 0.3471,
+            "maximum": 1.5927
+          },
+          "to_receiver": {
+            "n": 180,
+            "median": 0.027,
+            "p95": 0.2233,
+            "maximum": 1.4713
+          },
+          "parse": {
+            "n": 180,
+            "median": 0.0053,
+            "p95": 0.0074,
+            "maximum": 0.1303
+          },
+          "queue": {
+            "n": 180,
+            "median": 0.0357,
+            "p95": 0.1569,
+            "maximum": 0.2592
+          },
+          "apply": {
+            "n": 180,
+            "median": 2.2403,
+            "p95": 12.4842,
+            "maximum": 17.3982
+          },
+          "through_collect": {
+            "n": 180,
+            "median": 1.65,
+            "p95": 3.0996,
+            "maximum": 4.4221
+          },
+          "merge": {
+            "n": 180,
+            "median": 0.003,
+            "p95": 0.0069,
+            "maximum": 0.0137
+          },
+          "render_wait_layout": {
+            "n": 180,
+            "median": 2.0656,
+            "p95": 8.331,
+            "maximum": 10.6299
+          },
+          "raster": {
+            "n": 180,
+            "median": 4.0782,
+            "p95": 5.9064,
+            "maximum": 6.6552
+          },
+          "total": {
+            "n": 180,
+            "median": 11.2316,
+            "p95": 19.897,
+            "maximum": 24.3025
+          }
+        }
+      },
+      "backspace": {
+        "updates": 12,
+        "superseded": 0,
+        "late_over_20ms": 0,
+        "ms": {
+          "query": {
+            "n": 12,
+            "median": 1.9586,
+            "p95": 2.6558,
+            "maximum": 2.6558
+          },
+          "payload": {
+            "n": 12,
+            "median": 0.0102,
+            "p95": 0.0131,
+            "maximum": 0.0131
+          },
+          "send": {
+            "n": 12,
+            "median": 0.0618,
+            "p95": 0.2629,
+            "maximum": 0.2629
+          },
+          "to_receiver": {
+            "n": 12,
+            "median": 0.0268,
+            "p95": 0.1347,
+            "maximum": 0.1347
+          },
+          "parse": {
+            "n": 12,
+            "median": 0.0057,
+            "p95": 0.0077,
+            "maximum": 0.0077
+          },
+          "queue": {
+            "n": 12,
+            "median": 0.0353,
+            "p95": 0.1363,
+            "maximum": 0.1363
+          },
+          "apply": {
+            "n": 12,
+            "median": 2.016,
+            "p95": 2.493,
+            "maximum": 2.493
+          },
+          "through_collect": {
+            "n": 12,
+            "median": 1.9556,
+            "p95": 2.6531,
+            "maximum": 2.6531
+          },
+          "merge": {
+            "n": 12,
+            "median": 0.0029,
+            "p95": 0.004,
+            "maximum": 0.004
+          },
+          "render_wait_layout": {
+            "n": 12,
+            "median": 2.1493,
+            "p95": 2.9568,
+            "maximum": 2.9568
+          },
+          "raster": {
+            "n": 12,
+            "median": 4.2643,
+            "p95": 4.829,
+            "maximum": 4.829
+          },
+          "total": {
+            "n": 12,
+            "median": 10.6834,
+            "p95": 12.2915,
+            "maximum": 12.2915
+          }
+        }
+      },
+      "page": {
+        "updates": 264,
+        "superseded": 0,
+        "late_over_20ms": 4,
+        "ms": {
+          "query": {
+            "n": 264,
+            "median": 0.0,
+            "p95": 0.0001,
+            "maximum": 0.0001
+          },
+          "payload": {
+            "n": 264,
+            "median": 0.0142,
+            "p95": 0.0186,
+            "maximum": 0.0344
+          },
+          "send": {
+            "n": 264,
+            "median": 0.0743,
+            "p95": 0.3546,
+            "maximum": 0.8447
+          },
+          "to_receiver": {
+            "n": 264,
+            "median": 0.0404,
+            "p95": 0.2836,
+            "maximum": 0.8119
+          },
+          "parse": {
+            "n": 264,
+            "median": 0.0049,
+            "p95": 0.0072,
+            "maximum": 0.0117
+          },
+          "queue": {
+            "n": 264,
+            "median": 0.0328,
+            "p95": 0.1219,
+            "maximum": 0.2962
+          },
+          "apply": {
+            "n": 264,
+            "median": 2.0241,
+            "p95": 12.2274,
+            "maximum": 37.5247
+          },
+          "render_wait_layout": {
+            "n": 264,
+            "median": 2.1029,
+            "p95": 3.3014,
+            "maximum": 4.4579
+          },
+          "raster": {
+            "n": 264,
+            "median": 4.0309,
+            "p95": 5.9842,
+            "maximum": 6.3825
+          },
+          "total": {
+            "n": 264,
+            "median": 8.3981,
+            "p95": 16.0301,
+            "maximum": 44.0661
+          }
+        }
+      },
+      "expand1": {
+        "updates": 12,
+        "superseded": 0,
+        "late_over_20ms": 12,
+        "ms": {
+          "query": {
+            "n": 12,
+            "median": 8.9482,
+            "p95": 13.7753,
+            "maximum": 13.7753
+          },
+          "payload": {
+            "n": 12,
+            "median": 0.009,
+            "p95": 0.0125,
+            "maximum": 0.0125
+          },
+          "send": {
+            "n": 12,
+            "median": 0.0585,
+            "p95": 0.2795,
+            "maximum": 0.2795
+          },
+          "to_receiver": {
+            "n": 12,
+            "median": 0.0262,
+            "p95": 0.1727,
+            "maximum": 0.1727
+          },
+          "parse": {
+            "n": 12,
+            "median": 0.006,
+            "p95": 0.0074,
+            "maximum": 0.0074
+          },
+          "queue": {
+            "n": 12,
+            "median": 0.0327,
+            "p95": 0.1552,
+            "maximum": 0.1552
+          },
+          "apply": {
+            "n": 12,
+            "median": 14.4772,
+            "p95": 18.3814,
+            "maximum": 18.3814
+          },
+          "fetch_more": {
+            "n": 12,
+            "median": 8.9356,
+            "p95": 13.7682,
+            "maximum": 13.7682
+          },
+          "query_outside_fetch": {
+            "n": 12,
+            "median": 0.0112,
+            "p95": 0.0155,
+            "maximum": 0.0155
+          },
+          "render_wait_layout": {
+            "n": 12,
+            "median": 0.6854,
+            "p95": 5.141,
+            "maximum": 5.141
+          },
+          "raster": {
+            "n": 12,
+            "median": 3.5145,
+            "p95": 4.9548,
+            "maximum": 4.9548
+          },
+          "total": {
+            "n": 12,
+            "median": 28.7828,
+            "p95": 36.9314,
+            "maximum": 36.9314
+          },
+          "offscreen_outside_fetch": {
+            "n": 12,
+            "median": 19.8472,
+            "p95": 25.9729,
+            "maximum": 25.9729
+          }
+        },
+        "fetch_calls": 12,
+        "min_fetch_calls": 1,
+        "max_fetch_calls": 1
+      },
+      "expand2": {
+        "updates": 12,
+        "superseded": 0,
+        "late_over_20ms": 12,
+        "ms": {
+          "query": {
+            "n": 12,
+            "median": 30.392,
+            "p95": 45.6752,
+            "maximum": 45.6752
+          },
+          "payload": {
+            "n": 12,
+            "median": 0.0115,
+            "p95": 0.0186,
+            "maximum": 0.0186
+          },
+          "send": {
+            "n": 12,
+            "median": 0.0641,
+            "p95": 0.1568,
+            "maximum": 0.1568
+          },
+          "to_receiver": {
+            "n": 12,
+            "median": 0.0331,
+            "p95": 0.0974,
+            "maximum": 0.0974
+          },
+          "parse": {
+            "n": 12,
+            "median": 0.0067,
+            "p95": 0.0102,
+            "maximum": 0.0102
+          },
+          "queue": {
+            "n": 12,
+            "median": 0.0358,
+            "p95": 0.2401,
+            "maximum": 0.2401
+          },
+          "apply": {
+            "n": 12,
+            "median": 2.0175,
+            "p95": 3.2216,
+            "maximum": 3.2216
+          },
+          "fetch_more": {
+            "n": 12,
+            "median": 30.3775,
+            "p95": 45.662,
+            "maximum": 45.662
+          },
+          "query_outside_fetch": {
+            "n": 12,
+            "median": 0.0132,
+            "p95": 0.0197,
+            "maximum": 0.0197
+          },
+          "render_wait_layout": {
+            "n": 12,
+            "median": 2.0663,
+            "p95": 2.7534,
+            "maximum": 2.7534
+          },
+          "raster": {
+            "n": 12,
+            "median": 4.1867,
+            "p95": 6.0536,
+            "maximum": 6.0536
+          },
+          "total": {
+            "n": 12,
+            "median": 38.7903,
+            "p95": 54.2268,
+            "maximum": 54.2268
+          },
+          "offscreen_outside_fetch": {
+            "n": 12,
+            "median": 8.4264,
+            "p95": 11.1068,
+            "maximum": 11.1068
+          }
+        },
+        "fetch_calls": 12,
+        "min_fetch_calls": 1,
+        "max_fetch_calls": 1
+      },
+      "expand3": {
+        "updates": 12,
+        "superseded": 0,
+        "late_over_20ms": 12,
+        "ms": {
+          "query": {
+            "n": 12,
+            "median": 94.056,
+            "p95": 135.2158,
+            "maximum": 135.2158
+          },
+          "payload": {
+            "n": 12,
+            "median": 0.0154,
+            "p95": 0.0213,
+            "maximum": 0.0213
+          },
+          "send": {
+            "n": 12,
+            "median": 0.0958,
+            "p95": 0.3438,
+            "maximum": 0.3438
+          },
+          "to_receiver": {
+            "n": 12,
+            "median": 0.045,
+            "p95": 0.1486,
+            "maximum": 0.1486
+          },
+          "parse": {
+            "n": 12,
+            "median": 0.0123,
+            "p95": 0.0145,
+            "maximum": 0.0145
+          },
+          "queue": {
+            "n": 12,
+            "median": 0.0506,
+            "p95": 0.2811,
+            "maximum": 0.2811
+          },
+          "apply": {
+            "n": 12,
+            "median": 15.0052,
+            "p95": 18.8298,
+            "maximum": 18.8298
+          },
+          "fetch_more": {
+            "n": 12,
+            "median": 94.0416,
+            "p95": 135.1975,
+            "maximum": 135.1975
+          },
+          "query_outside_fetch": {
+            "n": 12,
+            "median": 0.0163,
+            "p95": 0.026,
+            "maximum": 0.026
+          },
+          "render_wait_layout": {
+            "n": 12,
+            "median": 0.4286,
+            "p95": 1.2979,
+            "maximum": 1.2979
+          },
+          "raster": {
+            "n": 12,
+            "median": 4.3743,
+            "p95": 5.7631,
+            "maximum": 5.7631
+          },
+          "total": {
+            "n": 12,
+            "median": 115.6895,
+            "p95": 157.367,
+            "maximum": 157.367
+          },
+          "offscreen_outside_fetch": {
+            "n": 12,
+            "median": 20.3672,
+            "p95": 23.5971,
+            "maximum": 23.5971
+          }
+        },
+        "fetch_calls": 12,
+        "min_fetch_calls": 1,
+        "max_fetch_calls": 1
+      },
+      "burst": {
+        "updates": 132,
+        "superseded": 131,
+        "late_over_20ms": 0,
+        "ms": {
+          "query": {
+            "n": 132,
+            "median": 1.8255,
+            "p95": 3.0958,
+            "maximum": 3.7153
+          },
+          "payload": {
+            "n": 132,
+            "median": 0.0106,
+            "p95": 0.0158,
+            "maximum": 0.0589
+          },
+          "send": {
+            "n": 132,
+            "median": 2.0884,
+            "p95": 17.6537,
+            "maximum": 21.5852
+          },
+          "to_receiver": {
+            "n": 132,
+            "median": 2.0381,
+            "p95": 17.5784,
+            "maximum": 21.4655
+          },
+          "parse": {
+            "n": 132,
+            "median": 0.0053,
+            "p95": 0.0078,
+            "maximum": 0.0171
+          },
+          "queue": {
+            "n": 132,
+            "median": 0.1302,
+            "p95": 4.9172,
+            "maximum": 19.0876
+          },
+          "apply": {
+            "n": 132,
+            "median": 2.5501,
+            "p95": 17.9699,
+            "maximum": 22.1204
+          },
+          "through_collect": {
+            "n": 132,
+            "median": 1.8222,
+            "p95": 3.0927,
+            "maximum": 3.7115
+          },
+          "merge": {
+            "n": 132,
+            "median": 0.0036,
+            "p95": 0.0059,
+            "maximum": 0.0127
+          },
+          "render_wait_layout": {
+            "n": 1,
+            "median": 8.6961,
+            "p95": 8.6961,
+            "maximum": 8.6961
+          },
+          "raster": {
+            "n": 1,
+            "median": 4.6945,
+            "p95": 4.6945,
+            "maximum": 4.6945
+          },
+          "total": {
+            "n": 1,
+            "median": 17.8875,
+            "p95": 17.8875,
+            "maximum": 17.8875
+          }
+        }
+      }
+    }
+  }
+}

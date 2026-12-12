@@ -59,6 +59,56 @@ function Copy-MeowpuutPayload {
     }
 }
 
+# WIN-01: the ZIP may be removed immediately after installation. Keep only the
+# read-only diagnostic tools in a versioned per-user folder, not the full ZIP.
+function Get-HarukotoDiagnosisFiles {
+    param([Parameter(Mandatory)][string]$Source)
+    foreach ($name in 'Diagnose.cmd','diagnose-ime.ps1','DiagnosisSupport.ps1','RuntimeStatusReader.cs') {
+        $path = Join-Path $Source $name
+        if (!(Test-Path -LiteralPath $path -PathType Leaf)) { throw "Missing diagnostic file: $path" }
+        $path
+    }
+    $engine = Join-Path $Source 'harukoto_engine_diagnose.exe'
+    if (Test-Path -LiteralPath $engine -PathType Leaf) { $engine }
+}
+
+function Copy-HarukotoDiagnosis {
+    param([Parameter(Mandatory)][string]$Source, [Parameter(Mandatory)][string]$Root)
+    $files = @(Get-HarukotoDiagnosisFiles -Source $Source)
+    $version = ($files | ForEach-Object { (Get-FileHash -LiteralPath $_).Hash.Substring(0, 12) }) -join '-'
+    $directory = Join-Path ([IO.Path]::GetFullPath($Root)) $version
+    Copy-MeowpuutPayload -Files $files -Destination $directory
+    return $directory
+}
+
+$script:HarukotoDiagnosisShortcut = '晴词 Harukoto/晴词诊断.lnk'
+function Set-HarukotoDiagnosisShortcut {
+    param([Parameter(Mandatory)][string]$Programs, [Parameter(Mandatory)][string]$Directory)
+    $target = Join-Path $Directory 'Diagnose.cmd'
+    if (!(Test-Path -LiteralPath $target -PathType Leaf)) { throw "Missing diagnostic launcher: $target" }
+    $path = Join-Path $Programs $script:HarukotoDiagnosisShortcut
+    $folder = [IO.Path]::GetDirectoryName($path)
+    [IO.Directory]::CreateDirectory($folder) | Out-Null
+    # Never inherit arguments, hotkeys or icons from a previous shortcut.
+    # Publish only after Save succeeds, keeping the old link on failure.
+    $temporary = Join-Path $folder ([guid]::NewGuid().ToString('N') + '.lnk')
+    try {
+        $link = (New-Object -ComObject WScript.Shell).CreateShortcut($temporary)
+        $link.TargetPath = $target
+        $link.WorkingDirectory = $Directory
+        $link.Save()
+        [IO.File]::Move($temporary, $path, $true)
+    } finally {
+        if ([IO.File]::Exists($temporary)) { [IO.File]::Delete($temporary) }
+    }
+}
+
+function Remove-HarukotoDiagnosisShortcut {
+    param([Parameter(Mandatory)][string]$Programs)
+    $path = Join-Path $Programs $script:HarukotoDiagnosisShortcut
+    if ([IO.File]::Exists($path)) { [IO.File]::Delete($path) }
+}
+
 # WIN-03 step 1: approved engine deployments, see docs/ENGINE_RELEASE.md.
 # Only the elevated installer writes this key (64-bit view; the -Register phase
 # requires x64 PowerShell). One REG_MULTI_SZ value per version directory, so

@@ -74,11 +74,22 @@ def summarize(client, server, frequency):
             raise ValueError('duplicate frame')
         frames[seq] = values
     groups = {}
+    # PERF-08 appends a call count. Older clients report elapsed ticks only.
+    columns = None
     for expected, row in enumerate(client[1:], 1):
         seq, kind, *values = row.split(',')
         if int(seq) != expected or expected not in frames:
             raise ValueError('missing update')
+        if columns is None:
+            columns = len(values)
+        if columns not in (6, 7) or len(values) != columns:
+            raise ValueError('inconsistent client columns')
+        calls = int(values.pop()) if columns == 7 else None
         start, collected, ready, sent, returned, fetch = map(int, values)
+        expanding = kind.startswith('expand')
+        if ((calls is not None and calls < 0) or (calls == 0 and fetch)
+                or (not expanding and (fetch or calls))):
+            raise ValueError('inconsistent fetch measurement')
         received, queued, begin, applied, layout, end = frames.pop(expected)
         if not (start <= (collected or ready) <= ready <= sent <= received <= queued <= begin <= applied
                 and queued <= returned and 0 <= fetch <= ready-start
@@ -90,10 +101,17 @@ def summarize(client, server, frequency):
                      parse=queued-received, queue=begin-queued, apply=applied-begin)
         if collected:
             spans.update(through_collect=collected-start, merge=ready-collected)
-        if kind.startswith('expand'):
-            spans.update(fetch_more=fetch)
+        if expanding:
+            # Pair spans within the same update before computing any percentiles.
+            spans.update(fetch_more=fetch, query_outside_fetch=ready-start-fetch)
+            if calls is not None:
+                group['fetch_calls'] = group.get('fetch_calls', 0) + calls
+                group['min_fetch_calls'] = min(group.get('min_fetch_calls', calls), calls)
+                group['max_fetch_calls'] = max(group.get('max_fetch_calls', calls), calls)
         if end:
             spans.update(render_wait_layout=layout-applied, raster=end-layout, total=end-start)
+            if expanding:  # Validated above: 0 <= fetch <= ready-start <= end-start.
+                spans.update(offscreen_outside_fetch=end-start-fetch)
             group['late_over_20ms'] += (end-start)*1000 > 20*frequency
         else:
             if kind != 'burst':

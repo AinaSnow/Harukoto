@@ -165,7 +165,7 @@ CN-06 即原 LEARN-01，说明见[选词记忆](SELECTION_MEMORY.md)。CN-06c �
 
 ## 阶段三：稳定性与性能基线
 
-先按[性能专项计划](PERFORMANCE_PLAN.md)执行 PERF-01～03。保留 alpha.36 已打开的应用，升级至 alpha.37 后用 Diagnose.cmd 的 Renderer 行核对 RH-6，另按 VAL-01 验证新旧应用输入。以下矩阵跨阶段跟踪至 Beta。
+本阶段的[首轮实机记录单](PHASE3_STABILITY.md)和[开发版性能复测](PERF_01_REFRESH.md)已添；仍待可恢复测试环境执行安装和实机矩阵。本批补了 WIN-01 诊断入口、UPD-01 EXE 重装恢复偏好对应的登录项，隔离自动回归不等于系统实测。按[性能专项计划](PERFORMANCE_PLAN.md)跟踪 PERF-01～03。保留 alpha.36 已打开的应用，升级至 alpha.37 后用 Diagnose.cmd 的 Renderer 行核对 RH-6，另按 VAL-01 验证新旧应用输入。以下矩阵跨阶段跟踪至 Beta。
 
 | 编号 | 任务 | 验收条件 |
 | --- | --- | --- |

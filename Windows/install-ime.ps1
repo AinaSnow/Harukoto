@@ -70,6 +70,7 @@ if ($Prebuilt -and (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'Explain.cmd
     throw 'Explain.cmd is present but harukoto_candidate_explain.exe is missing.'
 }
 if ($VerifyOnly) {
+    Get-HarukotoDiagnosisFiles -Source $PSScriptRoot | Out-Null
     Write-Output 'All Meowpuut installation files are present.'
     return
 }
@@ -207,7 +208,8 @@ Write-Host 'Session profile published. Configuring settings and candidate render
 $serverKey = 'HKLM:\Software\Classes\CLSID\{961C0ADA-4DC6-488F-9563-4FC144EFAE27}\InprocServer32'
 $registeredDll = (Get-Item -LiteralPath $serverKey).GetValue('')
 $glass = Join-Path (Split-Path $registeredDll) 'MeowpuutGlassPreview.exe'
-$programs = Join-Path ([Environment]::GetFolderPath('Programs')) '晴词 Harukoto'
+$programsRoot = [Environment]::GetFolderPath('Programs')
+$programs = Join-Path $programsRoot '晴词 Harukoto'
 New-Item -ItemType Directory -Force $programs | Out-Null
 $settingsShortcut = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $programs '晴词候选窗设置.lnk'))
 $settingsShortcut.TargetPath = $glass
@@ -219,7 +221,22 @@ $dictionaryShortcut.TargetPath = $glass
 $dictionaryShortcut.Arguments = '--dictionaries'
 $dictionaryShortcut.WorkingDirectory = Split-Path $glass
 $dictionaryShortcut.Save()
-# Publish both new shortcuts before removing the known legacy entries.
+try {
+    # Setup keeps its extracted files (including PowerShell 7) for uninstall.
+    # A ZIP or source checkout is not a durable shortcut target.
+    $setupRoot = [IO.Path]::GetFullPath((Join-Path $env:LOCALAPPDATA 'Meowpuut/Setup')) + '\'
+    if ($PSScriptRoot.StartsWith($setupRoot, [StringComparison]::OrdinalIgnoreCase) -and
+        (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'PowerShell/pwsh.exe') -PathType Leaf)) {
+        Get-HarukotoDiagnosisFiles -Source $PSScriptRoot | Out-Null
+        $diagnosis = $PSScriptRoot
+    } else {
+        $diagnosis = Copy-HarukotoDiagnosis -Source $PSScriptRoot -Root (Join-Path $env:LOCALAPPDATA 'Meowpuut/Diagnostics')
+    }
+    Set-HarukotoDiagnosisShortcut -Programs $programsRoot -Directory $diagnosis
+} catch {
+    Write-Warning "Could not publish the diagnostic shortcut. Run Diagnose.cmd from the package instead. $_"
+}
+# Publish the new shortcuts before removing the known legacy entries.
 # Preserve anything else the user placed in the old folder.
 $legacyPrograms = Join-Path ([Environment]::GetFolderPath('Programs')) 'Meowpuut'
 foreach ($name in 'Meowpuut Settings.lnk','晴词候选窗设置.lnk','晴词主题词库.lnk') {

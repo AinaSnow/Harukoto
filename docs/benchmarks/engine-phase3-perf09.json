@@ -1,0 +1,74 @@
+{
+  "run": {
+    "dirty": true,
+    "revision": "3883308e5876bd3606c4e38d7573e67ab1931fb8",
+    "mode": "direct",
+    "tests": [
+      "shift_toggle",
+      "tsf_focus_cancel",
+      "tsf_focus_engine_on",
+      "theme_hot_reload",
+      "engine_host",
+      "renderer_handoff",
+      "engine_handoff",
+      "engine_cn02_benchmark"
+    ],
+    "os": "Microsoft Windows NT 10.0.26300.0",
+    "rounds": 2,
+    "pwsh": "7.7.0",
+    "config": "Release",
+    "sha256": {
+      "shift_toggle_test": "25A524D62F3D04C48053D1A7F38579BB40E35F8D7939FBB09CE6E3D62675C4EF",
+      "focus_test": "BC553D888BD75849F90135EB51862E59DDF4154705CB6A460FB9B3EE8F9D1F1E",
+      "theme_reload_test": "EC7E9606C2BFB7B6116ED0670C4478A8DC760508B768E04ECFF2481630648AD0",
+      "engine_host_test": "48828EBE31B2C935BBB611A969346355895F39D1A2F3935336152465050A17B3",
+      "renderer_handoff_test": "15EFE3B4AB2DF1C7C423E0CEF4669371A2FA402CB7E9D4603249F3265343F52E",
+      "engine_handoff_test": "219CCC8730DB909F23C03160BC5C2CB374CFB0008EFCA01B85DF7E045603032F",
+      "engine_cn02_benchmark": "1E50978D69F958B7DBAA63C306297C8168C4F40D071ADC4C18F964D0A60DC280",
+      "engine_owner": "58FF92571A78E352189A138C4C24515F9154A4D89E6AEBE5F5F596E458F73618",
+      "engine_host": "0992FD15D268A4A5E1D2412A1FCAF452100327D22D74EF181868308D7B6C1AFC"
+    }
+  },
+  "rounds": [
+    {
+      "round": 1,
+      "startUtc": "2026-12-12T18:52:44.1887970+00:00",
+      "elapsedMs": 30912,
+      "exit": 0,
+      "cases": 8,
+      "nonPass": 0,
+      "tempEntries": 0,
+      "handles": {
+        "owner": [
+          111,
+          111
+        ],
+        "client": [
+          101,
+          101
+        ]
+      },
+      "ok": true
+    },
+    {
+      "round": 2,
+      "startUtc": "2026-12-12T18:53:15.1493928+00:00",
+      "elapsedMs": 31295,
+      "exit": 0,
+      "cases": 8,
+      "nonPass": 0,
+      "tempEntries": 0,
+      "handles": {
+        "owner": [
+          105,
+          105
+        ],
+        "client": [
+          95,
+          95
+        ]
+      },
+      "ok": true
+    }
+  ]
+}

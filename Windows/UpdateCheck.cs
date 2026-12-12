@@ -263,6 +263,21 @@ internal static class UpdateCheckOptions
         input.SetValue(AutoValue, enabled ? 1 : 0, RegistryValueKind.DWord);
     }
 
+    // Uninstall removes the Run entry but keeps the preference. Reconcile it on
+    // every successful install, including upgrades that change the version path.
+    internal static bool ConfigureAfterInstall(RegistryKey input, RegistryKey run, Func<bool> ask,
+                                               string exe, Func<string, bool> exists)
+    {
+        if (!HasChoice(input)) RecordChoice(input, ask());
+        bool enabled = ReadAuto(input);
+        // Never fall back to a relative path or the installer's extraction folder.
+        bool ready = !enabled || (!string.IsNullOrEmpty(exe) && Regex.IsMatch(exe, @"\A[A-Za-z]:\\") &&
+            exe.IndexOf('"') < 0 && exe.EndsWith("\\" + ExeName, StringComparison.OrdinalIgnoreCase) &&
+            exists(exe) && string.Equals(Path.GetFullPath(exe), exe, StringComparison.OrdinalIgnoreCase));
+        SetStartup(run, exe, enabled && ready);
+        return ready; // Report a missing renderer without discarding the user's opt-in.
+    }
+
     internal static DateTime? ReadLastCheck(RegistryKey input)
     {
         var value = input == null ? null : input.GetValue(LastCheckValue);

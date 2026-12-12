@@ -65,7 +65,7 @@ internal static class Setup
                     }
                 });
                 status.Text = uninstall ? "卸载完成。个人数据及旧版本文件已保留。" : "安装完成！Win + 空格切换晴词。请彻底退出并重开应用（QQ 需从托盘退出）。";
-                if (!uninstall) AskUpdateCheck(form);
+                if (!uninstall) ConfigureUpdateCheck(form);
                 action.Text = "完成";
             } catch (Exception error) {
                 status.Text = "未完成，可查看日志后重试。";
@@ -88,22 +88,21 @@ internal static class Setup
         }
         Application.Run(form);
     }
-    // UPD-01: on the first install, ask once whether to check for updates daily (default no).
-    private static void AskUpdateCheck(IWin32Window owner)
+    // UPD-01: ask only once (default no), but refresh the sign-in entry on every install.
+    private static void ConfigureUpdateCheck(IWin32Window owner)
     {
+        bool ready = false;
         try {
-            using (var input = Registry.CurrentUser.CreateSubKey(UpdateCheckOptions.InputKeyPath)) {
-                if (UpdateCheckOptions.HasChoice(input)) return;
-                bool enabled = MessageBox.Show(owner,
+            using (var input = Registry.CurrentUser.CreateSubKey(UpdateCheckOptions.InputKeyPath))
+            using (var run = Registry.CurrentUser.CreateSubKey(UpdateCheckOptions.RunKeyPath)) {
+                ready = UpdateCheckOptions.ConfigureAfterInstall(input, run, () => MessageBox.Show(owner,
                     "是否每天自动检查一次晴词新版本？\n\n开启后每次登录 Windows 时检查（每天最多一次），只在有新版本时提示。检查只向 GitHub 请求晴词的发布信息，不发送输入内容、个人词库或设备标识；晴词不会自动下载或安装。\n\n以后可在“晴词候选窗设置”中随时更改。",
-                    "晴词安装", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.Yes;
-                string exe = UpdateCheckOptions.InstalledExe();
-                if (enabled && (exe == null || !File.Exists(exe))) enabled = false;
-                UpdateCheckOptions.RecordChoice(input, enabled);
-                using (var run = Registry.CurrentUser.CreateSubKey(UpdateCheckOptions.RunKeyPath))
-                    UpdateCheckOptions.SetStartup(run, exe, enabled);
+                    "晴词安装", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.Yes,
+                    UpdateCheckOptions.InstalledExe(), File.Exists);
             }
-        } catch (Exception) { /* The option stays off; it can be changed in settings. */ }
+        } catch (Exception) { /* Optional setup failure must not undo a successful install. */ }
+        if (!ready) MessageBox.Show(owner, "晴词已安装，但未能同步自动检查更新的登录启动项。请在“晴词候选窗设置”中确认选项并重新保存。",
+            "晴词安装", MessageBoxButtons.OK, MessageBoxIcon.Warning);
     }
     private static void RemoveUpdateCheckStartup()
     {
