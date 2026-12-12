@@ -1,6 +1,6 @@
 # Windows 性能专项计划
 
-2026-12-13 · [PERF-01 基线](PERF_01.md)已归档。PERF-02a 自动回归通过，Apex 待实机。[PERF-02b 离屏基准](PERF_02B.md)已归档，实机呈现待测。[PERF-03 冷启动分解](PERF_03.md)已归档。[PERF-04](PERF_04.md)已实现日志快照复用，[PERF-04b](PERF_04B.md)已拆分常驻首键，[PERF-04f](PERF_04F.md)已共享短语组并验证回放，[PERF-04g](PERF_04G.md)已按组更新个人表，[PERF-05a](PERF_05A.md)已验证基础准备并行，[PERF-05b](PERF_05B.md)已减少主题解析和归并开销。本轮补充[阶段三同口径复测](PERF_01_REFRESH.md)、[内存分账](PERF_06A.md)、[深页分段](PERF_08A.md)和[短循环](PERF_09.md)。阶段四首批新增[压力分段](PERF_04H_PROFILE.md)、[候选窗](PERF_07A.md)、[宿主深页分段](PERF_08B.md)及[同进程循环](PERF_06B_09B.md)。进度见[开发状态](DEVELOPMENT_STATUS.md)，版本安排见[开发计划](DEVELOPMENT_PLAN.md)。
+2026-12-13 · [PERF-01 基线](PERF_01.md)已归档。PERF-02a 自动回归通过，Apex 待实机。[PERF-02b 离屏基准](PERF_02B.md)已归档，实机呈现待测。[PERF-03 冷启动分解](PERF_03.md)已归档。[PERF-04](PERF_04.md)已实现日志快照复用，[PERF-04b](PERF_04B.md)已拆分常驻首键，[PERF-04f](PERF_04F.md)已共享短语组并验证回放，[PERF-04g](PERF_04G.md)已按组更新个人表，[PERF-05a](PERF_05A.md)已验证基础准备并行，[PERF-05b](PERF_05B.md)已减少主题解析和归并开销。本轮补充[阶段三同口径复测](PERF_01_REFRESH.md)、[内存分账](PERF_06A.md)、[深页分段](PERF_08A.md)和[短循环](PERF_09.md)。[PERF-05c](PERF_05C.md) 确认并行关键路径；[PERF-04h 首原型](PERF_04H_INDEX_REJECTED.md) 因乱序回放与压实回退未合。阶段四首批新增[压力分段](PERF_04H_PROFILE.md)、[候选窗](PERF_07A.md)、[宿主深页分段](PERF_08B.md)及[同进程循环](PERF_06B_09B.md)。进度见[开发状态](DEVELOPMENT_STATUS.md)，版本安排见[开发计划](DEVELOPMENT_PLAN.md)。
 
 ## PERF-01 · 重建基线（P0，已完成基准）
 
@@ -45,7 +45,7 @@ if ($LASTEXITCODE -ne 0) { throw '主题组失败' }
 | 02 | Shift 修复通过自动回归；离屏绘制已测 | Apex 实机与实际候选窗呈现 |
 | 03 | 冷进程路径已分解并归档 | 低配与冷磁盘不在这次已测范围 |
 | 04 | 常规大表学习后首键已达到 5 ms；[12,000 压力组分段](PERF_04H_PROFILE.md) | 压力组仍未达标，待减少模型复制与摘要开销 |
-| 05 | 基础并行准备和主题优化已验证 | 冷启动 800 ms、拼音索引预编译评估 |
+| 05 | 基础并行准备、主题优化及[并行时序定位](PERF_05C.md) | 冷启动距 800 ms；先保留完整校验测试读取方式 |
 | 06 | [角色级内存分账](PERF_06A.md)、[同进程空闲趋势](PERF_06B_09B.md) | 细拆宿主内部、长空闲与渲染器 |
 | 07 | [去除宽度往返](PERF_07A.md)和[合并连续显示更新](PERF_07B.md) | 实际呈现和混合 DPI |
 | 08 | [同步取词](PERF_08A.md)及[宿主分轮重放](PERF_08B.md)已拆分 | 按分解验证安全的复用途径 |

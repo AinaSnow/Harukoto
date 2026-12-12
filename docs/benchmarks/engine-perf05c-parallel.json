@@ -1,0 +1,798 @@
+{
+  "schema": "harukoto-perf05c-parallel-pilot-v1",
+  "scope": "Cold processes via resident owner, not cold disk. Control is ordinary parallel; probe is instrumented parallel. Neither arm changes SQLite. No personal or learning data. First assembled visible page, not screen presentation.",
+  "metadata": {
+    "source": "a3ef546861e845109741de6fb1d28690738814e8",
+    "overlay": "db40105c728c2db0b6612976a150489a29506c5174a96f14dd7f640fe79d987f",
+    "script": "728e759eaf90d699751a35402c5d745f7049579d4b2870da7af986260060750f",
+    "inputs": {
+      "native-pinyin.tsv": "2ddbee63379ecb88c511693a17af46eee848f627901458990551f960eb5d9d09",
+      "language-evidence.sqlite": "d825eb1c4ac55133e5ece68b00da2320275443e060755afb6351d39889fa4b7f",
+      "japanese.tsv": "34c9274ad3d46364efd1ee804b1ff9c3648091c023c36c6e05e484eab41b653c",
+      "japanese-conjugations.bin": "29cc5c3eac69a14e43f16e3a5a094fe69057d648c6c4ca688ec88d1cb844dbba",
+      "manifest.json": "9d147a47468b2dde045d99d25b6e6e70b319cf86e2247c660b700abd2007af70",
+      "ff14-words.txt": "dcfc1a8e3bf179c9db2950d7ed948e8973ffcf429876baad37a8db3d9de76ddc"
+    },
+    "binaries": {
+      "engine_cn02_benchmark": "feb76eed1b873be4722791a7eacfa15d6be8c668bce02053d7f44ba6b29fb6c8",
+      "engine_owner_test": "d5f8c9dc3abff9e548faa7154f8e5e9e80fad9aa2c2a905257b2cd6f09e1e083",
+      "engine_host": "2efe3f069898628c5430d2c27c27574fed61db3a093da41d1aa53619b83f3353",
+      "perf03_host": "f4b9d120c742b4219a7f5b63654b76ee4e2f8bbbdd3369d304a75aefd7da2d81"
+    },
+    "compared_with": "3883308e5876bd3606c4e38d7573e67ab1931fb8"
+  },
+  "start_utc": "2026-12-12T19:34:45+00:00",
+  "mode": "resident",
+  "order": "control,probe,probe,control",
+  "groups": {
+    "base": {
+      "samples": [
+        {
+          "path": "control",
+          "wall": 1079.8685,
+          "ms": {},
+          "raw": {
+            "type": "startup",
+            "kind": "engine-cold",
+            "run": 0,
+            "client": {
+              "init_ms": 0.5095,
+              "first_key_ms": 1079.359,
+              "total_to_first_ms": 1079.8685,
+              "next_key_median_ms": 0.6366,
+              "thin": true,
+              "fallbacks": 0,
+              "memory_behind": 0,
+              "digest": "101539156048375495",
+              "mem_init": {
+                "private": 1298432,
+                "working_set": 8396800,
+                "peak_working_set": 8396800,
+                "handles": 98
+              },
+              "mem_first": {
+                "private": 2445312,
+                "working_set": 14499840,
+                "peak_working_set": 19488768,
+                "handles": 200
+              },
+              "mem_steady": {
+                "private": 2486272,
+                "working_set": 14569472,
+                "peak_working_set": 19488768,
+                "handles": 200
+              }
+            },
+            "owner": {
+              "private": 1744896,
+              "working_set": 9973760,
+              "peak_working_set": 10027008,
+              "handles": 146
+            },
+            "host": {
+              "private": 136605696,
+              "working_set": 137617408,
+              "peak_working_set": 202764288,
+              "handles": 95
+            }
+          }
+        },
+        {
+          "path": "probe",
+          "wall": 1041.6936,
+          "ms": {
+            "client_to_guards": 87.896,
+            "main_from_guards": 940.6988,
+            "async_launch": 0.0427,
+            "db_header_hash": 63.2845,
+            "japanese_and_open": 2.3643,
+            "full_integrity": 875.0073,
+            "pinyin_from_guards": 392.1136,
+            "worker_lag": 0.1882,
+            "pinyin_file_hash": 58.2005,
+            "pinyin_parse_and_index": 333.7249,
+            "overlap": 391.9254,
+            "main_minus_pinyin": 548.5852,
+            "worker_exposed": 0,
+            "after_integrity_to_joined": 0.1049,
+            "join_cleanup_recheck": 0.1049,
+            "after_join_to_base": 0.1275,
+            "after_base_to_digest": 0.1588,
+            "after_digest_to_first": 12.7076
+          },
+          "raw": {
+            "type": "startup",
+            "kind": "engine-cold",
+            "run": 0,
+            "client": {
+              "init_ms": 0.3809,
+              "first_key_ms": 1041.3127,
+              "total_to_first_ms": 1041.6936,
+              "next_key_median_ms": 0.6442,
+              "thin": true,
+              "fallbacks": 0,
+              "memory_behind": 0,
+              "digest": "101539156048375495",
+              "mem_init": {
+                "private": 1302528,
+                "working_set": 8396800,
+                "peak_working_set": 8396800,
+                "handles": 98
+              },
+              "mem_first": {
+                "private": 2539520,
+                "working_set": 14585856,
+                "peak_working_set": 19574784,
+                "handles": 200
+              },
+              "mem_steady": {
+                "private": 2584576,
+                "working_set": 14655488,
+                "peak_working_set": 19574784,
+                "handles": 200
+              },
+              "owner_ms": 32.297,
+              "host_ms": 59.4209,
+              "connected_ms": 1040.3117,
+              "stages_ms": [
+                86.4758,
+                86.8906,
+                86.8966,
+                145.9038,
+                248.3537,
+                268.8438,
+                323.5099,
+                410.5862,
+                479.6287,
+                150.8423,
+                151.6679,
+                153.2066,
+                1028.2139,
+                1028.4463,
+                1028.4464,
+                1028.4464,
+                1028.4464,
+                1028.4464,
+                1028.4464,
+                1028.4464,
+                1028.4468,
+                1028.4902,
+                1028.6051,
+                1028.7561,
+                1040.3744,
+                1040.4174,
+                1040.4701,
+                1040.9926,
+                1041.1759,
+                87.5151,
+                87.5578,
+                87.7033,
+                1028.3188
+              ]
+            },
+            "owner": {
+              "private": 1748992,
+              "working_set": 9986048,
+              "peak_working_set": 10035200,
+              "handles": 146
+            },
+            "host": {
+              "private": 136593408,
+              "working_set": 137666560,
+              "peak_working_set": 202813440,
+              "handles": 96
+            }
+          },
+          "derived_ms": {
+            "until_check_from_guards": 65.6915,
+            "worker_inside_full_check": 326.4221,
+            "budget_if_only_check_changes": 633.3137,
+            "wall_minus_reconstructed": 0.0
+          }
+        },
+        {
+          "path": "probe",
+          "wall": 1053.6551,
+          "ms": {
+            "client_to_guards": 87.9995,
+            "main_from_guards": 940.1452,
+            "async_launch": 0.049,
+            "db_header_hash": 62.9493,
+            "japanese_and_open": 2.2963,
+            "full_integrity": 874.8506,
+            "pinyin_from_guards": 390.6441,
+            "worker_lag": 0.1164,
+            "pinyin_file_hash": 59.4851,
+            "pinyin_parse_and_index": 331.0426,
+            "overlap": 390.5277,
+            "main_minus_pinyin": 549.5011,
+            "worker_exposed": 0,
+            "after_integrity_to_joined": 0.113,
+            "join_cleanup_recheck": 0.113,
+            "after_join_to_base": 0.1148,
+            "after_base_to_digest": 0.1619,
+            "after_digest_to_first": 25.1207
+          },
+          "raw": {
+            "type": "startup",
+            "kind": "engine-cold",
+            "run": 0,
+            "client": {
+              "init_ms": 0.3858,
+              "first_key_ms": 1053.2693,
+              "total_to_first_ms": 1053.6551,
+              "next_key_median_ms": 0.6423,
+              "thin": true,
+              "fallbacks": 0,
+              "memory_behind": 0,
+              "digest": "101539156048375495",
+              "mem_init": {
+                "private": 1310720,
+                "working_set": 8404992,
+                "peak_working_set": 8404992,
+                "handles": 98
+              },
+              "mem_first": {
+                "private": 2453504,
+                "working_set": 14512128,
+                "peak_working_set": 19496960,
+                "handles": 200
+              },
+              "mem_steady": {
+                "private": 2494464,
+                "working_set": 14581760,
+                "peak_working_set": 19496960,
+                "handles": 200
+              },
+              "owner_ms": 31.478,
+              "host_ms": 58.6121,
+              "connected_ms": 1052.1019,
+              "stages_ms": [
+                86.5408,
+                86.9414,
+                86.9475,
+                147.2152,
+                248.5208,
+                269.1496,
+                322.1667,
+                408.3797,
+                478.2578,
+                150.612,
+                151.3945,
+                152.9083,
+                1027.7589,
+                1027.9867,
+                1027.9868,
+                1027.9868,
+                1027.9868,
+                1027.9868,
+                1027.9868,
+                1027.9868,
+                1027.9868,
+                1028.0316,
+                1028.1486,
+                1028.2903,
+                1052.1777,
+                1052.2268,
+                1052.2791,
+                1052.8781,
+                1053.1355,
+                87.6137,
+                87.6627,
+                87.7301,
+                1027.8719
+              ]
+            },
+            "owner": {
+              "private": 1732608,
+              "working_set": 9973760,
+              "peak_working_set": 10027008,
+              "handles": 146
+            },
+            "host": {
+              "private": 136716288,
+              "working_set": 137834496,
+              "peak_working_set": 202878976,
+              "handles": 96
+            }
+          },
+          "derived_ms": {
+            "until_check_from_guards": 65.2946,
+            "worker_inside_full_check": 325.3495,
+            "budget_if_only_check_changes": 621.1955,
+            "wall_minus_reconstructed": 0.0
+          }
+        },
+        {
+          "path": "control",
+          "wall": 1051.8423,
+          "ms": {},
+          "raw": {
+            "type": "startup",
+            "kind": "engine-cold",
+            "run": 0,
+            "client": {
+              "init_ms": 0.384,
+              "first_key_ms": 1051.4583,
+              "total_to_first_ms": 1051.8423,
+              "next_key_median_ms": 0.646,
+              "thin": true,
+              "fallbacks": 0,
+              "memory_behind": 0,
+              "digest": "101539156048375495",
+              "mem_init": {
+                "private": 1310720,
+                "working_set": 8396800,
+                "peak_working_set": 8396800,
+                "handles": 98
+              },
+              "mem_first": {
+                "private": 2551808,
+                "working_set": 14585856,
+                "peak_working_set": 19566592,
+                "handles": 200
+              },
+              "mem_steady": {
+                "private": 2580480,
+                "working_set": 14635008,
+                "peak_working_set": 19566592,
+                "handles": 200
+              }
+            },
+            "owner": {
+              "private": 1757184,
+              "working_set": 9977856,
+              "peak_working_set": 10031104,
+              "handles": 146
+            },
+            "host": {
+              "private": 136683520,
+              "working_set": 137773056,
+              "peak_working_set": 202809344,
+              "handles": 95
+            }
+          }
+        }
+      ],
+      "control_ms": 1065.8554,
+      "probe_ms": 1047.67435,
+      "stage_medians": {
+        "client_to_guards": 87.94775,
+        "main_from_guards": 940.422,
+        "async_launch": 0.04585,
+        "db_header_hash": 63.1169,
+        "japanese_and_open": 2.3303,
+        "full_integrity": 874.92895,
+        "pinyin_from_guards": 391.37885,
+        "worker_lag": 0.1523,
+        "pinyin_file_hash": 58.8428,
+        "pinyin_parse_and_index": 332.38375,
+        "overlap": 391.22655,
+        "main_minus_pinyin": 549.04315,
+        "worker_exposed": 0.0,
+        "after_integrity_to_joined": 0.10895,
+        "join_cleanup_recheck": 0.10895,
+        "after_join_to_base": 0.12115,
+        "after_base_to_digest": 0.16035,
+        "after_digest_to_first": 18.91415
+      }
+    },
+    "ff14": {
+      "samples": [
+        {
+          "path": "control",
+          "wall": 1260.256,
+          "ms": {},
+          "raw": {
+            "type": "startup",
+            "kind": "engine-cold",
+            "run": 0,
+            "client": {
+              "init_ms": 0.4131,
+              "first_key_ms": 1259.8429,
+              "total_to_first_ms": 1260.256,
+              "next_key_median_ms": 0.6585,
+              "thin": true,
+              "fallbacks": 0,
+              "memory_behind": 0,
+              "digest": "103160581252768556",
+              "mem_init": {
+                "private": 1318912,
+                "working_set": 8409088,
+                "peak_working_set": 8409088,
+                "handles": 98
+              },
+              "mem_first": {
+                "private": 2482176,
+                "working_set": 14516224,
+                "peak_working_set": 19517440,
+                "handles": 200
+              },
+              "mem_steady": {
+                "private": 2519040,
+                "working_set": 14581760,
+                "peak_working_set": 19517440,
+                "handles": 200
+              }
+            },
+            "owner": {
+              "private": 1744896,
+              "working_set": 9969664,
+              "peak_working_set": 10022912,
+              "handles": 146
+            },
+            "host": {
+              "private": 216465408,
+              "working_set": 215486464,
+              "peak_working_set": 219627520,
+              "handles": 96
+            }
+          }
+        },
+        {
+          "path": "probe",
+          "wall": 1241.2222,
+          "ms": {
+            "client_to_guards": 90.4355,
+            "main_from_guards": 946.423,
+            "async_launch": 0.0408,
+            "db_header_hash": 63.7804,
+            "japanese_and_open": 2.1907,
+            "full_integrity": 880.4111,
+            "pinyin_from_guards": 396.7111,
+            "worker_lag": 0.1052,
+            "pinyin_file_hash": 60.0228,
+            "pinyin_parse_and_index": 336.5831,
+            "overlap": 396.6059,
+            "main_minus_pinyin": 549.7119,
+            "worker_exposed": 0,
+            "after_integrity_to_joined": 0.1097,
+            "join_cleanup_recheck": 0.1097,
+            "after_join_to_base": 0.1124,
+            "after_base_to_digest": 196.2394,
+            "after_digest_to_first": 7.9022
+          },
+          "raw": {
+            "type": "startup",
+            "kind": "engine-cold",
+            "run": 0,
+            "client": {
+              "init_ms": 0.5016,
+              "first_key_ms": 1240.7206,
+              "total_to_first_ms": 1241.2222,
+              "next_key_median_ms": 0.6955,
+              "thin": true,
+              "fallbacks": 0,
+              "memory_behind": 0,
+              "digest": "103160581252768556",
+              "mem_init": {
+                "private": 1302528,
+                "working_set": 8400896,
+                "peak_working_set": 8400896,
+                "handles": 98
+              },
+              "mem_first": {
+                "private": 2449408,
+                "working_set": 14499840,
+                "peak_working_set": 19488768,
+                "handles": 200
+              },
+              "mem_steady": {
+                "private": 2486272,
+                "working_set": 14557184,
+                "peak_working_set": 19488768,
+                "handles": 200
+              },
+              "owner_ms": 32.5728,
+              "host_ms": 60.78,
+              "connected_ms": 1239.6485,
+              "stages_ms": [
+                88.7481,
+                89.3506,
+                89.3565,
+                150.0619,
+                254.466,
+                275.3928,
+                329.0448,
+                417.3138,
+                486.645,
+                153.7551,
+                154.5294,
+                155.9458,
+                1036.3569,
+                1036.579,
+                1036.579,
+                1069.6997,
+                1076.058,
+                1105.3942,
+                1120.9784,
+                1128.587,
+                1131.3284,
+                1171.328,
+                1232.8184,
+                1232.9954,
+                1239.7204,
+                1239.7717,
+                1239.8333,
+                1240.4111,
+                1240.5856,
+                89.9339,
+                89.9747,
+                90.0391,
+                1036.4666
+              ]
+            },
+            "owner": {
+              "private": 1736704,
+              "working_set": 9969664,
+              "peak_working_set": 10022912,
+              "handles": 146
+            },
+            "host": {
+              "private": 216477696,
+              "working_set": 215478272,
+              "peak_working_set": 219635712,
+              "handles": 97
+            }
+          },
+          "derived_ms": {
+            "until_check_from_guards": 66.0119,
+            "worker_inside_full_check": 330.6992,
+            "budget_if_only_check_changes": 439.1889,
+            "wall_minus_reconstructed": 0.0
+          }
+        },
+        {
+          "path": "probe",
+          "wall": 1272.0515,
+          "ms": {
+            "client_to_guards": 93.5268,
+            "main_from_guards": 960.4148,
+            "async_launch": 0.0419,
+            "db_header_hash": 65.9506,
+            "japanese_and_open": 2.4044,
+            "full_integrity": 892.0179,
+            "pinyin_from_guards": 401.9936,
+            "worker_lag": 0.1064,
+            "pinyin_file_hash": 59.8578,
+            "pinyin_parse_and_index": 342.0294,
+            "overlap": 401.8872,
+            "main_minus_pinyin": 558.4212,
+            "worker_exposed": 0,
+            "after_integrity_to_joined": 0.1067,
+            "join_cleanup_recheck": 0.1067,
+            "after_join_to_base": 0.1413,
+            "after_base_to_digest": 203.3603,
+            "after_digest_to_first": 14.5016
+          },
+          "raw": {
+            "type": "startup",
+            "kind": "engine-cold",
+            "run": 0,
+            "client": {
+              "init_ms": 0.427,
+              "first_key_ms": 1271.6245,
+              "total_to_first_ms": 1272.0515,
+              "next_key_median_ms": 0.64,
+              "thin": true,
+              "fallbacks": 0,
+              "memory_behind": 0,
+              "digest": "103160581252768556",
+              "mem_init": {
+                "private": 1306624,
+                "working_set": 8400896,
+                "peak_working_set": 8400896,
+                "handles": 98
+              },
+              "mem_first": {
+                "private": 2539520,
+                "working_set": 14581760,
+                "peak_working_set": 19570688,
+                "handles": 200
+              },
+              "mem_steady": {
+                "private": 2584576,
+                "working_set": 14647296,
+                "peak_working_set": 19570688,
+                "handles": 200
+              },
+              "owner_ms": 35.469,
+              "host_ms": 63.9386,
+              "connected_ms": 1270.6244,
+              "stages_ms": [
+                91.8899,
+                92.5069,
+                92.513,
+                153.064,
+                256.2728,
+                277.8672,
+                332.799,
+                423.446,
+                495.0934,
+                159.0923,
+                159.8631,
+                161.4967,
+                1053.5146,
+                1053.7626,
+                1053.7627,
+                1088.1001,
+                1094.4746,
+                1123.8955,
+                1139.0495,
+                1146.8146,
+                1149.1055,
+                1189.2614,
+                1257.1229,
+                1257.2948,
+                1270.6943,
+                1270.7385,
+                1270.7872,
+                1271.315,
+                1271.4922,
+                93.0998,
+                93.1417,
+                93.2062,
+                1053.6213
+              ]
+            },
+            "owner": {
+              "private": 1753088,
+              "working_set": 9981952,
+              "peak_working_set": 10043392,
+              "handles": 146
+            },
+            "host": {
+              "private": 216440832,
+              "working_set": 215490560,
+              "peak_working_set": 219676672,
+              "handles": 97
+            }
+          },
+          "derived_ms": {
+            "until_check_from_guards": 68.3969,
+            "worker_inside_full_check": 333.5967,
+            "budget_if_only_check_changes": 419.9664,
+            "wall_minus_reconstructed": 0.0
+          }
+        },
+        {
+          "path": "control",
+          "wall": 1294.1742,
+          "ms": {},
+          "raw": {
+            "type": "startup",
+            "kind": "engine-cold",
+            "run": 0,
+            "client": {
+              "init_ms": 0.4235,
+              "first_key_ms": 1293.7507,
+              "total_to_first_ms": 1294.1742,
+              "next_key_median_ms": 0.667,
+              "thin": true,
+              "fallbacks": 0,
+              "memory_behind": 0,
+              "digest": "103160581252768556",
+              "mem_init": {
+                "private": 1318912,
+                "working_set": 8404992,
+                "peak_working_set": 8404992,
+                "handles": 98
+              },
+              "mem_first": {
+                "private": 2469888,
+                "working_set": 14516224,
+                "peak_working_set": 19496960,
+                "handles": 200
+              },
+              "mem_steady": {
+                "private": 2498560,
+                "working_set": 14573568,
+                "peak_working_set": 19496960,
+                "handles": 200
+              }
+            },
+            "owner": {
+              "private": 1748992,
+              "working_set": 9981952,
+              "peak_working_set": 10043392,
+              "handles": 146
+            },
+            "host": {
+              "private": 216440832,
+              "working_set": 215461888,
+              "peak_working_set": 219619328,
+              "handles": 96
+            }
+          }
+        }
+      ],
+      "control_ms": 1277.2151,
+      "probe_ms": 1256.63685,
+      "stage_medians": {
+        "client_to_guards": 91.98115,
+        "main_from_guards": 953.4189,
+        "async_launch": 0.04135,
+        "db_header_hash": 64.8655,
+        "japanese_and_open": 2.29755,
+        "full_integrity": 886.2145,
+        "pinyin_from_guards": 399.35235,
+        "worker_lag": 0.1058,
+        "pinyin_file_hash": 59.9403,
+        "pinyin_parse_and_index": 339.30625,
+        "overlap": 399.24655,
+        "main_minus_pinyin": 554.06655,
+        "worker_exposed": 0.0,
+        "after_integrity_to_joined": 0.1082,
+        "join_cleanup_recheck": 0.1082,
+        "after_join_to_base": 0.12685,
+        "after_base_to_digest": 199.79985,
+        "after_digest_to_first": 11.2019
+      }
+    }
+  },
+  "end_utc": "2026-12-12T19:35:02+00:00",
+  "audit": {
+    "build": "Windows x64 Release; Visual Studio 18 2026; MSVC 19.52.37029.0; Windows SDK 10.0.26100.0",
+    "source_profile_sha256": "ab4e7de391739c5a7c42fc807dd41836917b14e777b7d24a05fa2cc8f9da275c",
+    "normalization": "Raw client digest as a decimal string for lossless uint64; medians rounded to 5 decimal ms; other original numbers unchanged. All timings in ms; memory in bytes, handles in counts.",
+    "stage_order_for_client_stages_ms": [
+      "entry",
+      "sources",
+      "mirror",
+      "pinyin_file",
+      "rows",
+      "order",
+      "abbrev",
+      "indexes",
+      "statistics",
+      "database_file",
+      "japanese",
+      "sqlite_open",
+      "integrity",
+      "base_finish",
+      "personal",
+      "theme_file",
+      "theme_rows",
+      "theme_parse",
+      "theme_unicode",
+      "theme_copy",
+      "sort",
+      "readings",
+      "digest",
+      "ready",
+      "query",
+      "learning",
+      "replay",
+      "evidence",
+      "answer",
+      "guarded",
+      "launched",
+      "worker",
+      "joined"
+    ],
+    "stage_clock": "QPC from first key start. Timestamps are not in global chronological order. init_ms is separate. owner_ms/host_ms are process creation times on the wall clock; not used in sums. Absent theme slots theme_file..theme_unicode use personal.",
+    "timing_scope": "The first key n contributes to total_to_first_ms. Additional ihao keys contribute to the visible-page digest and memory high-water mark but not to that time. Host private is an endpoint, not a peak.",
+    "checks": "Before and after: six input hashes match phase 3 and binaries/overlay/driver unchanged. Thin clients, zero fallback and memory_behind, same digest within each configuration. Probe: nonzero timestamps, monotonic per branch, reconciliation within 0.0001 ms.",
+    "derived_ms": "In all four traces worker < sqlite_open < statistics < integrity. until_check_from_guards=sqlite_open-guarded; worker_inside_full_check=statistics-sqlite_open; budget_if_only_check_changes=full_integrity+800-wall (conditional only); wall_minus_reconstructed=wall-(client_to_guards+max(main_from_guards,pinyin_from_guards)+join_cleanup_recheck+after_join_to_base+after_base_to_digest+after_digest_to_first)."
+  },
+  "reproduction": {
+    "encoding": "UTF-8, LF. SHA-256 of patch text is metadata.overlay, driver is metadata.script. Review first, then apply only to an isolated checkout at metadata.source. No changes to shipped sources.",
+    "parallel-only.patch": "diff --git a/Windows/BaseDictionary.h b/Windows/BaseDictionary.h\nindex 4f8e75c..a4aa808 100644\n--- a/Windows/BaseDictionary.h\n+++ b/Windows/BaseDictionary.h\n@@ -103,6 +103,9 @@ public:\n         // thread touches SQLite. The worker owns its bytes and lexicon;\n         // it borrows only the locked pinyin file, never the result pointer.\n         const auto preparePinyin = [&file = *result->guards[1], digest = members.at(files[0]).at(\"sha256\").text()] {\n+#ifdef HARUKOTO_PERF03\n+            perf03::mark(perf03::worker);\n+#endif\n             const auto bytes = file.read();\n             if (sha256(bytes) != digest) throw std::runtime_error(\"base file hash mismatch: native-pinyin.tsv\");\n             const std::string magic = \"MEOWPUUT-PINYIN-2\\n\";\n@@ -120,10 +123,16 @@ public:\n         // An outstanding launch::async future waits on destruction, including\n         // when another check throws, before result releases the file guards.\n         std::future<Lexicon> pending;\n+#ifdef HARUKOTO_PERF03\n+        perf03::mark(perf03::guarded);\n+#endif\n         if (preparation == Preparation::OverlapPinyin) {\n             try { pending = std::async(std::launch::async, preparePinyin); }\n             catch (const std::system_error &) { /* No worker available: prepare inline. */ }\n         }\n+#ifdef HARUKOTO_PERF03\n+        if (pending.valid()) perf03::mark(perf03::launched);\n+#endif\n         if (!pending.valid()) result->lexicon = preparePinyin();\n         for (size_t i = 1; i < 4; ++i) {\n             auto &file = *result->guards[i + 1];\n@@ -168,6 +177,9 @@ public:\n             result->lexicon = pending.get(); // Propagate errors before publication.\n             rejectSidecars(); // Check again after waiting; this is not a directory lock.\n         }\n+#ifdef HARUKOTO_PERF03\n+        perf03::mark(perf03::joined);\n+#endif\n         appendConjugationWords(result->conjugations_, result->words_);\n         std::stable_sort(result->words_.begin(), result->words_.end(), [](const auto &a, const auto &b) { return a.weight > b.weight; });\n         return result;\ndiff --git a/Windows/EngineWindows.h b/Windows/EngineWindows.h\nindex bb7e4e1..f3dcfd6 100644\n--- a/Windows/EngineWindows.h\n+++ b/Windows/EngineWindows.h\n@@ -86,8 +86,8 @@ public:\n         else if (!memory.empty()) result->memory_ = std::make_shared<MemoryMirror>(memory);\n #ifdef HARUKOTO_PERF03\n         perf03::mark(perf03::mirror);\n-        // PERF-03 measures sequential stage deltas; retain its serial baseline.\n-        constexpr auto preparation = base_dictionary::Preparation::Serial;\n+        // Isolated PERF-05c only: profile the normal overlapped path.\n+        constexpr auto preparation = base_dictionary::Preparation::OverlapPinyin;\n #else\n         constexpr auto preparation = base_dictionary::Preparation::OverlapPinyin;\n #endif\ndiff --git a/Windows/tests/EngineCn02Benchmark.cpp b/Windows/tests/EngineCn02Benchmark.cpp\nindex 7d4cc7f..d235e86 100644\n--- a/Windows/tests/EngineCn02Benchmark.cpp\n+++ b/Windows/tests/EngineCn02Benchmark.cpp\n@@ -478,6 +478,7 @@ struct EngineTsfTest {\n             << \",\\\"next_key_median_ms\\\":\" << nextKeyMedian\n             << \",\\\"thin\\\":\" << (!s->localLexiconLoaded ? \"true\" : \"false\")\n             << \",\\\"fallbacks\\\":\" << s->engineClient.stats.fallbacks\n+            << \",\\\"memory_behind\\\":\" << s->engineClient.stats.memoryBehind\n             << \",\\\"digest\\\":\" << digest\n             << \",\\\"mem_init\\\":\" << memJson(memAfterInit)\n             << \",\\\"mem_first\\\":\" << memJson(memAfterFirst)\ndiff --git a/Windows/tests/Perf03Stages.h b/Windows/tests/Perf03Stages.h\nindex bb66c33..347db24 100644\n--- a/Windows/tests/Perf03Stages.h\n+++ b/Windows/tests/Perf03Stages.h\n@@ -4,7 +4,8 @@ enum Stage {\n     entry, sources, mirror, pinyinFile, rows, order, abbrev, indexes, statistics,\n     databaseFile, japanese, sqliteOpen, integrity, base, personal,\n     themeFile, themeRows, themeParse, themeUnicode, theme,\n-    sort, readings, digest, ready, query, learning, replay, evidence, answer, count\n+    sort, readings, digest, ready, query, learning, replay, evidence, answer,\n+    guarded, launched, worker, joined, count\n };\n void mark(Stage stage);\n }\n",
+    "measure.py": "\"\"\"Isolated PERF-05c. Read-only against the stage-3 lexicon; never runs at import.\"\"\"\nimport argparse\nfrom datetime import datetime, timezone\nimport hashlib\nimport json\nimport math\nfrom pathlib import Path\nimport statistics as stats\nimport subprocess\nimport sys\nimport tempfile\n\nW = Path(__file__).resolve().parent\nS = W / 'src'\nB = W / 'build/Release'\nI = W.parent / 'phase3-verify/src/.build/windows/ime'\nBASE = 'a3ef546861e845109741de6fb1d28690738814e8'\nsys.path.insert(0, str(S / 'scripts'))\nimport base_dictionary\nfrom japanese_packages import change\n\nSTAGES = ('entry sources mirror pinyin_file rows order abbrev indexes statistics database_file '\n          'japanese sqlite_open integrity base_finish personal theme_file theme_rows theme_parse theme_unicode '\n          'theme_copy sort readings digest ready query learning replay evidence answer guarded launched worker joined').split()\n\n\ndef require(ok, msg):\n    if not ok:\n        raise ValueError(msg)\n\n\ndef sha(path):\n    with path.open('rb') as fp:\n        return hashlib.file_digest(fp, 'sha256').hexdigest()\n\n\ndef stamp():\n    return datetime.now(timezone.utc).isoformat(timespec='seconds')\n\n\ndef metadata():\n    rev = subprocess.check_output(['git', '-C', S, 'rev-parse', 'HEAD'], text=True).strip()\n    require(rev == BASE, 'wrong source revision')\n    evidence = json.loads((S / 'docs/benchmarks/engine-phase3-inputs.json').read_text('utf-8'))\n    files = [I / name for name in base_dictionary.FILES]\n    ff = S / 'Resources/DictionaryPackages/ff14/full'\n    files += [ff / 'manifest.json', ff / 'ff14-words.txt']\n    inputs = {p.name:sha(p) for p in files}\n    for rel, digest in evidence['sha256'].items():\n        if Path(rel).name in inputs:\n            require(digest == inputs[Path(rel).name], 'stage-3 input mismatch ' + rel)\n    require(len(set(inputs.values()) & set(evidence['sha256'].values())) == 6, 'missing input hash')\n    binaries = {n:sha(B / f'harukoto_{n}.exe') for n in\n                ['engine_cn02_benchmark', 'engine_owner_test', 'engine_host', 'perf03_host']}\n    return dict(source=rev, overlay=hashlib.sha256(subprocess.check_output(['git','-C',S,'diff','--no-ext-diff'])).hexdigest(),\n                script=sha(Path(__file__)), inputs=inputs, binaries=binaries, compared_with=evidence['revision'])\n\n\ndef metrics(c):\n    t = dict(zip(STAGES, c['stages_ms'], strict=True))\n    t.update(first=c['first_key_ms'], connected=c['connected_ms'])\n    require(all(math.isfinite(v) and v >= 0 for v in t.values()), 'invalid timestamp')\n    def ordered(path):\n        keys = path.split()\n        for x, y in zip(keys, keys[1:]):\n            require(t[x] <= t[y], f'bad {x} -> {y}: {t[x]} > {t[y]}')\n    ordered('entry sources mirror guarded launched database_file japanese sqlite_open integrity joined')\n    ordered('guarded worker pinyin_file rows order abbrev indexes statistics joined')\n    ordered('joined base_finish personal theme_file theme_rows theme_parse theme_unicode theme_copy sort readings digest ready connected query learning replay evidence answer first')\n    # Startup of the worker may precede std::async returning. Do not order worker against launched.\n    earlier = min(t['statistics'], t['integrity'])\n    later = max(t['statistics'], t['integrity'])\n    result = {\n        'client_to_guards':c['init_ms']+t['guarded'],\n        'main_from_guards':t['integrity']-t['guarded'],\n        'async_launch':t['launched']-t['guarded'],\n        'db_header_hash':t['database_file']-t['launched'],\n        'japanese_and_open':t['sqlite_open']-t['database_file'],\n        'full_integrity':t['integrity']-t['sqlite_open'],\n        'pinyin_from_guards':t['statistics']-t['guarded'],\n        'worker_lag':t['worker']-t['guarded'],\n        'pinyin_file_hash':t['pinyin_file']-t['worker'],\n        'pinyin_parse_and_index':t['statistics']-t['pinyin_file'],\n        'overlap':max(0,earlier-max(t['launched'],t['worker'])),\n        'main_minus_pinyin':t['integrity']-t['statistics'],\n        'worker_exposed':max(0,t['statistics']-t['integrity']),\n        'after_integrity_to_joined':t['joined']-t['integrity'],\n        'join_cleanup_recheck':t['joined']-later,\n        'after_join_to_base':t['base_finish']-t['joined'],\n        'after_base_to_digest':t['digest']-t['base_finish'],\n        'after_digest_to_first':t['first']-t['digest'],\n    }\n    recon = (result['client_to_guards'] + max(result['main_from_guards'],result['pinyin_from_guards'])\n            + result['join_cleanup_recheck'] + result['after_join_to_base'] + result['after_base_to_digest']\n            + result['after_digest_to_first'])\n    require(abs(recon-c['total_to_first_ms']) < .001, 'nonreconciling timeline')\n    return {k:round(v,4) for k,v in result.items()}\n\n\ndef run(base, themes, profile):\n    cmd = [B/'harukoto_engine_cn02_benchmark.exe', '--perf03' if profile else '--perf03-control',\n           B/'harukoto_engine_owner_test.exe',base,themes or '-','-','-','1']\n    p = subprocess.run(cmd, check=True, capture_output=True, text=True, encoding='utf-8', timeout=150)\n    r, = [json.loads(line) for line in p.stdout.splitlines() if line.strip()]\n    c = r['client']\n    require(r['kind']=='engine-cold' and r['type']=='startup' and r['run']==0, 'not a cold run')\n    require(c['thin'] and c['fallbacks']==c['memory_behind']==0 and r['host']['private']>0, 'unexpected path')\n    require(c['digest'] and ('stages_ms' in c)==profile, 'wrong client output')\n    stage = metrics(c) if profile else {}\n    return {'path':'probe' if profile else 'control','wall':c['total_to_first_ms'],'ms':stage,'raw':r}\n\n\ndef main():\n    parser=argparse.ArgumentParser(description=__doc__)\n    parser.add_argument('--run',action='store_true',required=True)\n    parser.add_argument('--rounds',type=int,choices=range(1,5),default=1)\n    parser.add_argument('--output',type=Path,required=True)\n    args=parser.parse_args()\n    out=args.output.resolve()\n    require(out.parent==W and not out.exists(),'write only a new local result')\n    result=dict(metadata=metadata(),start_utc=stamp(),mode='resident',order='control,probe,probe,control',groups={})\n    with tempfile.TemporaryDirectory(prefix='h05c-') as tmp:\n        base=Path(tmp)/'base'\n        themes=Path(tmp)/'themes'\n        base_dictionary.create(I,base,'1.0.0-perf05c')\n        change(themes,'import',S/'Resources/DictionaryPackages/ff14/full/manifest.json')\n        change(themes,'enable','harukoto-ff14')\n        for name,theme in [('base',None),('ff14',themes)]:\n            rows=[]\n            for probe in [False,True,True,False]*args.rounds:\n                row=run(base,theme,probe)\n                rows.append(row)\n                print(name,row['path'],row['wall'],row['ms'],flush=True)\n            require(len({r['raw']['client']['digest'] for r in rows})==1,'candidate digest mismatch')\n            controls=[r['wall'] for r in rows if r['path']=='control']\n            probes=[r for r in rows if r['path']=='probe']\n            result['groups'][name]=dict(samples=rows,control_ms=stats.median(controls),\n                  probe_ms=stats.median([r['wall'] for r in probes]),\n                  stage_medians={k:stats.median([r['ms'][k] for r in probes]) for k in probes[0]['ms']})\n    require(metadata()==result['metadata'],'inputs or binaries changed')\n    result['end_utc']=stamp()\n    with out.open('x',encoding='utf-8') as fp:\n        json.dump(result,fp,indent=2)\n        fp.write('\\n')\n\n\nif __name__=='__main__':\n    main()\n"
+  },
+  "separate_untimed_tiny_fixture_only": {
+    "scope": "Synthetic one-row table and index, read-only system SQLite. Readback only. Not part of the eight engine runs, no timing, no proof of actual mapped pages or benefit.",
+    "result": {
+      "system_sqlite": "3.53.4",
+      "initial": "0",
+      "requested": 100663296,
+      "reported": "100663296",
+      "readback": "100663296",
+      "restored": "0",
+      "integrity": "ok",
+      "usable": true,
+      "checksum_unchanged": true
+    },
+    "check_mmap.py": "\"\"\"Verify Windows SQLite readback against a throwaway, read-only synthetic DB.\nNot a benchmark. No user paths or application data are opened here.\"\"\"\nfrom contextlib import closing\nimport ctypes as c\nimport hashlib\nimport json\nfrom pathlib import Path\nimport sqlite3\nimport tempfile\n\nlib = c.CDLL('winsqlite3.dll', winmode=0x800)   # LOAD_LIBRARY_SEARCH_SYSTEM32\nptr, cstr, integer = c.c_void_p, c.c_char_p, c.c_int\ndef export(name, ret, *params):\n    fn = getattr(lib, 'sqlite3_' + name)\n    fn.argtypes = list(params)\n    fn.restype = ret\n    return fn\nversion = export('libversion', cstr)\nopen_db = export('open_v2',integer,cstr,c.POINTER(ptr),integer,cstr)\nclose_db = export('close',integer,ptr)\nprepare = export('prepare_v2',integer,ptr,cstr,integer,c.POINTER(ptr),ptr)\nstep = export('step',integer,ptr)\nfinalize = export('finalize',integer,ptr)\ncell = export('column_text',cstr,ptr,integer)\n\ndef scalar(db,sql):\n    stmt=ptr()\n    if prepare(db,sql.encode('ascii'),-1,c.byref(stmt),None): raise RuntimeError(sql)\n    try:\n        rc=step(stmt)\n        if rc==101: return None\n        if rc!=100: raise RuntimeError(sql)\n        val=cell(stmt,0)\n        if step(stmt)!=101: raise RuntimeError('multiple rows: '+sql)\n        return val.decode('ascii') if val else None\n    finally:\n        if finalize(stmt): raise RuntimeError('statement failed: '+sql)\n\nwith tempfile.TemporaryDirectory(prefix='h05c-sqlite-') as tmp:\n    f=Path(tmp)/'fixture.sqlite'\n    with closing(sqlite3.connect(f)) as db:\n        db.execute('CREATE TABLE test(k INTEGER PRIMARY KEY, v TEXT)')\n        db.execute('CREATE INDEX test_v ON test(v)')\n        db.execute(\"INSERT INTO test VALUES(1,'fixture')\")\n        db.commit()\n    before=hashlib.sha256(f.read_bytes()).digest()\n    db=ptr()\n    if open_db(str(f).encode('utf-8'),c.byref(db),1,None): raise RuntimeError('read-only open failed')\n    try:\n        initial=scalar(db,'PRAGMA mmap_size')\n        target=96*1024*1024\n        reported=scalar(db,'PRAGMA mmap_size='+str(target)) if initial is not None else None\n        actual=scalar(db,'PRAGMA mmap_size')\n        checked=scalar(db,'PRAGMA integrity_check')\n        if initial is not None: scalar(db,'PRAGMA mmap_size='+str(int(initial)))\n        restored=scalar(db,'PRAGMA mmap_size')\n    finally:\n        if close_db(db): raise RuntimeError('read-only close failed')\n    if checked!='ok' or initial!=restored or hashlib.sha256(f.read_bytes()).digest()!=before:\n        raise RuntimeError('fixture readback, validation, restore or hash mismatch')\n    print(json.dumps(dict(system_sqlite=version().decode('ascii'),initial=initial,requested=target,\n        reported=reported,readback=actual,restored=restored,integrity=checked,\n        usable=(reported==actual==str(target) and actual!=initial),checksum_unchanged=True)))\n"
+  }
+}
