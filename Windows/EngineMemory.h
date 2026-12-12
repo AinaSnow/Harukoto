@@ -3,6 +3,9 @@
 #include "EngineMessages.h"
 #include "SelectionMemory.h"
 #include "../Core/MeowpuutCore.h"
+#ifdef HARUKOTO_MEMORY_TIMING
+#include <chrono>
+#endif
 #include <deque>
 #include <map>
 #include <memory>
@@ -24,11 +27,33 @@ inline std::string memoryDigest(const selection_memory::Model &model) { return b
 inline std::string memoryDigest(const selection_memory::WordModel &model) { return base_dictionary::sha256(model.state()); }
 inline std::string memoryDigest(const selection_memory::UserWordModel &model) { return base_dictionary::sha256(model.state()); }
 
+// PERF-04: only the single-threaded benchmark collects stage totals.
+// No timestamps, input or model contents leave the operation.
+#ifdef HARUKOTO_MEMORY_TIMING
+struct MemoryTimings {
+    uint64_t refreshNs = 0, copyNs = 0, digestNs = 0, personalNs = 0;
+    uint64_t refreshCount = 0, copyCount = 0, digestCount = 0, personalCount = 0;
+};
+inline thread_local MemoryTimings memoryTimings;
+class MemoryTimer {
+    using Clock = std::chrono::steady_clock;
+    uint64_t &ns_;
+    Clock::time_point start_ = Clock::now();
+public:
+    MemoryTimer(uint64_t &ns, uint64_t &count, uint64_t n) : ns_(ns) { count += n; }
+    ~MemoryTimer() { ns_ += std::chrono::duration_cast<std::chrono::nanoseconds>(Clock::now() - start_).count(); }
+};
+#define HARUKOTO_MEMORY_STAGE(stage, n) MemoryTimer timer(memoryTimings.stage##Ns, memoryTimings.stage##Count, n)
+#else
+#define HARUKOTO_MEMORY_STAGE(stage, n) ((void)0)
+#endif
+
 using PersonalTable = std::shared_ptr<const MPNPersonal>;
 // The personal table a TSF service attaches (attachPersonal): user words,
 // plus learned word bonuses at hour when memory is on. Null when neither.
 inline PersonalTable buildPersonal(const selection_memory::WordModel *words, int64_t hour,
                                    const selection_memory::UserWordModel &user) {
+    HARUKOTO_MEMORY_STAGE(personal, 1);
     if (!words && user.empty()) return {};
     std::shared_ptr<MPNPersonal> table(mpn_personal_create(), mpn_personal_destroy);
     if (!table) throw std::runtime_error("personal table allocation failed");
@@ -42,25 +67,68 @@ inline PersonalTable buildPersonal(const selection_memory::WordModel *words, int
 
 // One immutable state of the three models, shared by concurrent queries.
 class MemoryView {
-    mutable std::mutex mutex_;
-    mutable std::map<std::pair<bool, int64_t>, PersonalTable> tables_;
+    // A snapshot owns only its model, never the previous view. Reusing one
+    // must not pin the entire history. Revisions are local to an open set
+    // of journals: a full reload always starts without a previous view.
+    template<class M> struct Snapshot {
+        M model;
+        std::string digest;
+    };
+    template<class M>
+    static std::shared_ptr<const Snapshot<M>> snapshot(const M &model) {
+        auto state = std::make_shared<Snapshot<M>>();
+        {
+            HARUKOTO_MEMORY_STAGE(copy, 1);
+            state->model = model;
+        }
+        {
+            HARUKOTO_MEMORY_STAGE(digest, 1);
+            state->digest = memoryDigest(state->model);
+        }
+        return state;
+    }
+    std::shared_ptr<const Snapshot<selection_memory::Model>> phrases_;
+    std::shared_ptr<const Snapshot<selection_memory::WordModel>> words_;
+    std::shared_ptr<const Snapshot<selection_memory::UserWordModel>> user_;
+    // Only the word and user snapshots affect buildPersonal. Share the
+    // lock and the same bounded cache across phrase-only changes.
+    struct Tables {
+        std::mutex mutex;
+        std::map<std::pair<bool, int64_t>, PersonalTable> entries;
+    };
+    std::shared_ptr<Tables> tables_;
 public:
-    selection_memory::Model phrases;
-    selection_memory::WordModel words;
-    selection_memory::UserWordModel user;
-    std::string phrasesDigest, wordsDigest, userDigest;
+    const selection_memory::Model &phrases = phrases_->model;
+    const selection_memory::WordModel &words = words_->model;
+    const selection_memory::UserWordModel &user = user_->model;
+    const std::string &phrasesDigest = phrases_->digest;
+    const std::string &wordsDigest = words_->digest;
+    const std::string &userDigest = user_->digest;
+
+    MemoryView(const MemoryView *previous, const uint64_t (&seen)[3], const uint64_t (&now)[3],
+               const selection_memory::Model &p, const selection_memory::WordModel &w,
+               const selection_memory::UserWordModel &u)
+        : phrases_(previous && seen[0] == now[0] ? previous->phrases_ : snapshot(p)),
+          words_(previous && seen[1] == now[1] ? previous->words_ : snapshot(w)),
+          user_(previous && seen[2] == now[2] ? previous->user_ : snapshot(u)),
+          tables_(previous && words_ == previous->words_ && user_ == previous->user_
+                      ? previous->tables_ : std::make_shared<Tables>()) {}
+    MemoryView(const MemoryView &) = delete;
+    MemoryView &operator=(const MemoryView &) = delete;
+
     bool matches(const QuerySettings &q) const {
         // Step 6d: an empty phrases digest means the client sent its recall.
         return q.user == userDigest && (!q.memory || ((q.phrases.empty() || q.phrases == phrasesDigest) && q.words == wordsDigest));
     }
     PersonalTable personal(bool memory, int64_t hour) const {
-        std::lock_guard<std::mutex> lock(mutex_);
+        std::lock_guard<std::mutex> lock(tables_->mutex);
+        auto &tables = tables_->entries;
         const auto key = std::make_pair(memory, memory ? hour : 0);
-        const auto found = tables_.find(key);
-        if (found != tables_.end()) return found->second;
-        if (tables_.size() >= 8) tables_.clear(); // Hours move on; keep a few.
+        const auto found = tables.find(key);
+        if (found != tables.end()) return found->second;
+        if (tables.size() >= 8) tables.clear(); // Hours move on; keep a few.
         auto table = buildPersonal(memory ? &words : nullptr, hour, user);
-        tables_.emplace(key, table);
+        tables.emplace(key, table);
         return table;
     }
 };
@@ -92,14 +160,14 @@ class MemoryMirror {
     // Reads what changed (read-only) and publishes a new view when needed.
     void refresh() {
         ++stats_.refreshes;
-        phrases_->refresh(); words_->refresh(); user_->refresh();
+        {
+            HARUKOTO_MEMORY_STAGE(refresh, 1);
+            phrases_->refresh(); words_->refresh(); user_->refresh();
+        }
         const uint64_t now[3] = {phrases_->revision(), words_->revision(), user_->revision()};
         if (view_ && std::equal(std::begin(now), std::end(now), std::begin(seen_))) return;
-        auto view = std::make_shared<MemoryView>();
-        view->phrases = phrases_->model(); view->words = words_->model(); view->user = user_->model();
-        view->phrasesDigest = memoryDigest(view->phrases);
-        view->wordsDigest = memoryDigest(view->words);
-        view->userDigest = memoryDigest(view->user);
+        auto view = std::make_shared<MemoryView>(view_.get(), seen_, now,
+                                                phrases_->model(), words_->model(), user_->model());
         if (view_) { history_.push_front(view_); while (history_.size() > 4) history_.pop_back(); }
         view_ = std::move(view);
         std::copy(std::begin(now), std::end(now), std::begin(seen_));
@@ -129,4 +197,5 @@ public:
     }
     Stats stats() { std::lock_guard<std::mutex> lock(mutex_); return stats_; }
 };
+#undef HARUKOTO_MEMORY_STAGE
 } // namespace harukoto::engine

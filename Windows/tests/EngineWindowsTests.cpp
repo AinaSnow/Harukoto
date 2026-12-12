@@ -138,6 +138,110 @@ static void backgroundQueries(std::shared_ptr<const WindowsDictionary> dictionar
     assert(failed->deliver(missing.server,1).status==ServerConnection::Status::Failed && missing.server.closed());
     executor.stop(); executor.join();
 }
+// PERF-04: test_engine_windows.py owns this temporary directory. Model the
+// writing TSF and a separate reader using the engine's normal query path.
+static void learningRefresh(std::shared_ptr<const WindowsDictionary> dictionary, const std::filesystem::path &path) {
+    selection_memory::Store writer(path);
+    const auto mirror=dictionary->memoryMirror();
+    const auto settings=[&](bool enabled=true) {
+        QuerySettings q;
+        q.memory=enabled;
+        q.hour=500000;
+        q.user=memoryDigest(writer.userWords());
+        if(enabled) {
+            q.phrases=memoryDigest(writer.model());
+            q.words=memoryDigest(writer.words());
+        }
+        return q;
+    };
+    const auto page=[&](const QuerySettings &q) {
+        Peer peer(dictionary);
+        auto request=peer.frame(Kind::Key);
+        request.payload=encodePayload(KeyMessage{KeyAction::Set,0,true,true,q,"ceshi"});
+        auto job=peer.server.receive(request,1,100);
+        assert(job.work);
+        return dictionary->query(job.work);
+    };
+    const auto empty=settings();
+    const auto initial=mirror->match(empty,100);
+    assert(initial && !initial->personal(false,empty.hour));
+    const auto firstTable=initial->personal(true,empty.hour);
+    assert(firstTable && firstTable!=initial->personal(true,empty.hour+1));
+
+    writer.record("ceshi","测甲",true);
+    assert(writer.flush());
+    const auto phrase=settings();
+    const auto a=mirror->match(phrase,101);
+    assert(a && &a->words==&initial->words && &a->user==&initial->user);
+    assert(a->personal(true,phrase.hour)==firstTable);
+    assert(initial->phrases.recall("ceshi",true).empty());
+    assert(page(phrase).words.at(0).text=="测甲");
+
+    // A second application teaches a word while the first is still listing
+    // its remaining segment. Neither the old recall nor its table may drift.
+    writer.recordWord("ceshi","测试",true,phrase.hour);
+    assert(writer.flush());
+    const auto word=settings();
+    assert(word.words!=phrase.words);
+    const auto b=mirror->match(word,102);
+    assert(b && &b->phrases==&a->phrases && &b->user==&a->user);
+    const auto learned=b->personal(true,word.hour);
+    assert(learned && learned!=firstTable && !b->personal(false,word.hour));
+    writer.record("ceshi","测乙",true);
+    assert(writer.flush());
+    const auto newer=settings();
+    const auto c=mirror->match(newer,103);
+    assert(c && c->personal(true,newer.hour)==learned);
+    assert(page(newer).words.at(0).text=="测乙");
+    assert(page(phrase).words.at(0).text=="测甲");
+    assert(mirror->match(phrase,104)==a && a->personal(true,phrase.hour)==firstTable);
+    auto pending=newer;
+    pending.phrases.clear();
+    pending.remembered={"测丙"};
+    assert(page(pending).words.at(0).text=="测丙");
+    assert(mirror->stats().reloads==0 && mirror->stats().behind==0);
+
+    { std::ofstream out(writer.userWordsFile(),std::ios::binary); out<<"ce'shi\t测丁\n"; }
+    assert(writer.pollUserWords(105,0));
+    const auto off=settings(false);
+    const auto d=mirror->match(off,105);
+    assert(d && &d->words==&c->words && &d->phrases==&c->phrases);
+    assert(d->personal(true,newer.hour)!=learned && d->personal(false,1)==d->personal(false,2));
+    assert(contains(page(off),"测丁") && !contains(page(off),"测乙"));
+
+    // Same byte count defeats the append cursor. An exact digest mismatch
+    // must force a full read, even when the new journal revision repeats.
+    const auto rewrite=[&](const std::string &text) {
+        const auto size=std::filesystem::file_size(path);
+        { std::ofstream out(path,std::ios::binary);
+          out<<selection_memory::Model::row("ceshi","测甲",true)<<selection_memory::Model::row("ceshi",text,true); }
+        assert(std::filesystem::file_size(path)==size);
+        selection_memory::Store fresh(path);
+        fresh.poll();
+        auto q=settings();
+        q.phrases=memoryDigest(fresh.model());
+        return q;
+    };
+    const auto rewritten=rewrite("测戊");
+    assert(mirror->match(rewritten,2000) && mirror->stats().reloads==1);
+    assert(page(rewritten).words.at(0).text=="测戊");
+    const auto again=rewrite("测己");
+    assert(!mirror->match(again,2999) && mirror->stats().behind==1);
+    assert(mirror->match(again,3000) && mirror->stats().reloads==2);
+    assert(page(again).words.at(0).text=="测己");
+
+    { std::ofstream truncate(path,std::ios::binary); }
+    assert(std::filesystem::remove(writer.wordsFile()));
+    assert(std::filesystem::remove(writer.userWordsFile()));
+    const auto cleared=mirror->match(empty,3001);
+    assert(cleared && !cleared->personal(false,1) && mirror->stats().reloads==2);
+    assert(!contains(page(empty),"测丁") && !contains(page(empty),"测己"));
+    auto unavailable=empty;
+    unavailable.words=word.words;
+    const auto fallback=page(unavailable);
+    assert(fallback.behind && fallback.words.empty());
+    assert(!page(empty).behind && a->phrases.recall("ceshi",true).at(0)=="测甲");
+}
 int main(int argc,char **argv) {
     try {
         assert(argc==5);
@@ -147,6 +251,8 @@ int main(int argc,char **argv) {
         ServerConnection::Ticket retained;
         {
             auto old=WindowsDictionary::load(first,theme,personal); weak=old;
+            const auto memory=personal.parent_path()/"perf04.tsv";
+            learningRefresh(WindowsDictionary::load(first,theme,personal,memory,old->baseSnapshot()),memory);
             assert(!writable(first/"language-evidence.sqlite"));
             assert(contains(query(old,"ceshibuci"),"旧补词"));
             auto japan=query(old,"riben");

@@ -1,6 +1,6 @@
 # 晴词开发计划
 
-更新：2026-12-12。当前 Windows 0.4.4-alpha.37（源提交 d616a49，[未签名试用包](TRIAL.md)）。[PERF-01 基线](PERF_01.md)已归档，[PERF-02a 游戏 Shift 误切](WINDOWS_VALIDATION.md#perf-02a)修复通过自动回归，待打包与 Apex 实机。[PERF-02b 离屏计时](PERF_02B.md)已归档，实际呈现待测。[PERF-03 冷启动分解](PERF_03.md)已归档，下一批按[专项计划](PERFORMANCE_PLAN.md)做 PERF-04 学习刷新。独立引擎自 alpha.34 默认开启，VAL-01、RH-6、检查更新及 FF14-03 人工复核仍待执行。见[开发状态](DEVELOPMENT_STATUS.md)与[变更记录](DEVELOPMENT_CHANGELOG.md)。
+更新：2026-12-12。当前 Windows 0.4.4-alpha.37（源提交 d616a49，[未签名试用包](TRIAL.md)）。[PERF-01 基线](PERF_01.md)已归档，[PERF-02a 游戏 Shift 误切](WINDOWS_VALIDATION.md#perf-02a)修复通过自动回归，待打包与 Apex 实机。[PERF-02b 离屏计时](PERF_02B.md)已归档，实际呈现待测。[PERF-03 冷启动分解](PERF_03.md)已归档；[PERF-04](PERF_04.md)第一批已实现学习快照复用，下一步按[专项计划](PERFORMANCE_PLAN.md)拆分端到端首键耗时。独立引擎自 alpha.34 默认开启，VAL-01、RH-6、检查更新及 FF14-03 人工复核仍待执行。见[开发状态](DEVELOPMENT_STATUS.md)与[变更记录](DEVELOPMENT_CHANGELOG.md)。
 
 ## 产品定位与本次结论
 

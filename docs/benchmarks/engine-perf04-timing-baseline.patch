@@ -1,0 +1,54 @@
+diff --git a/Windows/EngineMemory.h b/Windows/EngineMemory.h
+--- a/Windows/EngineMemory.h
++++ b/Windows/EngineMemory.h
+@@ -5,0 +6,3 @@
++#ifdef HARUKOTO_MEMORY_TIMING
++#include <chrono>
++#endif
+@@ -26,0 +30,21 @@
++// PERF-04: only the single-threaded benchmark collects stage totals.
++// No timestamps, input or model contents leave the operation.
++#ifdef HARUKOTO_MEMORY_TIMING
++struct MemoryTimings {
++    uint64_t refreshNs = 0, copyNs = 0, digestNs = 0, personalNs = 0;
++    uint64_t refreshCount = 0, copyCount = 0, digestCount = 0, personalCount = 0;
++};
++inline thread_local MemoryTimings memoryTimings;
++class MemoryTimer {
++    using Clock = std::chrono::steady_clock;
++    uint64_t &ns_;
++    Clock::time_point start_ = Clock::now();
++public:
++    MemoryTimer(uint64_t &ns, uint64_t &count, uint64_t n) : ns_(ns) { count += n; }
++    ~MemoryTimer() { ns_ += std::chrono::duration_cast<std::chrono::nanoseconds>(Clock::now() - start_).count(); }
++};
++#define HARUKOTO_MEMORY_STAGE(stage, n) MemoryTimer timer(memoryTimings.stage##Ns, memoryTimings.stage##Count, n)
++#else
++#define HARUKOTO_MEMORY_STAGE(stage, n) ((void)0)
++#endif
++
+@@ -31,0 +56 @@
++    HARUKOTO_MEMORY_STAGE(personal, 1);
+@@ -95 +120,4 @@
+-        phrases_->refresh(); words_->refresh(); user_->refresh();
++        {
++            HARUKOTO_MEMORY_STAGE(refresh, 1);
++            phrases_->refresh(); words_->refresh(); user_->refresh();
++        }
+@@ -99,4 +127,10 @@
+-        view->phrases = phrases_->model(); view->words = words_->model(); view->user = user_->model();
+-        view->phrasesDigest = memoryDigest(view->phrases);
+-        view->wordsDigest = memoryDigest(view->words);
+-        view->userDigest = memoryDigest(view->user);
++        {
++            HARUKOTO_MEMORY_STAGE(copy, 3);
++            view->phrases = phrases_->model(); view->words = words_->model(); view->user = user_->model();
++        }
++        {
++            HARUKOTO_MEMORY_STAGE(digest, 3);
++            view->phrasesDigest = memoryDigest(view->phrases);
++            view->wordsDigest = memoryDigest(view->words);
++            view->userDigest = memoryDigest(view->user);
++        }
+@@ -131,0 +166 @@
++#undef HARUKOTO_MEMORY_STAGE
