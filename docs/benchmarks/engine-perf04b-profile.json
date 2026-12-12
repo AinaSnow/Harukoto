@@ -1,0 +1,2615 @@
+{
+  "sha256": {
+    "harukoto_perf04_host.exe": "fab992efa93388443a877d0b50c23da02f90d77a850b960d99b059ef74c3fdc5",
+    "harukoto_perf04_benchmark.exe": "26f9269ce13d674e9bb85002a5144397923e428d5e927f61d5993f47d470883c",
+    "harukoto_engine_cn02_benchmark.exe": "c9fcc897bf4f0917caa6cf88e026e7d884975cdd6a7855b566353884a0fc0adb",
+    "harukoto_engine_host.exe": "b7d8aa11135cb27fb421e0f2898360c2e5ef68f0d5cb4bf1c4eb35923a67289e",
+    "harukoto_engine_owner_test.exe": "c4d8ffbaf8c5174341a25e939eb560e9e45033d91e7e6499a1bb1911bbca9496"
+  },
+  "runs": {
+    "v2-base-profile-a": {
+      "format": 1,
+      "step": "PERF-04b",
+      "mode": "resident",
+      "timestamp": "2026-12-12T22:13:04+0800",
+      "git": {
+        "revision": "e0187140d79cea138b97208eda6e6c42115a594b",
+        "dirty": true
+      },
+      "hashes": {
+        "Core/MeowpuutCore.cpp": "c9c6650a5c5681fa8f45083ff0c8243c036a2f260fca72056620f6bafe4de1c5",
+        "Windows/TextService.cpp": "b85bbe28757e24c3f965e3e6f2433e8885cc40514e0d8c5ce021965529bcab3d",
+        "Windows/EngineTsf.h": "dafd73d44888d033d3090e2397d8856baa4e54e28f75abe0805b8493ecede9c1",
+        "Windows/EngineTsfResident.h": "698e053076dc8c5f621b35cdfbee70fc1e527bb141d0a96ac714ef17dcb46332",
+        "Windows/EngineMessages.h": "18eacfaafca739e81c9c477deb8a50581578aacce25e0715291b4c845efb19a0",
+        "Windows/EngineServer.h": "e1a06f0919254437b6212f79aa1036ca81f59e963142ad15f4a11c193711e0f6",
+        "Windows/EngineWindows.h": "9a64ced991ee99d33a23cac0c3a773351b4d89c0ddae98204debc2a025648ca3",
+        "Windows/EngineHost.h": "2e8efdfaf92eb3917d221cb3a8ed6dc44769cdda5bffe6979dd3647d69b2556a",
+        "Windows/EngineOwner.h": "816a8ddc21c83c7eb7d583effdb824e2592b2967502e250dbc1b14c9dffbd826",
+        "Windows/EngineResident.h": "8ac37e183367a7734af81042c54388a71d6caaee7863e6115ab0d6460cc94b7f",
+        "Windows/tests/EngineCn02Benchmark.cpp": "b3aceb9bfb9987c4ca2a07809cb0b3101f0cb0e5ca6c570fcb2ef6e588fc84dd",
+        "scripts/benchmark-cn02.py": "5cf823228c1b016f69e5fa1b48b04f4bac4a9ea61f07dd18fd3d86c821a212af",
+        "Windows/EngineMemory.h": "1834bd3b47a7c3a085d12fa89ed05c0f1864bc0363986ce9764bf255e2aa5be3",
+        "Windows/EngineHost.cpp": "f06cd744bdea518c3eef437cba90f5bd7ae43ba91f964f09f79f30a93b2a8c96",
+        "Windows/EngineTrace.h": "f60949a0a859d534ab698c059c04ef46b37682617f47cc9155adff612750a0a8",
+        "Windows/tests/Perf04ClientProfile.h": "bf85f50b2098c963d08485c8a2a04abbf1e32a98e656068e24eb73422d62f9fd",
+        "Windows/tests/Perf04HostProfile.h": "d9fe18b9bbe713c010b1cf4f76357460c2ef8d95f5ba53034dba2f342b46a727"
+      },
+      "config": {
+        "themes": false,
+        "large": {
+          "jp": 5000,
+          "phrases": 5000,
+          "words": 5000,
+          "user_words": 1000
+        }
+      },
+      "summary": {
+        "large_personal": {
+          "inproc": {
+            "ready_ms": 1528.0337,
+            "steady_key_median_ms": 2.1206,
+            "steady_key_p95_ms": 4.6634,
+            "steady_key_max_ms": 5.9667,
+            "learn_commit_median_ms": 1.8848,
+            "learn_commit_max_ms": 2.3382,
+            "post_learn_first_key_median_ms": 0.6084,
+            "post_learn_first_key_max_ms": 0.8943,
+            "client_mib": 137.8,
+            "owner_mib": 0.0,
+            "host_mib": 0.0,
+            "total_mib": 137.8,
+            "memory_behind": 0,
+            "fallbacks": 0
+          },
+          "engine": {
+            "ready_ms": 34.1489,
+            "steady_key_median_ms": 2.9691,
+            "steady_key_p95_ms": 5.3131,
+            "steady_key_max_ms": 6.9945,
+            "learn_commit_median_ms": 2.0472,
+            "learn_commit_max_ms": 2.3123,
+            "post_learn_first_key_median_ms": 13.5314,
+            "post_learn_first_key_max_ms": 15.4932,
+            "client_mib": 7.22,
+            "owner_mib": 1.86,
+            "host_mib": 162.27,
+            "total_mib": 171.35,
+            "memory_behind": 0,
+            "fallbacks": 0
+          }
+        },
+        "perf04": {
+          "n": 10,
+          "median_when_evicted_ms": 2.6695,
+          "median_ms": {
+            "total": 13.53145,
+            "settings": 1.7595,
+            "user_digest": 0.0,
+            "word_digest": 1.75705,
+            "send_reply": 11.5597,
+            "merge": 0.00355,
+            "queue": 0.01085,
+            "execute": 11.4252,
+            "reply": 0.03305,
+            "query": 11.41935,
+            "match": 7.88365,
+            "refresh": 0.2891,
+            "copy": 2.95805,
+            "digest": 2.66725,
+            "evict": 2.5377,
+            "personal": 2.68105
+          },
+          "totals": {
+            "refresh_count": 10,
+            "copy_count": 20,
+            "digest_count": 20,
+            "evict_count": 6,
+            "personal_count": 10
+          }
+        }
+      },
+      "events": [
+        {
+          "type": "large_personal",
+          "result": {
+            "mode": "inproc",
+            "thin": false,
+            "ready_ms": 1528.0337,
+            "fallbacks": 0,
+            "memory_behind": 0,
+            "steady_key_ms": {
+              "n": 432,
+              "median": 2.1206,
+              "p95": 4.6634,
+              "p99": 5.2776,
+              "max": 5.9667,
+              "mean": 2.1252
+            },
+            "learn_commit_ms": {
+              "n": 10,
+              "median": 1.8848,
+              "p95": 2.3382,
+              "p99": 2.3382,
+              "max": 2.3382,
+              "mean": 1.9274
+            },
+            "post_learn_first_key_ms": {
+              "n": 10,
+              "median": 0.6084,
+              "p95": 0.8943,
+              "p99": 0.8943,
+              "max": 0.8943,
+              "mean": 0.6756
+            },
+            "mem_ready": {
+              "private": 143659008,
+              "working_set": 146173952,
+              "peak_working_set": 201281536,
+              "handles": 107
+            },
+            "mem_end": {
+              "private": 144490496,
+              "working_set": 147132416,
+              "peak_working_set": 201281536,
+              "handles": 107
+            }
+          },
+          "owner": {
+            "private": 0,
+            "working_set": 0,
+            "peak_working_set": 0,
+            "handles": 0
+          },
+          "host": {
+            "private": 0,
+            "working_set": 0,
+            "peak_working_set": 0,
+            "handles": 0
+          }
+        },
+        {
+          "type": "large_personal",
+          "result": {
+            "mode": "engine",
+            "thin": true,
+            "ready_ms": 34.1489,
+            "fallbacks": 0,
+            "memory_behind": 0,
+            "steady_key_ms": {
+              "n": 432,
+              "median": 2.9691,
+              "p95": 5.3131,
+              "p99": 6.3998,
+              "max": 6.9945,
+              "mean": 2.7896
+            },
+            "learn_commit_ms": {
+              "n": 10,
+              "median": 2.0472,
+              "p95": 2.3123,
+              "p99": 2.3123,
+              "max": 2.3123,
+              "mean": 2.0642
+            },
+            "post_learn_first_key_ms": {
+              "n": 10,
+              "median": 13.5314,
+              "p95": 15.4932,
+              "p99": 15.4932,
+              "max": 15.4932,
+              "mean": 13.2205
+            },
+            "perf04": [
+              {
+                "total_ms": 12.3055,
+                "settings_ms": 1.8344,
+                "user_digest_ms": 0.0,
+                "word_digest_ms": 1.8332,
+                "send_reply_ms": 10.3098,
+                "merge_ms": 0.0032,
+                "queue_ms": 0.0112,
+                "execute_ms": 10.1613,
+                "reply_ms": 0.0338,
+                "query_ms": 10.1548,
+                "match_ms": 6.3435,
+                "refresh_ms": 0.2841,
+                "copy_ms": 3.2219,
+                "digest_ms": 2.8338,
+                "evict_ms": 0.0,
+                "personal_ms": 2.7883,
+                "refresh_count": 1,
+                "copy_count": 2,
+                "digest_count": 2,
+                "evict_count": 0,
+                "personal_count": 1
+              },
+              {
+                "total_ms": 11.153,
+                "settings_ms": 1.6538,
+                "user_digest_ms": 0.0,
+                "word_digest_ms": 1.6526,
+                "send_reply_ms": 9.3429,
+                "merge_ms": 0.0037,
+                "queue_ms": 0.0088,
+                "execute_ms": 9.2023,
+                "reply_ms": 0.0374,
+                "query_ms": 9.1946,
+                "match_ms": 5.7281,
+                "refresh_ms": 0.3243,
+                "copy_ms": 2.9254,
+                "digest_ms": 2.4757,
+                "evict_ms": 0.0,
+                "personal_ms": 2.8043,
+                "refresh_count": 1,
+                "copy_count": 2,
+                "digest_count": 2,
+                "evict_count": 0,
+                "personal_count": 1
+              },
+              {
+                "total_ms": 11.6628,
+                "settings_ms": 1.6087,
+                "user_digest_ms": 0.0,
+                "word_digest_ms": 1.6071,
+                "send_reply_ms": 9.9006,
+                "merge_ms": 0.0028,
+                "queue_ms": 0.0105,
+                "execute_ms": 9.7701,
+                "reply_ms": 0.0287,
+                "query_ms": 9.7641,
+                "match_ms": 6.4191,
+                "refresh_ms": 0.2639,
+                "copy_ms": 2.9907,
+                "digest_ms": 3.1618,
+                "evict_ms": 0.0,
+                "personal_ms": 2.6591,
+                "refresh_count": 1,
+                "copy_count": 2,
+                "digest_count": 2,
+                "evict_count": 0,
+                "personal_count": 1
+              },
+              {
+                "total_ms": 10.9366,
+                "settings_ms": 1.6484,
+                "user_digest_ms": 0.0,
+                "word_digest_ms": 1.6461,
+                "send_reply_ms": 9.1186,
+                "merge_ms": 0.0028,
+                "queue_ms": 0.01,
+                "execute_ms": 8.9529,
+                "reply_ms": 0.0323,
+                "query_ms": 8.9469,
+                "match_ms": 5.6132,
+                "refresh_ms": 0.3169,
+                "copy_ms": 2.8102,
+                "digest_ms": 2.4835,
+                "evict_ms": 0.0,
+                "personal_ms": 2.703,
+                "refresh_count": 1,
+                "copy_count": 2,
+                "digest_count": 2,
+                "evict_count": 0,
+                "personal_count": 1
+              },
+              {
+                "total_ms": 14.6626,
+                "settings_ms": 1.8705,
+                "user_digest_ms": 0.0,
+                "word_digest_ms": 1.8693,
+                "send_reply_ms": 12.6352,
+                "merge_ms": 0.0053,
+                "queue_ms": 0.0127,
+                "execute_ms": 12.4816,
+                "reply_ms": 0.0311,
+                "query_ms": 12.4749,
+                "match_ms": 9.2861,
+                "refresh_ms": 0.2784,
+                "copy_ms": 3.7775,
+                "digest_ms": 2.6773,
+                "evict_ms": 2.5497,
+                "personal_ms": 2.4931,
+                "refresh_count": 1,
+                "copy_count": 2,
+                "digest_count": 2,
+                "evict_count": 1,
+                "personal_count": 1
+              },
+              {
+                "total_ms": 13.9912,
+                "settings_ms": 1.7099,
+                "user_digest_ms": 0.0,
+                "word_digest_ms": 1.7085,
+                "send_reply_ms": 12.1257,
+                "merge_ms": 0.0029,
+                "queue_ms": 0.0112,
+                "execute_ms": 11.9743,
+                "reply_ms": 0.029,
+                "query_ms": 11.968,
+                "match_ms": 8.7612,
+                "refresh_ms": 0.3177,
+                "copy_ms": 2.7443,
+                "digest_ms": 2.6572,
+                "evict_ms": 3.0391,
+                "personal_ms": 2.5555,
+                "refresh_count": 1,
+                "copy_count": 2,
+                "digest_count": 2,
+                "evict_count": 1,
+                "personal_count": 1
+              },
+              {
+                "total_ms": 13.8275,
+                "settings_ms": 1.8127,
+                "user_digest_ms": 0.0,
+                "word_digest_ms": 1.8104,
+                "send_reply_ms": 11.8529,
+                "merge_ms": 0.0037,
+                "queue_ms": 0.0092,
+                "execute_ms": 11.7177,
+                "reply_ms": 0.034,
+                "query_ms": 11.7115,
+                "match_ms": 7.9936,
+                "refresh_ms": 0.2941,
+                "copy_ms": 2.4324,
+                "digest_ms": 2.5182,
+                "evict_ms": 2.7462,
+                "personal_ms": 3.0205,
+                "refresh_count": 1,
+                "copy_count": 2,
+                "digest_count": 2,
+                "evict_count": 1,
+                "personal_count": 1
+              },
+              {
+                "total_ms": 13.2354,
+                "settings_ms": 1.8091,
+                "user_digest_ms": 0.0,
+                "word_digest_ms": 1.8056,
+                "send_reply_ms": 11.2665,
+                "merge_ms": 0.0034,
+                "queue_ms": 0.0121,
+                "execute_ms": 11.1327,
+                "reply_ms": 0.0282,
+                "query_ms": 11.1272,
+                "match_ms": 7.7737,
+                "refresh_ms": 0.2736,
+                "copy_ms": 2.6316,
+                "digest_ms": 2.3401,
+                "evict_ms": 2.5257,
+                "personal_ms": 2.658,
+                "refresh_count": 1,
+                "copy_count": 2,
+                "digest_count": 2,
+                "evict_count": 1,
+                "personal_count": 1
+              },
+              {
+                "total_ms": 15.4932,
+                "settings_ms": 2.2226,
+                "user_digest_ms": 0.0,
+                "word_digest_ms": 2.221,
+                "send_reply_ms": 13.0024,
+                "merge_ms": 0.0044,
+                "queue_ms": 0.0085,
+                "execute_ms": 12.8399,
+                "reply_ms": 0.0383,
+                "query_ms": 12.8313,
+                "match_ms": 9.2034,
+                "refresh_ms": 0.2654,
+                "copy_ms": 3.1951,
+                "digest_ms": 3.1467,
+                "evict_ms": 2.5928,
+                "personal_ms": 2.5859,
+                "refresh_count": 1,
+                "copy_count": 2,
+                "digest_count": 2,
+                "evict_count": 1,
+                "personal_count": 1
+              },
+              {
+                "total_ms": 14.9371,
+                "settings_ms": 1.6942,
+                "user_digest_ms": 0.0,
+                "word_digest_ms": 1.6929,
+                "send_reply_ms": 13.0783,
+                "merge_ms": 0.0045,
+                "queue_ms": 0.0136,
+                "execute_ms": 12.9219,
+                "reply_ms": 0.034,
+                "query_ms": 12.9157,
+                "match_ms": 9.2321,
+                "refresh_ms": 0.3024,
+                "copy_ms": 3.3264,
+                "digest_ms": 2.7575,
+                "evict_ms": 2.8421,
+                "personal_ms": 3.0007,
+                "refresh_count": 1,
+                "copy_count": 2,
+                "digest_count": 2,
+                "evict_count": 1,
+                "personal_count": 1
+              }
+            ],
+            "mem_ready": {
+              "private": 6811648,
+              "working_set": 14413824,
+              "peak_working_set": 15085568,
+              "handles": 138
+            },
+            "mem_end": {
+              "private": 7569408,
+              "working_set": 15208448,
+              "peak_working_set": 15208448,
+              "handles": 139
+            }
+          },
+          "owner": {
+            "private": 1953792,
+            "working_set": 10133504,
+            "peak_working_set": 10199040,
+            "handles": 147
+          },
+          "host": {
+            "private": 170147840,
+            "working_set": 170262528,
+            "peak_working_set": 199135232,
+            "handles": 98
+          }
+        },
+        {
+          "type": "done"
+        }
+      ]
+    },
+    "v2-base-control-a": {
+      "format": 1,
+      "step": "PERF-04b-control",
+      "mode": "resident",
+      "timestamp": "2026-12-12T22:13:11+0800",
+      "git": {
+        "revision": "e0187140d79cea138b97208eda6e6c42115a594b",
+        "dirty": true
+      },
+      "hashes": {
+        "Core/MeowpuutCore.cpp": "c9c6650a5c5681fa8f45083ff0c8243c036a2f260fca72056620f6bafe4de1c5",
+        "Windows/TextService.cpp": "b85bbe28757e24c3f965e3e6f2433e8885cc40514e0d8c5ce021965529bcab3d",
+        "Windows/EngineTsf.h": "dafd73d44888d033d3090e2397d8856baa4e54e28f75abe0805b8493ecede9c1",
+        "Windows/EngineTsfResident.h": "698e053076dc8c5f621b35cdfbee70fc1e527bb141d0a96ac714ef17dcb46332",
+        "Windows/EngineMessages.h": "18eacfaafca739e81c9c477deb8a50581578aacce25e0715291b4c845efb19a0",
+        "Windows/EngineServer.h": "e1a06f0919254437b6212f79aa1036ca81f59e963142ad15f4a11c193711e0f6",
+        "Windows/EngineWindows.h": "9a64ced991ee99d33a23cac0c3a773351b4d89c0ddae98204debc2a025648ca3",
+        "Windows/EngineHost.h": "2e8efdfaf92eb3917d221cb3a8ed6dc44769cdda5bffe6979dd3647d69b2556a",
+        "Windows/EngineOwner.h": "816a8ddc21c83c7eb7d583effdb824e2592b2967502e250dbc1b14c9dffbd826",
+        "Windows/EngineResident.h": "8ac37e183367a7734af81042c54388a71d6caaee7863e6115ab0d6460cc94b7f",
+        "Windows/tests/EngineCn02Benchmark.cpp": "b3aceb9bfb9987c4ca2a07809cb0b3101f0cb0e5ca6c570fcb2ef6e588fc84dd",
+        "scripts/benchmark-cn02.py": "5cf823228c1b016f69e5fa1b48b04f4bac4a9ea61f07dd18fd3d86c821a212af",
+        "Windows/EngineMemory.h": "1834bd3b47a7c3a085d12fa89ed05c0f1864bc0363986ce9764bf255e2aa5be3",
+        "Windows/EngineHost.cpp": "f06cd744bdea518c3eef437cba90f5bd7ae43ba91f964f09f79f30a93b2a8c96",
+        "Windows/EngineTrace.h": "f60949a0a859d534ab698c059c04ef46b37682617f47cc9155adff612750a0a8",
+        "Windows/tests/Perf04ClientProfile.h": "bf85f50b2098c963d08485c8a2a04abbf1e32a98e656068e24eb73422d62f9fd",
+        "Windows/tests/Perf04HostProfile.h": "d9fe18b9bbe713c010b1cf4f76357460c2ef8d95f5ba53034dba2f342b46a727"
+      },
+      "config": {
+        "themes": false,
+        "large": {
+          "jp": 5000,
+          "phrases": 5000,
+          "words": 5000,
+          "user_words": 1000
+        }
+      },
+      "summary": {
+        "large_personal": {
+          "inproc": {
+            "ready_ms": 1533.1357,
+            "steady_key_median_ms": 2.1982,
+            "steady_key_p95_ms": 5.881,
+            "steady_key_max_ms": 8.6699,
+            "learn_commit_median_ms": 1.7044,
+            "learn_commit_max_ms": 2.3402,
+            "post_learn_first_key_median_ms": 0.5968,
+            "post_learn_first_key_max_ms": 0.6619,
+            "client_mib": 137.65,
+            "owner_mib": 0.0,
+            "host_mib": 0.0,
+            "total_mib": 137.65,
+            "memory_behind": 0,
+            "fallbacks": 0
+          },
+          "engine": {
+            "ready_ms": 30.0388,
+            "steady_key_median_ms": 2.8646,
+            "steady_key_p95_ms": 5.2549,
+            "steady_key_max_ms": 6.2663,
+            "learn_commit_median_ms": 2.2936,
+            "learn_commit_max_ms": 2.6383,
+            "post_learn_first_key_median_ms": 14.8057,
+            "post_learn_first_key_max_ms": 15.7108,
+            "client_mib": 7.49,
+            "owner_mib": 1.85,
+            "host_mib": 160.79,
+            "total_mib": 170.13,
+            "memory_behind": 0,
+            "fallbacks": 0
+          }
+        }
+      },
+      "events": [
+        {
+          "type": "large_personal",
+          "result": {
+            "mode": "inproc",
+            "thin": false,
+            "ready_ms": 1533.1357,
+            "fallbacks": 0,
+            "memory_behind": 0,
+            "steady_key_ms": {
+              "n": 432,
+              "median": 2.1982,
+              "p95": 5.881,
+              "p99": 7.5379,
+              "max": 8.6699,
+              "mean": 2.409
+            },
+            "learn_commit_ms": {
+              "n": 10,
+              "median": 1.7044,
+              "p95": 2.3402,
+              "p99": 2.3402,
+              "max": 2.3402,
+              "mean": 1.7923
+            },
+            "post_learn_first_key_ms": {
+              "n": 10,
+              "median": 0.5968,
+              "p95": 0.6619,
+              "p99": 0.6619,
+              "max": 0.6619,
+              "mean": 0.5964
+            },
+            "mem_ready": {
+              "private": 143601664,
+              "working_set": 146022400,
+              "peak_working_set": 201211904,
+              "handles": 107
+            },
+            "mem_end": {
+              "private": 144338944,
+              "working_set": 146939904,
+              "peak_working_set": 201211904,
+              "handles": 107
+            }
+          },
+          "owner": {
+            "private": 0,
+            "working_set": 0,
+            "peak_working_set": 0,
+            "handles": 0
+          },
+          "host": {
+            "private": 0,
+            "working_set": 0,
+            "peak_working_set": 0,
+            "handles": 0
+          }
+        },
+        {
+          "type": "large_personal",
+          "result": {
+            "mode": "engine",
+            "thin": true,
+            "ready_ms": 30.0388,
+            "fallbacks": 0,
+            "memory_behind": 0,
+            "steady_key_ms": {
+              "n": 432,
+              "median": 2.8646,
+              "p95": 5.2549,
+              "p99": 6.0315,
+              "max": 6.2663,
+              "mean": 2.6551
+            },
+            "learn_commit_ms": {
+              "n": 10,
+              "median": 2.2936,
+              "p95": 2.6383,
+              "p99": 2.6383,
+              "max": 2.6383,
+              "mean": 2.2573
+            },
+            "post_learn_first_key_ms": {
+              "n": 10,
+              "median": 14.8057,
+              "p95": 15.7108,
+              "p99": 15.7108,
+              "max": 15.7108,
+              "mean": 13.9581
+            },
+            "mem_ready": {
+              "private": 7557120,
+              "working_set": 15200256,
+              "peak_working_set": 15200256,
+              "handles": 138
+            },
+            "mem_end": {
+              "private": 7852032,
+              "working_set": 14602240,
+              "peak_working_set": 15331328,
+              "handles": 138
+            }
+          },
+          "owner": {
+            "private": 1941504,
+            "working_set": 10137600,
+            "peak_working_set": 10203136,
+            "handles": 147
+          },
+          "host": {
+            "private": 168603648,
+            "working_set": 168685568,
+            "peak_working_set": 199221248,
+            "handles": 97
+          }
+        },
+        {
+          "type": "done"
+        }
+      ]
+    },
+    "v2-base-control-b": {
+      "format": 1,
+      "step": "PERF-04b-control",
+      "mode": "resident",
+      "timestamp": "2026-12-12T22:13:18+0800",
+      "git": {
+        "revision": "e0187140d79cea138b97208eda6e6c42115a594b",
+        "dirty": true
+      },
+      "hashes": {
+        "Core/MeowpuutCore.cpp": "c9c6650a5c5681fa8f45083ff0c8243c036a2f260fca72056620f6bafe4de1c5",
+        "Windows/TextService.cpp": "b85bbe28757e24c3f965e3e6f2433e8885cc40514e0d8c5ce021965529bcab3d",
+        "Windows/EngineTsf.h": "dafd73d44888d033d3090e2397d8856baa4e54e28f75abe0805b8493ecede9c1",
+        "Windows/EngineTsfResident.h": "698e053076dc8c5f621b35cdfbee70fc1e527bb141d0a96ac714ef17dcb46332",
+        "Windows/EngineMessages.h": "18eacfaafca739e81c9c477deb8a50581578aacce25e0715291b4c845efb19a0",
+        "Windows/EngineServer.h": "e1a06f0919254437b6212f79aa1036ca81f59e963142ad15f4a11c193711e0f6",
+        "Windows/EngineWindows.h": "9a64ced991ee99d33a23cac0c3a773351b4d89c0ddae98204debc2a025648ca3",
+        "Windows/EngineHost.h": "2e8efdfaf92eb3917d221cb3a8ed6dc44769cdda5bffe6979dd3647d69b2556a",
+        "Windows/EngineOwner.h": "816a8ddc21c83c7eb7d583effdb824e2592b2967502e250dbc1b14c9dffbd826",
+        "Windows/EngineResident.h": "8ac37e183367a7734af81042c54388a71d6caaee7863e6115ab0d6460cc94b7f",
+        "Windows/tests/EngineCn02Benchmark.cpp": "b3aceb9bfb9987c4ca2a07809cb0b3101f0cb0e5ca6c570fcb2ef6e588fc84dd",
+        "scripts/benchmark-cn02.py": "5cf823228c1b016f69e5fa1b48b04f4bac4a9ea61f07dd18fd3d86c821a212af",
+        "Windows/EngineMemory.h": "1834bd3b47a7c3a085d12fa89ed05c0f1864bc0363986ce9764bf255e2aa5be3",
+        "Windows/EngineHost.cpp": "f06cd744bdea518c3eef437cba90f5bd7ae43ba91f964f09f79f30a93b2a8c96",
+        "Windows/EngineTrace.h": "f60949a0a859d534ab698c059c04ef46b37682617f47cc9155adff612750a0a8",
+        "Windows/tests/Perf04ClientProfile.h": "bf85f50b2098c963d08485c8a2a04abbf1e32a98e656068e24eb73422d62f9fd",
+        "Windows/tests/Perf04HostProfile.h": "d9fe18b9bbe713c010b1cf4f76357460c2ef8d95f5ba53034dba2f342b46a727"
+      },
+      "config": {
+        "themes": false,
+        "large": {
+          "jp": 5000,
+          "phrases": 5000,
+          "words": 5000,
+          "user_words": 1000
+        }
+      },
+      "summary": {
+        "large_personal": {
+          "inproc": {
+            "ready_ms": 2100.5752,
+            "steady_key_median_ms": 2.5804,
+            "steady_key_p95_ms": 7.0299,
+            "steady_key_max_ms": 9.997,
+            "learn_commit_median_ms": 2.1005,
+            "learn_commit_max_ms": 2.3234,
+            "post_learn_first_key_median_ms": 0.7334,
+            "post_learn_first_key_max_ms": 1.0094,
+            "client_mib": 137.7,
+            "owner_mib": 0.0,
+            "host_mib": 0.0,
+            "total_mib": 137.7,
+            "memory_behind": 0,
+            "fallbacks": 0
+          },
+          "engine": {
+            "ready_ms": 33.8102,
+            "steady_key_median_ms": 3.0123,
+            "steady_key_p95_ms": 6.3259,
+            "steady_key_max_ms": 8.945,
+            "learn_commit_median_ms": 1.9796,
+            "learn_commit_max_ms": 2.4621,
+            "post_learn_first_key_median_ms": 13.7846,
+            "post_learn_first_key_max_ms": 14.85,
+            "client_mib": 7.49,
+            "owner_mib": 1.85,
+            "host_mib": 160.81,
+            "total_mib": 170.15,
+            "memory_behind": 0,
+            "fallbacks": 0
+          }
+        }
+      },
+      "events": [
+        {
+          "type": "large_personal",
+          "result": {
+            "mode": "inproc",
+            "thin": false,
+            "ready_ms": 2100.5752,
+            "fallbacks": 0,
+            "memory_behind": 0,
+            "steady_key_ms": {
+              "n": 432,
+              "median": 2.5804,
+              "p95": 7.0299,
+              "p99": 8.5141,
+              "max": 9.997,
+              "mean": 3.0824
+            },
+            "learn_commit_ms": {
+              "n": 10,
+              "median": 2.1005,
+              "p95": 2.3234,
+              "p99": 2.3234,
+              "max": 2.3234,
+              "mean": 2.0542
+            },
+            "post_learn_first_key_ms": {
+              "n": 10,
+              "median": 0.7334,
+              "p95": 1.0094,
+              "p99": 1.0094,
+              "max": 1.0094,
+              "mean": 0.7461
+            },
+            "mem_ready": {
+              "private": 143589376,
+              "working_set": 146104320,
+              "peak_working_set": 201285632,
+              "handles": 107
+            },
+            "mem_end": {
+              "private": 144384000,
+              "working_set": 147009536,
+              "peak_working_set": 201285632,
+              "handles": 107
+            }
+          },
+          "owner": {
+            "private": 0,
+            "working_set": 0,
+            "peak_working_set": 0,
+            "handles": 0
+          },
+          "host": {
+            "private": 0,
+            "working_set": 0,
+            "peak_working_set": 0,
+            "handles": 0
+          }
+        },
+        {
+          "type": "large_personal",
+          "result": {
+            "mode": "engine",
+            "thin": true,
+            "ready_ms": 33.8102,
+            "fallbacks": 0,
+            "memory_behind": 0,
+            "steady_key_ms": {
+              "n": 432,
+              "median": 3.0123,
+              "p95": 6.3259,
+              "p99": 7.3422,
+              "max": 8.945,
+              "mean": 3.0288
+            },
+            "learn_commit_ms": {
+              "n": 10,
+              "median": 1.9796,
+              "p95": 2.4621,
+              "p99": 2.4621,
+              "max": 2.4621,
+              "mean": 2.0505
+            },
+            "post_learn_first_key_ms": {
+              "n": 10,
+              "median": 13.7846,
+              "p95": 14.85,
+              "p99": 14.85,
+              "max": 14.85,
+              "mean": 13.6914
+            },
+            "mem_ready": {
+              "private": 7557120,
+              "working_set": 15142912,
+              "peak_working_set": 15142912,
+              "handles": 138
+            },
+            "mem_end": {
+              "private": 7852032,
+              "working_set": 14610432,
+              "peak_working_set": 15331328,
+              "handles": 138
+            }
+          },
+          "owner": {
+            "private": 1941504,
+            "working_set": 10133504,
+            "peak_working_set": 10199040,
+            "handles": 147
+          },
+          "host": {
+            "private": 168620032,
+            "working_set": 168734720,
+            "peak_working_set": 199245824,
+            "handles": 97
+          }
+        },
+        {
+          "type": "done"
+        }
+      ]
+    },
+    "v2-base-profile-b": {
+      "format": 1,
+      "step": "PERF-04b",
+      "mode": "resident",
+      "timestamp": "2026-12-12T22:13:25+0800",
+      "git": {
+        "revision": "e0187140d79cea138b97208eda6e6c42115a594b",
+        "dirty": true
+      },
+      "hashes": {
+        "Core/MeowpuutCore.cpp": "c9c6650a5c5681fa8f45083ff0c8243c036a2f260fca72056620f6bafe4de1c5",
+        "Windows/TextService.cpp": "b85bbe28757e24c3f965e3e6f2433e8885cc40514e0d8c5ce021965529bcab3d",
+        "Windows/EngineTsf.h": "dafd73d44888d033d3090e2397d8856baa4e54e28f75abe0805b8493ecede9c1",
+        "Windows/EngineTsfResident.h": "698e053076dc8c5f621b35cdfbee70fc1e527bb141d0a96ac714ef17dcb46332",
+        "Windows/EngineMessages.h": "18eacfaafca739e81c9c477deb8a50581578aacce25e0715291b4c845efb19a0",
+        "Windows/EngineServer.h": "e1a06f0919254437b6212f79aa1036ca81f59e963142ad15f4a11c193711e0f6",
+        "Windows/EngineWindows.h": "9a64ced991ee99d33a23cac0c3a773351b4d89c0ddae98204debc2a025648ca3",
+        "Windows/EngineHost.h": "2e8efdfaf92eb3917d221cb3a8ed6dc44769cdda5bffe6979dd3647d69b2556a",
+        "Windows/EngineOwner.h": "816a8ddc21c83c7eb7d583effdb824e2592b2967502e250dbc1b14c9dffbd826",
+        "Windows/EngineResident.h": "8ac37e183367a7734af81042c54388a71d6caaee7863e6115ab0d6460cc94b7f",
+        "Windows/tests/EngineCn02Benchmark.cpp": "b3aceb9bfb9987c4ca2a07809cb0b3101f0cb0e5ca6c570fcb2ef6e588fc84dd",
+        "scripts/benchmark-cn02.py": "5cf823228c1b016f69e5fa1b48b04f4bac4a9ea61f07dd18fd3d86c821a212af",
+        "Windows/EngineMemory.h": "1834bd3b47a7c3a085d12fa89ed05c0f1864bc0363986ce9764bf255e2aa5be3",
+        "Windows/EngineHost.cpp": "f06cd744bdea518c3eef437cba90f5bd7ae43ba91f964f09f79f30a93b2a8c96",
+        "Windows/EngineTrace.h": "f60949a0a859d534ab698c059c04ef46b37682617f47cc9155adff612750a0a8",
+        "Windows/tests/Perf04ClientProfile.h": "bf85f50b2098c963d08485c8a2a04abbf1e32a98e656068e24eb73422d62f9fd",
+        "Windows/tests/Perf04HostProfile.h": "d9fe18b9bbe713c010b1cf4f76357460c2ef8d95f5ba53034dba2f342b46a727"
+      },
+      "config": {
+        "themes": false,
+        "large": {
+          "jp": 5000,
+          "phrases": 5000,
+          "words": 5000,
+          "user_words": 1000
+        }
+      },
+      "summary": {
+        "large_personal": {
+          "inproc": {
+            "ready_ms": 1606.846,
+            "steady_key_median_ms": 2.1464,
+            "steady_key_p95_ms": 4.6084,
+            "steady_key_max_ms": 5.9085,
+            "learn_commit_median_ms": 1.713,
+            "learn_commit_max_ms": 2.2261,
+            "post_learn_first_key_median_ms": 0.5837,
+            "post_learn_first_key_max_ms": 0.7701,
+            "client_mib": 137.91,
+            "owner_mib": 0.0,
+            "host_mib": 0.0,
+            "total_mib": 137.91,
+            "memory_behind": 0,
+            "fallbacks": 0
+          },
+          "engine": {
+            "ready_ms": 38.0219,
+            "steady_key_median_ms": 2.766,
+            "steady_key_p95_ms": 5.3832,
+            "steady_key_max_ms": 9.4797,
+            "learn_commit_median_ms": 2.0194,
+            "learn_commit_max_ms": 2.7302,
+            "post_learn_first_key_median_ms": 13.8662,
+            "post_learn_first_key_max_ms": 15.9993,
+            "client_mib": 6.57,
+            "owner_mib": 1.86,
+            "host_mib": 159.55,
+            "total_mib": 167.98,
+            "memory_behind": 0,
+            "fallbacks": 0
+          }
+        },
+        "perf04": {
+          "n": 10,
+          "median_when_evicted_ms": 2.7862,
+          "median_ms": {
+            "total": 13.86615,
+            "settings": 1.888,
+            "user_digest": 0.0,
+            "word_digest": 1.88455,
+            "send_reply": 11.8289,
+            "merge": 0.00455,
+            "queue": 0.01155,
+            "execute": 11.6643,
+            "reply": 0.0322,
+            "query": 11.6586,
+            "match": 8.26155,
+            "refresh": 0.28885,
+            "copy": 2.9492,
+            "digest": 2.77295,
+            "evict": 2.61035,
+            "personal": 2.76535
+          },
+          "totals": {
+            "refresh_count": 10,
+            "copy_count": 20,
+            "digest_count": 20,
+            "evict_count": 6,
+            "personal_count": 10
+          }
+        }
+      },
+      "events": [
+        {
+          "type": "large_personal",
+          "result": {
+            "mode": "inproc",
+            "thin": false,
+            "ready_ms": 1606.846,
+            "fallbacks": 0,
+            "memory_behind": 0,
+            "steady_key_ms": {
+              "n": 432,
+              "median": 2.1464,
+              "p95": 4.6084,
+              "p99": 5.2382,
+              "max": 5.9085,
+              "mean": 2.1284
+            },
+            "learn_commit_ms": {
+              "n": 10,
+              "median": 1.713,
+              "p95": 2.2261,
+              "p99": 2.2261,
+              "max": 2.2261,
+              "mean": 1.7772
+            },
+            "post_learn_first_key_ms": {
+              "n": 10,
+              "median": 0.5837,
+              "p95": 0.7701,
+              "p99": 0.7701,
+              "max": 0.7701,
+              "mean": 0.6138
+            },
+            "mem_ready": {
+              "private": 143773696,
+              "working_set": 146280448,
+              "peak_working_set": 201326592,
+              "handles": 107
+            },
+            "mem_end": {
+              "private": 144605184,
+              "working_set": 147210240,
+              "peak_working_set": 201326592,
+              "handles": 107
+            }
+          },
+          "owner": {
+            "private": 0,
+            "working_set": 0,
+            "peak_working_set": 0,
+            "handles": 0
+          },
+          "host": {
+            "private": 0,
+            "working_set": 0,
+            "peak_working_set": 0,
+            "handles": 0
+          }
+        },
+        {
+          "type": "large_personal",
+          "result": {
+            "mode": "engine",
+            "thin": true,
+            "ready_ms": 38.0219,
+            "fallbacks": 0,
+            "memory_behind": 0,
+            "steady_key_ms": {
+              "n": 432,
+              "median": 2.766,
+              "p95": 5.3832,
+              "p99": 6.7546,
+              "max": 9.4797,
+              "mean": 2.706
+            },
+            "learn_commit_ms": {
+              "n": 10,
+              "median": 2.0194,
+              "p95": 2.7302,
+              "p99": 2.7302,
+              "max": 2.7302,
+              "mean": 2.0863
+            },
+            "post_learn_first_key_ms": {
+              "n": 10,
+              "median": 13.8662,
+              "p95": 15.9993,
+              "p99": 15.9993,
+              "max": 15.9993,
+              "mean": 13.6482
+            },
+            "perf04": [
+              {
+                "total_ms": 12.3597,
+                "settings_ms": 2.0416,
+                "user_digest_ms": 0.0,
+                "word_digest_ms": 2.0403,
+                "send_reply_ms": 10.1397,
+                "merge_ms": 0.0039,
+                "queue_ms": 0.0115,
+                "execute_ms": 9.967,
+                "reply_ms": 0.0366,
+                "query_ms": 9.9383,
+                "match_ms": 6.3558,
+                "refresh_ms": 0.2983,
+                "copy_ms": 3.0232,
+                "digest_ms": 3.031,
+                "evict_ms": 0.0,
+                "personal_ms": 2.8821,
+                "refresh_count": 1,
+                "copy_count": 2,
+                "digest_count": 2,
+                "evict_count": 0,
+                "personal_count": 1
+              },
+              {
+                "total_ms": 11.5624,
+                "settings_ms": 1.7523,
+                "user_digest_ms": 0.0,
+                "word_digest_ms": 1.751,
+                "send_reply_ms": 9.622,
+                "merge_ms": 0.0035,
+                "queue_ms": 0.011,
+                "execute_ms": 9.4879,
+                "reply_ms": 0.0294,
+                "query_ms": 9.4813,
+                "match_ms": 6.0836,
+                "refresh_ms": 0.264,
+                "copy_ms": 2.8752,
+                "digest_ms": 2.9414,
+                "evict_ms": 0.0,
+                "personal_ms": 2.7174,
+                "refresh_count": 1,
+                "copy_count": 2,
+                "digest_count": 2,
+                "evict_count": 0,
+                "personal_count": 1
+              },
+              {
+                "total_ms": 12.4214,
+                "settings_ms": 1.7252,
+                "user_digest_ms": 0.0,
+                "word_digest_ms": 1.7232,
+                "send_reply_ms": 10.5375,
+                "merge_ms": 0.0052,
+                "queue_ms": 0.0412,
+                "execute_ms": 10.3379,
+                "reply_ms": 0.0332,
+                "query_ms": 10.3311,
+                "match_ms": 6.8575,
+                "refresh_ms": 0.3038,
+                "copy_ms": 3.5481,
+                "digest_ms": 3.0021,
+                "evict_ms": 0.0,
+                "personal_ms": 2.8133,
+                "refresh_count": 1,
+                "copy_count": 2,
+                "digest_count": 2,
+                "evict_count": 0,
+                "personal_count": 1
+              },
+              {
+                "total_ms": 11.3534,
+                "settings_ms": 1.8529,
+                "user_digest_ms": 0.0,
+                "word_digest_ms": 1.8496,
+                "send_reply_ms": 9.3138,
+                "merge_ms": 0.0029,
+                "queue_ms": 0.0084,
+                "execute_ms": 9.1858,
+                "reply_ms": 0.0314,
+                "query_ms": 9.1798,
+                "match_ms": 5.9112,
+                "refresh_ms": 0.2707,
+                "copy_ms": 2.8571,
+                "digest_ms": 2.78,
+                "evict_ms": 0.0,
+                "personal_ms": 2.5137,
+                "refresh_count": 1,
+                "copy_count": 2,
+                "digest_count": 2,
+                "evict_count": 0,
+                "personal_count": 1
+              },
+              {
+                "total_ms": 15.9993,
+                "settings_ms": 2.115,
+                "user_digest_ms": 0.0,
+                "word_digest_ms": 2.1135,
+                "send_reply_ms": 13.7241,
+                "merge_ms": 0.0056,
+                "queue_ms": 0.01,
+                "execute_ms": 13.541,
+                "reply_ms": 0.0286,
+                "query_ms": 13.5348,
+                "match_ms": 9.462,
+                "refresh_ms": 0.3325,
+                "copy_ms": 3.9448,
+                "digest_ms": 2.4553,
+                "evict_ms": 2.7266,
+                "personal_ms": 2.9646,
+                "refresh_count": 1,
+                "copy_count": 2,
+                "digest_count": 2,
+                "evict_count": 1,
+                "personal_count": 1
+              },
+              {
+                "total_ms": 15.2825,
+                "settings_ms": 3.0234,
+                "user_digest_ms": 0.0,
+                "word_digest_ms": 3.0218,
+                "send_reply_ms": 12.1055,
+                "merge_ms": 0.0036,
+                "queue_ms": 0.0096,
+                "execute_ms": 11.9158,
+                "reply_ms": 0.0411,
+                "query_ms": 11.9096,
+                "match_ms": 8.7162,
+                "refresh_ms": 0.2706,
+                "copy_ms": 3.0884,
+                "digest_ms": 2.5086,
+                "evict_ms": 2.8458,
+                "personal_ms": 2.5275,
+                "refresh_count": 1,
+                "copy_count": 2,
+                "digest_count": 2,
+                "evict_count": 1,
+                "personal_count": 1
+              },
+              {
+                "total_ms": 13.8976,
+                "settings_ms": 1.8212,
+                "user_digest_ms": 0.0,
+                "word_digest_ms": 1.8191,
+                "send_reply_ms": 11.9185,
+                "merge_ms": 0.0061,
+                "queue_ms": 0.0211,
+                "execute_ms": 11.7364,
+                "reply_ms": 0.033,
+                "query_ms": 11.7306,
+                "match_ms": 8.5303,
+                "refresh_ms": 0.3231,
+                "copy_ms": 2.7263,
+                "digest_ms": 2.5918,
+                "evict_ms": 2.8862,
+                "personal_ms": 2.4985,
+                "refresh_count": 1,
+                "copy_count": 2,
+                "digest_count": 2,
+                "evict_count": 1,
+                "personal_count": 1
+              },
+              {
+                "total_ms": 13.8347,
+                "settings_ms": 1.9231,
+                "user_digest_ms": 0.0,
+                "word_digest_ms": 1.9195,
+                "send_reply_ms": 11.7393,
+                "merge_ms": 0.0071,
+                "queue_ms": 0.0126,
+                "execute_ms": 11.5922,
+                "reply_ms": 0.0299,
+                "query_ms": 11.5866,
+                "match_ms": 7.9928,
+                "refresh_ms": 0.2702,
+                "copy_ms": 2.3776,
+                "digest_ms": 2.7659,
+                "evict_ms": 2.5756,
+                "personal_ms": 2.9422,
+                "refresh_count": 1,
+                "copy_count": 2,
+                "digest_count": 2,
+                "evict_count": 1,
+                "personal_count": 1
+              },
+              {
+                "total_ms": 15.419,
+                "settings_ms": 2.7016,
+                "user_digest_ms": 0.0,
+                "word_digest_ms": 2.7001,
+                "send_reply_ms": 12.5513,
+                "merge_ms": 0.0069,
+                "queue_ms": 0.0116,
+                "execute_ms": 12.3964,
+                "reply_ms": 0.0307,
+                "query_ms": 12.3889,
+                "match_ms": 8.7072,
+                "refresh_ms": 0.2794,
+                "copy_ms": 2.7165,
+                "digest_ms": 2.7981,
+                "evict_ms": 2.9095,
+                "personal_ms": 2.9686,
+                "refresh_count": 1,
+                "copy_count": 2,
+                "digest_count": 2,
+                "evict_count": 1,
+                "personal_count": 1
+              },
+              {
+                "total_ms": 14.3515,
+                "settings_ms": 1.8412,
+                "user_digest_ms": 0.0,
+                "word_digest_ms": 1.8398,
+                "send_reply_ms": 12.3547,
+                "merge_ms": 0.0033,
+                "queue_ms": 0.0139,
+                "execute_ms": 12.1575,
+                "reply_ms": 0.0331,
+                "query_ms": 12.1519,
+                "match_ms": 8.8096,
+                "refresh_ms": 0.3358,
+                "copy_ms": 3.0727,
+                "digest_ms": 2.7526,
+                "evict_ms": 2.6451,
+                "personal_ms": 2.4931,
+                "refresh_count": 1,
+                "copy_count": 2,
+                "digest_count": 2,
+                "evict_count": 1,
+                "personal_count": 1
+              }
+            ],
+            "mem_ready": {
+              "private": 6754304,
+              "working_set": 14405632,
+              "peak_working_set": 15085568,
+              "handles": 138
+            },
+            "mem_end": {
+              "private": 6893568,
+              "working_set": 14618624,
+              "peak_working_set": 15355904,
+              "handles": 139
+            }
+          },
+          "owner": {
+            "private": 1945600,
+            "working_set": 10129408,
+            "peak_working_set": 10194944,
+            "handles": 147
+          },
+          "host": {
+            "private": 167301120,
+            "working_set": 167587840,
+            "peak_working_set": 199213056,
+            "handles": 98
+          }
+        },
+        {
+          "type": "done"
+        }
+      ]
+    },
+    "v2-ff14-profile-a": {
+      "format": 1,
+      "step": "PERF-04b",
+      "mode": "resident",
+      "timestamp": "2026-12-12T22:13:43+0800",
+      "git": {
+        "revision": "e0187140d79cea138b97208eda6e6c42115a594b",
+        "dirty": true
+      },
+      "hashes": {
+        "Core/MeowpuutCore.cpp": "c9c6650a5c5681fa8f45083ff0c8243c036a2f260fca72056620f6bafe4de1c5",
+        "Windows/TextService.cpp": "b85bbe28757e24c3f965e3e6f2433e8885cc40514e0d8c5ce021965529bcab3d",
+        "Windows/EngineTsf.h": "dafd73d44888d033d3090e2397d8856baa4e54e28f75abe0805b8493ecede9c1",
+        "Windows/EngineTsfResident.h": "698e053076dc8c5f621b35cdfbee70fc1e527bb141d0a96ac714ef17dcb46332",
+        "Windows/EngineMessages.h": "18eacfaafca739e81c9c477deb8a50581578aacce25e0715291b4c845efb19a0",
+        "Windows/EngineServer.h": "e1a06f0919254437b6212f79aa1036ca81f59e963142ad15f4a11c193711e0f6",
+        "Windows/EngineWindows.h": "9a64ced991ee99d33a23cac0c3a773351b4d89c0ddae98204debc2a025648ca3",
+        "Windows/EngineHost.h": "2e8efdfaf92eb3917d221cb3a8ed6dc44769cdda5bffe6979dd3647d69b2556a",
+        "Windows/EngineOwner.h": "816a8ddc21c83c7eb7d583effdb824e2592b2967502e250dbc1b14c9dffbd826",
+        "Windows/EngineResident.h": "8ac37e183367a7734af81042c54388a71d6caaee7863e6115ab0d6460cc94b7f",
+        "Windows/tests/EngineCn02Benchmark.cpp": "b3aceb9bfb9987c4ca2a07809cb0b3101f0cb0e5ca6c570fcb2ef6e588fc84dd",
+        "scripts/benchmark-cn02.py": "5cf823228c1b016f69e5fa1b48b04f4bac4a9ea61f07dd18fd3d86c821a212af",
+        "Windows/EngineMemory.h": "1834bd3b47a7c3a085d12fa89ed05c0f1864bc0363986ce9764bf255e2aa5be3",
+        "Windows/EngineHost.cpp": "f06cd744bdea518c3eef437cba90f5bd7ae43ba91f964f09f79f30a93b2a8c96",
+        "Windows/EngineTrace.h": "f60949a0a859d534ab698c059c04ef46b37682617f47cc9155adff612750a0a8",
+        "Windows/tests/Perf04ClientProfile.h": "bf85f50b2098c963d08485c8a2a04abbf1e32a98e656068e24eb73422d62f9fd",
+        "Windows/tests/Perf04HostProfile.h": "d9fe18b9bbe713c010b1cf4f76357460c2ef8d95f5ba53034dba2f342b46a727"
+      },
+      "config": {
+        "themes": true,
+        "large": {
+          "jp": 5000,
+          "phrases": 5000,
+          "words": 5000,
+          "user_words": 1000
+        }
+      },
+      "summary": {
+        "large_personal": {
+          "inproc": {
+            "ready_ms": 2184.8185,
+            "steady_key_median_ms": 4.6249,
+            "steady_key_p95_ms": 9.1267,
+            "steady_key_max_ms": 13.097,
+            "learn_commit_median_ms": 2.0169,
+            "learn_commit_max_ms": 2.306,
+            "post_learn_first_key_median_ms": 3.1861,
+            "post_learn_first_key_max_ms": 4.2157,
+            "client_mib": 192.07,
+            "owner_mib": 0.0,
+            "host_mib": 0.0,
+            "total_mib": 192.07,
+            "memory_behind": 0,
+            "fallbacks": 0
+          },
+          "engine": {
+            "ready_ms": 31.9308,
+            "steady_key_median_ms": 2.8167,
+            "steady_key_p95_ms": 5.4494,
+            "steady_key_max_ms": 7.6061,
+            "learn_commit_median_ms": 2.1647,
+            "learn_commit_max_ms": 2.75,
+            "post_learn_first_key_median_ms": 13.2503,
+            "post_learn_first_key_max_ms": 15.066,
+            "client_mib": 7.49,
+            "owner_mib": 1.85,
+            "host_mib": 240.49,
+            "total_mib": 249.82,
+            "memory_behind": 0,
+            "fallbacks": 0
+          }
+        },
+        "perf04": {
+          "n": 10,
+          "median_when_evicted_ms": 2.50355,
+          "median_ms": {
+            "total": 13.2503,
+            "settings": 1.9411,
+            "user_digest": 0.0,
+            "word_digest": 1.93965,
+            "send_reply": 11.02255,
+            "merge": 0.00385,
+            "queue": 0.01035,
+            "execute": 10.87085,
+            "reply": 0.0311,
+            "query": 10.8653,
+            "match": 7.6743,
+            "refresh": 0.27955,
+            "copy": 2.56665,
+            "digest": 2.64155,
+            "evict": 2.37695,
+            "personal": 2.7094
+          },
+          "totals": {
+            "refresh_count": 10,
+            "copy_count": 20,
+            "digest_count": 20,
+            "evict_count": 6,
+            "personal_count": 10
+          }
+        }
+      },
+      "events": [
+        {
+          "type": "large_personal",
+          "result": {
+            "mode": "inproc",
+            "thin": false,
+            "ready_ms": 2184.8185,
+            "fallbacks": 0,
+            "memory_behind": 0,
+            "steady_key_ms": {
+              "n": 432,
+              "median": 4.6249,
+              "p95": 9.1267,
+              "p99": 11.2495,
+              "max": 13.097,
+              "mean": 5.1087
+            },
+            "learn_commit_ms": {
+              "n": 10,
+              "median": 2.0169,
+              "p95": 2.306,
+              "p99": 2.306,
+              "max": 2.306,
+              "mean": 2.0072
+            },
+            "post_learn_first_key_ms": {
+              "n": 10,
+              "median": 3.1861,
+              "p95": 4.2157,
+              "p99": 4.2157,
+              "max": 4.2157,
+              "mean": 3.2416
+            },
+            "mem_ready": {
+              "private": 200994816,
+              "working_set": 201412608,
+              "peak_working_set": 261558272,
+              "handles": 107
+            },
+            "mem_end": {
+              "private": 201400320,
+              "working_set": 202039296,
+              "peak_working_set": 261558272,
+              "handles": 107
+            }
+          },
+          "owner": {
+            "private": 0,
+            "working_set": 0,
+            "peak_working_set": 0,
+            "handles": 0
+          },
+          "host": {
+            "private": 0,
+            "working_set": 0,
+            "peak_working_set": 0,
+            "handles": 0
+          }
+        },
+        {
+          "type": "large_personal",
+          "result": {
+            "mode": "engine",
+            "thin": true,
+            "ready_ms": 31.9308,
+            "fallbacks": 0,
+            "memory_behind": 0,
+            "steady_key_ms": {
+              "n": 432,
+              "median": 2.8167,
+              "p95": 5.4494,
+              "p99": 6.9687,
+              "max": 7.6061,
+              "mean": 2.7036
+            },
+            "learn_commit_ms": {
+              "n": 10,
+              "median": 2.1647,
+              "p95": 2.75,
+              "p99": 2.75,
+              "max": 2.75,
+              "mean": 2.2044
+            },
+            "post_learn_first_key_ms": {
+              "n": 10,
+              "median": 13.2503,
+              "p95": 15.066,
+              "p99": 15.066,
+              "max": 15.066,
+              "mean": 13.0949
+            },
+            "perf04": [
+              {
+                "total_ms": 10.6951,
+                "settings_ms": 1.8224,
+                "user_digest_ms": 0.0,
+                "word_digest_ms": 1.821,
+                "send_reply_ms": 8.6947,
+                "merge_ms": 0.0033,
+                "queue_ms": 0.0121,
+                "execute_ms": 8.5543,
+                "reply_ms": 0.0304,
+                "query_ms": 8.5485,
+                "match_ms": 5.4335,
+                "refresh_ms": 0.2811,
+                "copy_ms": 2.6683,
+                "digest_ms": 2.4812,
+                "evict_ms": 0.0,
+                "personal_ms": 2.5417,
+                "refresh_count": 1,
+                "copy_count": 2,
+                "digest_count": 2,
+                "evict_count": 0,
+                "personal_count": 1
+              },
+              {
+                "total_ms": 12.5811,
+                "settings_ms": 2.4057,
+                "user_digest_ms": 0.0,
+                "word_digest_ms": 2.4043,
+                "send_reply_ms": 9.8905,
+                "merge_ms": 0.0028,
+                "queue_ms": 0.0101,
+                "execute_ms": 9.7607,
+                "reply_ms": 0.0297,
+                "query_ms": 9.7548,
+                "match_ms": 6.0813,
+                "refresh_ms": 0.2568,
+                "copy_ms": 2.9509,
+                "digest_ms": 2.8711,
+                "evict_ms": 0.0,
+                "personal_ms": 2.8499,
+                "refresh_count": 1,
+                "copy_count": 2,
+                "digest_count": 2,
+                "evict_count": 0,
+                "personal_count": 1
+              },
+              {
+                "total_ms": 12.4031,
+                "settings_ms": 1.9071,
+                "user_digest_ms": 0.0,
+                "word_digest_ms": 1.9052,
+                "send_reply_ms": 10.2217,
+                "merge_ms": 0.004,
+                "queue_ms": 0.0089,
+                "execute_ms": 10.0767,
+                "reply_ms": 0.0312,
+                "query_ms": 10.0546,
+                "match_ms": 5.9874,
+                "refresh_ms": 0.2809,
+                "copy_ms": 3.0572,
+                "digest_ms": 2.6466,
+                "evict_ms": 0.0,
+                "personal_ms": 3.3379,
+                "refresh_count": 1,
+                "copy_count": 2,
+                "digest_count": 2,
+                "evict_count": 0,
+                "personal_count": 1
+              },
+              {
+                "total_ms": 11.7559,
+                "settings_ms": 2.0523,
+                "user_digest_ms": 0.0,
+                "word_digest_ms": 2.0494,
+                "send_reply_ms": 9.3976,
+                "merge_ms": 0.0037,
+                "queue_ms": 0.0115,
+                "execute_ms": 9.2262,
+                "reply_ms": 0.0461,
+                "query_ms": 9.2205,
+                "match_ms": 6.0116,
+                "refresh_ms": 0.3377,
+                "copy_ms": 3.1619,
+                "digest_ms": 2.509,
+                "evict_ms": 0.0,
+                "personal_ms": 2.5689,
+                "refresh_count": 1,
+                "copy_count": 2,
+                "digest_count": 2,
+                "evict_count": 0,
+                "personal_count": 1
+              },
+              {
+                "total_ms": 14.7308,
+                "settings_ms": 1.9082,
+                "user_digest_ms": 0.0,
+                "word_digest_ms": 1.9067,
+                "send_reply_ms": 12.5385,
+                "merge_ms": 0.0044,
+                "queue_ms": 0.0108,
+                "execute_ms": 12.3684,
+                "reply_ms": 0.0323,
+                "query_ms": 12.3618,
+                "match_ms": 8.3887,
+                "refresh_ms": 0.2751,
+                "copy_ms": 3.0216,
+                "digest_ms": 2.6365,
+                "evict_ms": 2.4526,
+                "personal_ms": 3.1213,
+                "refresh_count": 1,
+                "copy_count": 2,
+                "digest_count": 2,
+                "evict_count": 1,
+                "personal_count": 1
+              },
+              {
+                "total_ms": 13.4961,
+                "settings_ms": 1.7152,
+                "user_digest_ms": 0.0,
+                "word_digest_ms": 1.7136,
+                "send_reply_ms": 11.6206,
+                "merge_ms": 0.0022,
+                "queue_ms": 0.0106,
+                "execute_ms": 11.4791,
+                "reply_ms": 0.0306,
+                "query_ms": 11.473,
+                "match_ms": 7.5978,
+                "refresh_ms": 0.2782,
+                "copy_ms": 2.0618,
+                "digest_ms": 2.5889,
+                "evict_ms": 2.6662,
+                "personal_ms": 3.1674,
+                "refresh_count": 1,
+                "copy_count": 2,
+                "digest_count": 2,
+                "evict_count": 1,
+                "personal_count": 1
+              },
+              {
+                "total_ms": 13.0843,
+                "settings_ms": 2.011,
+                "user_digest_ms": 0.0,
+                "word_digest_ms": 2.0093,
+                "send_reply_ms": 10.9168,
+                "merge_ms": 0.0038,
+                "queue_ms": 0.013,
+                "execute_ms": 10.7417,
+                "reply_ms": 0.0322,
+                "query_ms": 10.7361,
+                "match_ms": 7.7508,
+                "refresh_ms": 0.3821,
+                "copy_ms": 2.465,
+                "digest_ms": 2.582,
+                "evict_ms": 2.3189,
+                "personal_ms": 2.3592,
+                "refresh_count": 1,
+                "copy_count": 2,
+                "digest_count": 2,
+                "evict_count": 1,
+                "personal_count": 1
+              },
+              {
+                "total_ms": 13.4163,
+                "settings_ms": 2.1237,
+                "user_digest_ms": 0.0,
+                "word_digest_ms": 2.1208,
+                "send_reply_ms": 11.1283,
+                "merge_ms": 0.0041,
+                "queue_ms": 0.0086,
+                "execute_ms": 11.0,
+                "reply_ms": 0.031,
+                "query_ms": 10.9945,
+                "match_ms": 8.1054,
+                "refresh_ms": 0.27,
+                "copy_ms": 2.2147,
+                "digest_ms": 3.0634,
+                "evict_ms": 2.5545,
+                "personal_ms": 2.2829,
+                "refresh_count": 1,
+                "copy_count": 2,
+                "digest_count": 2,
+                "evict_count": 1,
+                "personal_count": 1
+              },
+              {
+                "total_ms": 13.7199,
+                "settings_ms": 1.8886,
+                "user_digest_ms": 0.0,
+                "word_digest_ms": 1.8874,
+                "send_reply_ms": 11.6403,
+                "merge_ms": 0.0039,
+                "queue_ms": 0.0093,
+                "execute_ms": 11.4933,
+                "reply_ms": 0.0296,
+                "query_ms": 11.4876,
+                "match_ms": 8.0452,
+                "refresh_ms": 0.2721,
+                "copy_ms": 2.3076,
+                "digest_ms": 3.0271,
+                "evict_ms": 2.435,
+                "personal_ms": 2.5534,
+                "refresh_count": 1,
+                "copy_count": 2,
+                "digest_count": 2,
+                "evict_count": 1,
+                "personal_count": 1
+              },
+              {
+                "total_ms": 15.066,
+                "settings_ms": 1.974,
+                "user_digest_ms": 0.0,
+                "word_digest_ms": 1.9726,
+                "send_reply_ms": 12.9385,
+                "merge_ms": 0.0043,
+                "queue_ms": 0.0091,
+                "execute_ms": 12.7911,
+                "reply_ms": 0.0318,
+                "query_ms": 12.7851,
+                "match_ms": 8.7189,
+                "refresh_ms": 0.3067,
+                "copy_ms": 2.2738,
+                "digest_ms": 3.3657,
+                "evict_ms": 2.77,
+                "personal_ms": 3.3989,
+                "refresh_count": 1,
+                "copy_count": 2,
+                "digest_count": 2,
+                "evict_count": 1,
+                "personal_count": 1
+              }
+            ],
+            "mem_ready": {
+              "private": 7561216,
+              "working_set": 15192064,
+              "peak_working_set": 15192064,
+              "handles": 138
+            },
+            "mem_end": {
+              "private": 7852032,
+              "working_set": 15339520,
+              "peak_working_set": 15339520,
+              "handles": 139
+            }
+          },
+          "owner": {
+            "private": 1937408,
+            "working_set": 10133504,
+            "peak_working_set": 10190848,
+            "handles": 147
+          },
+          "host": {
+            "private": 252170240,
+            "working_set": 250359808,
+            "peak_working_set": 252866560,
+            "handles": 98
+          }
+        },
+        {
+          "type": "done"
+        }
+      ]
+    },
+    "v2-ff14-control-a": {
+      "format": 1,
+      "step": "PERF-04b-control",
+      "mode": "resident",
+      "timestamp": "2026-12-12T22:14:01+0800",
+      "git": {
+        "revision": "e0187140d79cea138b97208eda6e6c42115a594b",
+        "dirty": true
+      },
+      "hashes": {
+        "Core/MeowpuutCore.cpp": "c9c6650a5c5681fa8f45083ff0c8243c036a2f260fca72056620f6bafe4de1c5",
+        "Windows/TextService.cpp": "b85bbe28757e24c3f965e3e6f2433e8885cc40514e0d8c5ce021965529bcab3d",
+        "Windows/EngineTsf.h": "dafd73d44888d033d3090e2397d8856baa4e54e28f75abe0805b8493ecede9c1",
+        "Windows/EngineTsfResident.h": "698e053076dc8c5f621b35cdfbee70fc1e527bb141d0a96ac714ef17dcb46332",
+        "Windows/EngineMessages.h": "18eacfaafca739e81c9c477deb8a50581578aacce25e0715291b4c845efb19a0",
+        "Windows/EngineServer.h": "e1a06f0919254437b6212f79aa1036ca81f59e963142ad15f4a11c193711e0f6",
+        "Windows/EngineWindows.h": "9a64ced991ee99d33a23cac0c3a773351b4d89c0ddae98204debc2a025648ca3",
+        "Windows/EngineHost.h": "2e8efdfaf92eb3917d221cb3a8ed6dc44769cdda5bffe6979dd3647d69b2556a",
+        "Windows/EngineOwner.h": "816a8ddc21c83c7eb7d583effdb824e2592b2967502e250dbc1b14c9dffbd826",
+        "Windows/EngineResident.h": "8ac37e183367a7734af81042c54388a71d6caaee7863e6115ab0d6460cc94b7f",
+        "Windows/tests/EngineCn02Benchmark.cpp": "b3aceb9bfb9987c4ca2a07809cb0b3101f0cb0e5ca6c570fcb2ef6e588fc84dd",
+        "scripts/benchmark-cn02.py": "5cf823228c1b016f69e5fa1b48b04f4bac4a9ea61f07dd18fd3d86c821a212af",
+        "Windows/EngineMemory.h": "1834bd3b47a7c3a085d12fa89ed05c0f1864bc0363986ce9764bf255e2aa5be3",
+        "Windows/EngineHost.cpp": "f06cd744bdea518c3eef437cba90f5bd7ae43ba91f964f09f79f30a93b2a8c96",
+        "Windows/EngineTrace.h": "f60949a0a859d534ab698c059c04ef46b37682617f47cc9155adff612750a0a8",
+        "Windows/tests/Perf04ClientProfile.h": "bf85f50b2098c963d08485c8a2a04abbf1e32a98e656068e24eb73422d62f9fd",
+        "Windows/tests/Perf04HostProfile.h": "d9fe18b9bbe713c010b1cf4f76357460c2ef8d95f5ba53034dba2f342b46a727"
+      },
+      "config": {
+        "themes": true,
+        "large": {
+          "jp": 5000,
+          "phrases": 5000,
+          "words": 5000,
+          "user_words": 1000
+        }
+      },
+      "summary": {
+        "large_personal": {
+          "inproc": {
+            "ready_ms": 2317.0821,
+            "steady_key_median_ms": 4.991,
+            "steady_key_p95_ms": 8.756,
+            "steady_key_max_ms": 12.3923,
+            "learn_commit_median_ms": 2.2686,
+            "learn_commit_max_ms": 2.4452,
+            "post_learn_first_key_median_ms": 3.593,
+            "post_learn_first_key_max_ms": 4.3858,
+            "client_mib": 190.83,
+            "owner_mib": 0.0,
+            "host_mib": 0.0,
+            "total_mib": 190.83,
+            "memory_behind": 0,
+            "fallbacks": 0
+          },
+          "engine": {
+            "ready_ms": 32.9979,
+            "steady_key_median_ms": 2.8763,
+            "steady_key_p95_ms": 5.4501,
+            "steady_key_max_ms": 7.337,
+            "learn_commit_median_ms": 2.0765,
+            "learn_commit_max_ms": 2.3524,
+            "post_learn_first_key_median_ms": 12.5519,
+            "post_learn_first_key_max_ms": 14.0897,
+            "client_mib": 7.22,
+            "owner_mib": 1.85,
+            "host_mib": 240.35,
+            "total_mib": 249.42,
+            "memory_behind": 0,
+            "fallbacks": 0
+          }
+        }
+      },
+      "events": [
+        {
+          "type": "large_personal",
+          "result": {
+            "mode": "inproc",
+            "thin": false,
+            "ready_ms": 2317.0821,
+            "fallbacks": 0,
+            "memory_behind": 0,
+            "steady_key_ms": {
+              "n": 432,
+              "median": 4.991,
+              "p95": 8.756,
+              "p99": 10.4052,
+              "max": 12.3923,
+              "mean": 5.2658
+            },
+            "learn_commit_ms": {
+              "n": 10,
+              "median": 2.2686,
+              "p95": 2.4452,
+              "p99": 2.4452,
+              "max": 2.4452,
+              "mean": 2.2433
+            },
+            "post_learn_first_key_ms": {
+              "n": 10,
+              "median": 3.593,
+              "p95": 4.3858,
+              "p99": 4.3858,
+              "max": 4.3858,
+              "mean": 3.7659
+            },
+            "mem_ready": {
+              "private": 199643136,
+              "working_set": 200220672,
+              "peak_working_set": 261562368,
+              "handles": 107
+            },
+            "mem_end": {
+              "private": 200097792,
+              "working_set": 200802304,
+              "peak_working_set": 261562368,
+              "handles": 107
+            }
+          },
+          "owner": {
+            "private": 0,
+            "working_set": 0,
+            "peak_working_set": 0,
+            "handles": 0
+          },
+          "host": {
+            "private": 0,
+            "working_set": 0,
+            "peak_working_set": 0,
+            "handles": 0
+          }
+        },
+        {
+          "type": "large_personal",
+          "result": {
+            "mode": "engine",
+            "thin": true,
+            "ready_ms": 32.9979,
+            "fallbacks": 0,
+            "memory_behind": 0,
+            "steady_key_ms": {
+              "n": 432,
+              "median": 2.8763,
+              "p95": 5.4501,
+              "p99": 6.3662,
+              "max": 7.337,
+              "mean": 2.781
+            },
+            "learn_commit_ms": {
+              "n": 10,
+              "median": 2.0765,
+              "p95": 2.3524,
+              "p99": 2.3524,
+              "max": 2.3524,
+              "mean": 2.0967
+            },
+            "post_learn_first_key_ms": {
+              "n": 10,
+              "median": 12.5519,
+              "p95": 14.0897,
+              "p99": 14.0897,
+              "max": 14.0897,
+              "mean": 12.5567
+            },
+            "mem_ready": {
+              "private": 7561216,
+              "working_set": 15142912,
+              "peak_working_set": 15142912,
+              "handles": 138
+            },
+            "mem_end": {
+              "private": 7569408,
+              "working_set": 15073280,
+              "peak_working_set": 15224832,
+              "handles": 138
+            }
+          },
+          "owner": {
+            "private": 1941504,
+            "working_set": 10137600,
+            "peak_working_set": 10194944,
+            "handles": 147
+          },
+          "host": {
+            "private": 252022784,
+            "working_set": 250142720,
+            "peak_working_set": 252735488,
+            "handles": 97
+          }
+        },
+        {
+          "type": "done"
+        }
+      ]
+    },
+    "v2-ff14-control-b": {
+      "format": 1,
+      "step": "PERF-04b-control",
+      "mode": "resident",
+      "timestamp": "2026-12-12T22:14:18+0800",
+      "git": {
+        "revision": "e0187140d79cea138b97208eda6e6c42115a594b",
+        "dirty": true
+      },
+      "hashes": {
+        "Core/MeowpuutCore.cpp": "c9c6650a5c5681fa8f45083ff0c8243c036a2f260fca72056620f6bafe4de1c5",
+        "Windows/TextService.cpp": "b85bbe28757e24c3f965e3e6f2433e8885cc40514e0d8c5ce021965529bcab3d",
+        "Windows/EngineTsf.h": "dafd73d44888d033d3090e2397d8856baa4e54e28f75abe0805b8493ecede9c1",
+        "Windows/EngineTsfResident.h": "698e053076dc8c5f621b35cdfbee70fc1e527bb141d0a96ac714ef17dcb46332",
+        "Windows/EngineMessages.h": "18eacfaafca739e81c9c477deb8a50581578aacce25e0715291b4c845efb19a0",
+        "Windows/EngineServer.h": "e1a06f0919254437b6212f79aa1036ca81f59e963142ad15f4a11c193711e0f6",
+        "Windows/EngineWindows.h": "9a64ced991ee99d33a23cac0c3a773351b4d89c0ddae98204debc2a025648ca3",
+        "Windows/EngineHost.h": "2e8efdfaf92eb3917d221cb3a8ed6dc44769cdda5bffe6979dd3647d69b2556a",
+        "Windows/EngineOwner.h": "816a8ddc21c83c7eb7d583effdb824e2592b2967502e250dbc1b14c9dffbd826",
+        "Windows/EngineResident.h": "8ac37e183367a7734af81042c54388a71d6caaee7863e6115ab0d6460cc94b7f",
+        "Windows/tests/EngineCn02Benchmark.cpp": "b3aceb9bfb9987c4ca2a07809cb0b3101f0cb0e5ca6c570fcb2ef6e588fc84dd",
+        "scripts/benchmark-cn02.py": "5cf823228c1b016f69e5fa1b48b04f4bac4a9ea61f07dd18fd3d86c821a212af",
+        "Windows/EngineMemory.h": "1834bd3b47a7c3a085d12fa89ed05c0f1864bc0363986ce9764bf255e2aa5be3",
+        "Windows/EngineHost.cpp": "f06cd744bdea518c3eef437cba90f5bd7ae43ba91f964f09f79f30a93b2a8c96",
+        "Windows/EngineTrace.h": "f60949a0a859d534ab698c059c04ef46b37682617f47cc9155adff612750a0a8",
+        "Windows/tests/Perf04ClientProfile.h": "bf85f50b2098c963d08485c8a2a04abbf1e32a98e656068e24eb73422d62f9fd",
+        "Windows/tests/Perf04HostProfile.h": "d9fe18b9bbe713c010b1cf4f76357460c2ef8d95f5ba53034dba2f342b46a727"
+      },
+      "config": {
+        "themes": true,
+        "large": {
+          "jp": 5000,
+          "phrases": 5000,
+          "words": 5000,
+          "user_words": 1000
+        }
+      },
+      "summary": {
+        "large_personal": {
+          "inproc": {
+            "ready_ms": 2378.7882,
+            "steady_key_median_ms": 4.97,
+            "steady_key_p95_ms": 9.11,
+            "steady_key_max_ms": 12.3569,
+            "learn_commit_median_ms": 2.038,
+            "learn_commit_max_ms": 2.3705,
+            "post_learn_first_key_median_ms": 3.0706,
+            "post_learn_first_key_max_ms": 4.3053,
+            "client_mib": 190.83,
+            "owner_mib": 0.0,
+            "host_mib": 0.0,
+            "total_mib": 190.83,
+            "memory_behind": 0,
+            "fallbacks": 0
+          },
+          "engine": {
+            "ready_ms": 30.0432,
+            "steady_key_median_ms": 2.8671,
+            "steady_key_p95_ms": 5.185,
+            "steady_key_max_ms": 6.2887,
+            "learn_commit_median_ms": 1.9537,
+            "learn_commit_max_ms": 2.6308,
+            "post_learn_first_key_median_ms": 12.8475,
+            "post_learn_first_key_max_ms": 14.0073,
+            "client_mib": 7.23,
+            "owner_mib": 1.86,
+            "host_mib": 240.41,
+            "total_mib": 249.5,
+            "memory_behind": 0,
+            "fallbacks": 0
+          }
+        }
+      },
+      "events": [
+        {
+          "type": "large_personal",
+          "result": {
+            "mode": "inproc",
+            "thin": false,
+            "ready_ms": 2378.7882,
+            "fallbacks": 0,
+            "memory_behind": 0,
+            "steady_key_ms": {
+              "n": 432,
+              "median": 4.97,
+              "p95": 9.11,
+              "p99": 10.823,
+              "max": 12.3569,
+              "mean": 5.2808
+            },
+            "learn_commit_ms": {
+              "n": 10,
+              "median": 2.038,
+              "p95": 2.3705,
+              "p99": 2.3705,
+              "max": 2.3705,
+              "mean": 2.0639
+            },
+            "post_learn_first_key_ms": {
+              "n": 10,
+              "median": 3.0706,
+              "p95": 4.3053,
+              "p99": 4.3053,
+              "max": 4.3053,
+              "mean": 3.2398
+            },
+            "mem_ready": {
+              "private": 199643136,
+              "working_set": 200212480,
+              "peak_working_set": 261554176,
+              "handles": 107
+            },
+            "mem_end": {
+              "private": 200097792,
+              "working_set": 200794112,
+              "peak_working_set": 261554176,
+              "handles": 107
+            }
+          },
+          "owner": {
+            "private": 0,
+            "working_set": 0,
+            "peak_working_set": 0,
+            "handles": 0
+          },
+          "host": {
+            "private": 0,
+            "working_set": 0,
+            "peak_working_set": 0,
+            "handles": 0
+          }
+        },
+        {
+          "type": "large_personal",
+          "result": {
+            "mode": "engine",
+            "thin": true,
+            "ready_ms": 30.0432,
+            "fallbacks": 0,
+            "memory_behind": 0,
+            "steady_key_ms": {
+              "n": 432,
+              "median": 2.8671,
+              "p95": 5.185,
+              "p99": 5.8385,
+              "max": 6.2887,
+              "mean": 2.634
+            },
+            "learn_commit_ms": {
+              "n": 10,
+              "median": 1.9537,
+              "p95": 2.6308,
+              "p99": 2.6308,
+              "max": 2.6308,
+              "mean": 2.0647
+            },
+            "post_learn_first_key_ms": {
+              "n": 10,
+              "median": 12.8475,
+              "p95": 14.0073,
+              "p99": 14.0073,
+              "max": 14.0073,
+              "mean": 12.662
+            },
+            "mem_ready": {
+              "private": 6819840,
+              "working_set": 14422016,
+              "peak_working_set": 15159296,
+              "handles": 138
+            },
+            "mem_end": {
+              "private": 7577600,
+              "working_set": 15216640,
+              "peak_working_set": 15216640,
+              "handles": 138
+            }
+          },
+          "owner": {
+            "private": 1949696,
+            "working_set": 10149888,
+            "peak_working_set": 10207232,
+            "handles": 147
+          },
+          "host": {
+            "private": 252092416,
+            "working_set": 250224640,
+            "peak_working_set": 252760064,
+            "handles": 97
+          }
+        },
+        {
+          "type": "done"
+        }
+      ]
+    },
+    "v2-ff14-profile-b": {
+      "format": 1,
+      "step": "PERF-04b",
+      "mode": "resident",
+      "timestamp": "2026-12-12T22:14:37+0800",
+      "git": {
+        "revision": "e0187140d79cea138b97208eda6e6c42115a594b",
+        "dirty": true
+      },
+      "hashes": {
+        "Core/MeowpuutCore.cpp": "c9c6650a5c5681fa8f45083ff0c8243c036a2f260fca72056620f6bafe4de1c5",
+        "Windows/TextService.cpp": "b85bbe28757e24c3f965e3e6f2433e8885cc40514e0d8c5ce021965529bcab3d",
+        "Windows/EngineTsf.h": "dafd73d44888d033d3090e2397d8856baa4e54e28f75abe0805b8493ecede9c1",
+        "Windows/EngineTsfResident.h": "698e053076dc8c5f621b35cdfbee70fc1e527bb141d0a96ac714ef17dcb46332",
+        "Windows/EngineMessages.h": "18eacfaafca739e81c9c477deb8a50581578aacce25e0715291b4c845efb19a0",
+        "Windows/EngineServer.h": "e1a06f0919254437b6212f79aa1036ca81f59e963142ad15f4a11c193711e0f6",
+        "Windows/EngineWindows.h": "9a64ced991ee99d33a23cac0c3a773351b4d89c0ddae98204debc2a025648ca3",
+        "Windows/EngineHost.h": "2e8efdfaf92eb3917d221cb3a8ed6dc44769cdda5bffe6979dd3647d69b2556a",
+        "Windows/EngineOwner.h": "816a8ddc21c83c7eb7d583effdb824e2592b2967502e250dbc1b14c9dffbd826",
+        "Windows/EngineResident.h": "8ac37e183367a7734af81042c54388a71d6caaee7863e6115ab0d6460cc94b7f",
+        "Windows/tests/EngineCn02Benchmark.cpp": "b3aceb9bfb9987c4ca2a07809cb0b3101f0cb0e5ca6c570fcb2ef6e588fc84dd",
+        "scripts/benchmark-cn02.py": "5cf823228c1b016f69e5fa1b48b04f4bac4a9ea61f07dd18fd3d86c821a212af",
+        "Windows/EngineMemory.h": "1834bd3b47a7c3a085d12fa89ed05c0f1864bc0363986ce9764bf255e2aa5be3",
+        "Windows/EngineHost.cpp": "f06cd744bdea518c3eef437cba90f5bd7ae43ba91f964f09f79f30a93b2a8c96",
+        "Windows/EngineTrace.h": "f60949a0a859d534ab698c059c04ef46b37682617f47cc9155adff612750a0a8",
+        "Windows/tests/Perf04ClientProfile.h": "bf85f50b2098c963d08485c8a2a04abbf1e32a98e656068e24eb73422d62f9fd",
+        "Windows/tests/Perf04HostProfile.h": "d9fe18b9bbe713c010b1cf4f76357460c2ef8d95f5ba53034dba2f342b46a727"
+      },
+      "config": {
+        "themes": true,
+        "large": {
+          "jp": 5000,
+          "phrases": 5000,
+          "words": 5000,
+          "user_words": 1000
+        }
+      },
+      "summary": {
+        "large_personal": {
+          "inproc": {
+            "ready_ms": 2347.7853,
+            "steady_key_median_ms": 4.8324,
+            "steady_key_p95_ms": 8.6664,
+            "steady_key_max_ms": 11.0015,
+            "learn_commit_median_ms": 2.0979,
+            "learn_commit_max_ms": 2.5064,
+            "post_learn_first_key_median_ms": 3.5884,
+            "post_learn_first_key_max_ms": 4.063,
+            "client_mib": 190.38,
+            "owner_mib": 0.0,
+            "host_mib": 0.0,
+            "total_mib": 190.38,
+            "memory_behind": 0,
+            "fallbacks": 0
+          },
+          "engine": {
+            "ready_ms": 30.1841,
+            "steady_key_median_ms": 2.8207,
+            "steady_key_p95_ms": 5.3099,
+            "steady_key_max_ms": 6.7078,
+            "learn_commit_median_ms": 2.1917,
+            "learn_commit_max_ms": 2.8037,
+            "post_learn_first_key_median_ms": 13.2547,
+            "post_learn_first_key_max_ms": 14.8642,
+            "client_mib": 7.5,
+            "owner_mib": 1.86,
+            "host_mib": 240.33,
+            "total_mib": 249.69,
+            "memory_behind": 0,
+            "fallbacks": 0
+          }
+        },
+        "perf04": {
+          "n": 10,
+          "median_when_evicted_ms": 2.39845,
+          "median_ms": {
+            "total": 13.25475,
+            "settings": 2.1148,
+            "user_digest": 0.0,
+            "word_digest": 2.11295,
+            "send_reply": 10.5586,
+            "merge": 0.00345,
+            "queue": 0.0104,
+            "execute": 10.3904,
+            "reply": 0.0303,
+            "query": 10.3847,
+            "match": 7.10755,
+            "refresh": 0.31375,
+            "copy": 2.8865,
+            "digest": 2.6385,
+            "evict": 2.2797,
+            "personal": 2.77345
+          },
+          "totals": {
+            "refresh_count": 10,
+            "copy_count": 20,
+            "digest_count": 20,
+            "evict_count": 6,
+            "personal_count": 10
+          }
+        }
+      },
+      "events": [
+        {
+          "type": "large_personal",
+          "result": {
+            "mode": "inproc",
+            "thin": false,
+            "ready_ms": 2347.7853,
+            "fallbacks": 0,
+            "memory_behind": 0,
+            "steady_key_ms": {
+              "n": 432,
+              "median": 4.8324,
+              "p95": 8.6664,
+              "p99": 10.148,
+              "max": 11.0015,
+              "mean": 5.1224
+            },
+            "learn_commit_ms": {
+              "n": 10,
+              "median": 2.0979,
+              "p95": 2.5064,
+              "p99": 2.5064,
+              "max": 2.5064,
+              "mean": 2.0912
+            },
+            "post_learn_first_key_ms": {
+              "n": 10,
+              "median": 3.5884,
+              "p95": 4.063,
+              "p99": 4.063,
+              "max": 4.063,
+              "mean": 3.3899
+            },
+            "mem_ready": {
+              "private": 198254592,
+              "working_set": 199307264,
+              "peak_working_set": 261459968,
+              "handles": 107
+            },
+            "mem_end": {
+              "private": 199626752,
+              "working_set": 200171520,
+              "peak_working_set": 261459968,
+              "handles": 107
+            }
+          },
+          "owner": {
+            "private": 0,
+            "working_set": 0,
+            "peak_working_set": 0,
+            "handles": 0
+          },
+          "host": {
+            "private": 0,
+            "working_set": 0,
+            "peak_working_set": 0,
+            "handles": 0
+          }
+        },
+        {
+          "type": "large_personal",
+          "result": {
+            "mode": "engine",
+            "thin": true,
+            "ready_ms": 30.1841,
+            "fallbacks": 0,
+            "memory_behind": 0,
+            "steady_key_ms": {
+              "n": 432,
+              "median": 2.8207,
+              "p95": 5.3099,
+              "p99": 6.2371,
+              "max": 6.7078,
+              "mean": 2.6906
+            },
+            "learn_commit_ms": {
+              "n": 10,
+              "median": 2.1917,
+              "p95": 2.8037,
+              "p99": 2.8037,
+              "max": 2.8037,
+              "mean": 2.254
+            },
+            "post_learn_first_key_ms": {
+              "n": 10,
+              "median": 13.2547,
+              "p95": 14.8642,
+              "p99": 14.8642,
+              "max": 14.8642,
+              "mean": 13.3635
+            },
+            "perf04": [
+              {
+                "total_ms": 13.0632,
+                "settings_ms": 2.6663,
+                "user_digest_ms": 0.0,
+                "word_digest_ms": 2.6649,
+                "send_reply_ms": 10.104,
+                "merge_ms": 0.0031,
+                "queue_ms": 0.009,
+                "execute_ms": 9.9019,
+                "reply_ms": 0.0278,
+                "query_ms": 9.8954,
+                "match_ms": 6.48,
+                "refresh_ms": 0.3483,
+                "copy_ms": 3.3466,
+                "digest_ms": 2.7817,
+                "evict_ms": 0.0,
+                "personal_ms": 2.7681,
+                "refresh_count": 1,
+                "copy_count": 2,
+                "digest_count": 2,
+                "evict_count": 0,
+                "personal_count": 1
+              },
+              {
+                "total_ms": 14.2066,
+                "settings_ms": 2.796,
+                "user_digest_ms": 0.0,
+                "word_digest_ms": 2.7944,
+                "send_reply_ms": 11.1049,
+                "merge_ms": 0.0035,
+                "queue_ms": 0.0107,
+                "execute_ms": 10.967,
+                "reply_ms": 0.0295,
+                "query_ms": 10.9609,
+                "match_ms": 7.1257,
+                "refresh_ms": 0.3083,
+                "copy_ms": 3.1596,
+                "digest_ms": 3.654,
+                "evict_ms": 0.0,
+                "personal_ms": 3.0364,
+                "refresh_count": 1,
+                "copy_count": 2,
+                "digest_count": 2,
+                "evict_count": 0,
+                "personal_count": 1
+              },
+              {
+                "total_ms": 12.8273,
+                "settings_ms": 2.7666,
+                "user_digest_ms": 0.0,
+                "word_digest_ms": 2.7644,
+                "send_reply_ms": 9.7667,
+                "merge_ms": 0.0036,
+                "queue_ms": 0.0049,
+                "execute_ms": 9.6294,
+                "reply_ms": 0.0328,
+                "query_ms": 9.6206,
+                "match_ms": 5.7684,
+                "refresh_ms": 0.305,
+                "copy_ms": 2.9649,
+                "digest_ms": 2.4957,
+                "evict_ms": 0.0,
+                "personal_ms": 2.9627,
+                "refresh_count": 1,
+                "copy_count": 2,
+                "digest_count": 2,
+                "evict_count": 0,
+                "personal_count": 1
+              },
+              {
+                "total_ms": 13.4463,
+                "settings_ms": 2.3222,
+                "user_digest_ms": 0.0,
+                "word_digest_ms": 2.3188,
+                "send_reply_ms": 10.8157,
+                "merge_ms": 0.0034,
+                "queue_ms": 0.0095,
+                "execute_ms": 10.6242,
+                "reply_ms": 0.0322,
+                "query_ms": 10.6185,
+                "match_ms": 6.5937,
+                "refresh_ms": 0.3144,
+                "copy_ms": 3.1136,
+                "digest_ms": 3.1625,
+                "evict_ms": 0.0,
+                "personal_ms": 3.3864,
+                "refresh_count": 1,
+                "copy_count": 2,
+                "digest_count": 2,
+                "evict_count": 0,
+                "personal_count": 1
+              },
+              {
+                "total_ms": 14.8642,
+                "settings_ms": 1.8274,
+                "user_digest_ms": 0.0,
+                "word_digest_ms": 1.8259,
+                "send_reply_ms": 12.7396,
+                "merge_ms": 0.0031,
+                "queue_ms": 0.0128,
+                "execute_ms": 12.6082,
+                "reply_ms": 0.0311,
+                "query_ms": 12.6025,
+                "match_ms": 9.1901,
+                "refresh_ms": 0.338,
+                "copy_ms": 3.2464,
+                "digest_ms": 2.7904,
+                "evict_ms": 2.8125,
+                "personal_ms": 2.7788,
+                "refresh_count": 1,
+                "copy_count": 2,
+                "digest_count": 2,
+                "evict_count": 1,
+                "personal_count": 1
+              },
+              {
+                "total_ms": 13.7097,
+                "settings_ms": 1.8899,
+                "user_digest_ms": 0.0,
+                "word_digest_ms": 1.8881,
+                "send_reply_ms": 11.6116,
+                "merge_ms": 0.0025,
+                "queue_ms": 0.0103,
+                "execute_ms": 11.4662,
+                "reply_ms": 0.0343,
+                "query_ms": 11.4602,
+                "match_ms": 7.3867,
+                "refresh_ms": 0.3131,
+                "copy_ms": 2.2137,
+                "digest_ms": 2.4301,
+                "evict_ms": 2.427,
+                "personal_ms": 3.446,
+                "refresh_count": 1,
+                "copy_count": 2,
+                "digest_count": 2,
+                "evict_count": 1,
+                "personal_count": 1
+              },
+              {
+                "total_ms": 14.5685,
+                "settings_ms": 2.1066,
+                "user_digest_ms": 0.0,
+                "word_digest_ms": 2.1042,
+                "send_reply_ms": 12.3106,
+                "merge_ms": 0.0037,
+                "queue_ms": 0.0108,
+                "execute_ms": 12.1322,
+                "reply_ms": 0.036,
+                "query_ms": 12.1265,
+                "match_ms": 8.7629,
+                "refresh_ms": 0.6479,
+                "copy_ms": 2.8081,
+                "digest_ms": 2.7806,
+                "evict_ms": 2.5237,
+                "personal_ms": 2.4612,
+                "refresh_count": 1,
+                "copy_count": 2,
+                "digest_count": 2,
+                "evict_count": 1,
+                "personal_count": 1
+              },
+              {
+                "total_ms": 12.2535,
+                "settings_ms": 1.8883,
+                "user_digest_ms": 0.0,
+                "word_digest_ms": 1.8857,
+                "send_reply_ms": 10.176,
+                "merge_ms": 0.0071,
+                "queue_ms": 0.0105,
+                "execute_ms": 10.0477,
+                "reply_ms": 0.0293,
+                "query_ms": 10.0422,
+                "match_ms": 7.0894,
+                "refresh_ms": 0.2711,
+                "copy_ms": 2.0501,
+                "digest_ms": 2.4964,
+                "evict_ms": 2.2695,
+                "personal_ms": 2.3576,
+                "refresh_count": 1,
+                "copy_count": 2,
+                "digest_count": 2,
+                "evict_count": 1,
+                "personal_count": 1
+              },
+              {
+                "total_ms": 12.5766,
+                "settings_ms": 2.123,
+                "user_digest_ms": 0.0,
+                "word_digest_ms": 2.1217,
+                "send_reply_ms": 10.3015,
+                "merge_ms": 0.0037,
+                "queue_ms": 0.0094,
+                "execute_ms": 10.1566,
+                "reply_ms": 0.0276,
+                "query_ms": 10.1509,
+                "match_ms": 7.3166,
+                "refresh_ms": 0.2538,
+                "copy_ms": 2.293,
+                "digest_ms": 2.3972,
+                "evict_ms": 2.3699,
+                "personal_ms": 2.2623,
+                "refresh_count": 1,
+                "copy_count": 2,
+                "digest_count": 2,
+                "evict_count": 1,
+                "personal_count": 1
+              },
+              {
+                "total_ms": 12.1189,
+                "settings_ms": 1.8205,
+                "user_digest_ms": 0.0,
+                "word_digest_ms": 1.8191,
+                "send_reply_ms": 10.1456,
+                "merge_ms": 0.0033,
+                "queue_ms": 0.0228,
+                "execute_ms": 9.9576,
+                "reply_ms": 0.0288,
+                "query_ms": 9.9504,
+                "match_ms": 7.0701,
+                "refresh_ms": 0.3507,
+                "copy_ms": 2.0371,
+                "digest_ms": 2.3898,
+                "evict_ms": 2.2899,
+                "personal_ms": 2.2955,
+                "refresh_count": 1,
+                "copy_count": 2,
+                "digest_count": 2,
+                "evict_count": 1,
+                "personal_count": 1
+              }
+            ],
+            "mem_ready": {
+              "private": 7565312,
+              "working_set": 15138816,
+              "peak_working_set": 15138816,
+              "handles": 138
+            },
+            "mem_end": {
+              "private": 7864320,
+              "working_set": 14606336,
+              "peak_working_set": 15327232,
+              "handles": 139
+            }
+          },
+          "owner": {
+            "private": 1945600,
+            "working_set": 10141696,
+            "peak_working_set": 10199040,
+            "handles": 147
+          },
+          "host": {
+            "private": 252006400,
+            "working_set": 250150912,
+            "peak_working_set": 252862464,
+            "handles": 98
+          }
+        },
+        {
+          "type": "done"
+        }
+      ]
+    }
+  }
+}

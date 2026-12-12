@@ -53,6 +53,9 @@ class WindowsDictionary {
     WindowsDictionary() = default;
 public:
     struct QueryTimings {
+#ifdef HARUKOTO_PERF04_HOST
+        uint64_t matchNs = 0;
+#endif
         double setup_ms = 0, replay_ms = 0, sqlite_open_ms = 0, merge_ms = 0;
         double expansion_ms = 0, conversion_ms = 0, cleanup_ms = 0, total_ms = 0;
     };
@@ -219,7 +222,14 @@ private:
             mpn_set_fuzzy_pinyin(session.get(), settings.fuzzy);
             mpn_set_typo_correction(session.get(), settings.typo ? 1 : 0);
             static const std::string noUserWords = memoryDigest(selection_memory::UserWordModel{});
+#ifdef HARUKOTO_PERF04_HOST
+            const auto beforeMatch = std::chrono::steady_clock::now();
+#endif
             if (memory_) view = memory_->match(settings, GetTickCount64());
+#ifdef HARUKOTO_PERF04_HOST
+            if (timings) timings->matchNs = std::chrono::duration_cast<std::chrono::nanoseconds>(
+                std::chrono::steady_clock::now() - beforeMatch).count();
+#endif
             if (!view && (settings.memory || settings.user != noUserWords || memory_)) {
                 CandidatePage behind{work.input, false, {}, true, identity_};
                 encodePayload(behind);

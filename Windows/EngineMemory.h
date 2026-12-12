@@ -27,12 +27,12 @@ inline std::string memoryDigest(const selection_memory::Model &model) { return b
 inline std::string memoryDigest(const selection_memory::WordModel &model) { return base_dictionary::sha256(model.state()); }
 inline std::string memoryDigest(const selection_memory::UserWordModel &model) { return base_dictionary::sha256(model.state()); }
 
-// PERF-04: only the single-threaded benchmark collects stage totals.
+// PERF-04: only benchmark targets collect per-thread stage totals.
 // No timestamps, input or model contents leave the operation.
 #ifdef HARUKOTO_MEMORY_TIMING
 struct MemoryTimings {
-    uint64_t refreshNs = 0, copyNs = 0, digestNs = 0, personalNs = 0;
-    uint64_t refreshCount = 0, copyCount = 0, digestCount = 0, personalCount = 0;
+    uint64_t refreshNs = 0, copyNs = 0, digestNs = 0, personalNs = 0, evictNs = 0;
+    uint64_t refreshCount = 0, copyCount = 0, digestCount = 0, personalCount = 0, evictCount = 0;
 };
 inline thread_local MemoryTimings memoryTimings;
 class MemoryTimer {
@@ -168,7 +168,14 @@ class MemoryMirror {
         if (view_ && std::equal(std::begin(now), std::end(now), std::begin(seen_))) return;
         auto view = std::make_shared<MemoryView>(view_.get(), seen_, now,
                                                 phrases_->model(), words_->model(), user_->model());
-        if (view_) { history_.push_front(view_); while (history_.size() > 4) history_.pop_back(); }
+        if (view_) {
+            history_.push_front(view_);
+            while (history_.size() > 4) {
+                // Includes synchronous destruction only if this was the last owner.
+                HARUKOTO_MEMORY_STAGE(evict, 1);
+                history_.pop_back();
+            }
+        }
         view_ = std::move(view);
         std::copy(std::begin(now), std::end(now), std::begin(seen_));
     }

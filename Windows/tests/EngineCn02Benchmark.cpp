@@ -28,6 +28,9 @@
 #include "../EngineProcess.h"
 #include "../EngineResident.h"
 #include "Perf03Clock.h"
+#ifdef HARUKOTO_PERF04_CLIENT
+#include "Perf04HostProfile.h"
+#endif
 #include <psapi.h>
 #include <atomic>
 #include <cmath>
@@ -343,8 +346,11 @@ struct EngineTsfTest {
         opts.ownerArguments = ownerArgs;
         s.engineReleaseProbe = [source] { return release::evaluate(release::read(source), ProtocolVersion); };
         s.engineClient.factory = [source, opts, readyEvent] {
-            return tsf_engine::Link::threaded(tsf_engine::residentConnect(source, opts),
-                [readyEvent] { SetEvent(readyEvent); }, 60000);
+            auto connect = tsf_engine::residentConnect(source, opts);
+#ifdef HARUKOTO_PERF04_CLIENT
+            connect = perf04_client::wrap(std::move(connect));
+#endif
+            return tsf_engine::Link::threaded(std::move(connect), [readyEvent] { SetEvent(readyEvent); }, 60000);
         };
     }
 
@@ -711,6 +717,41 @@ struct EngineTsfTest {
         return 0;
     }
 
+#ifdef HARUKOTO_PERF04_CLIENT
+    // Pair the executed Key with its actual pipe request, never by timestamp.
+    // Identities are transient; emit only durations and counts.
+    static void appendProfile(std::ostream &out, engine::perf04::HostProfile &profile, double total) {
+        engine::perf04::HostSample h{};
+        const auto &c = perf04_client::sample;
+        require(profile.read(h), "perf04 missing host sample");
+        require(c.sends == 1 && c.replies == 1 && c.exchanges == 1 && c.request &&
+                c.request == h.request && c.session == h.session && c.composition == h.composition &&
+                c.engine == h.engine && c.connection == h.connection, "perf04 request mismatch");
+        out << std::fixed << std::setprecision(6)
+            << "{\"total_ms\":" << total
+            << ",\"settings_ms\":" << c.settings_ms
+            << ",\"user_digest_ms\":" << c.user_digest_ms
+            << ",\"word_digest_ms\":" << c.word_digest_ms
+            << ",\"send_reply_ms\":" << c.send_reply_ms
+            << ",\"merge_ms\":" << c.merge_ms
+            << ",\"queue_ms\":" << h.queueNs / 1e6
+            << ",\"execute_ms\":" << h.executeNs / 1e6
+            << ",\"reply_ms\":" << h.replyNs / 1e6
+            << ",\"query_ms\":" << h.queryNs / 1e6
+            << ",\"match_ms\":" << h.matchNs / 1e6
+            << ",\"refresh_ms\":" << h.refreshNs / 1e6
+            << ",\"copy_ms\":" << h.copyNs / 1e6
+            << ",\"digest_ms\":" << h.digestNs / 1e6
+            << ",\"evict_ms\":" << h.evictNs / 1e6
+            << ",\"personal_ms\":" << h.personalNs / 1e6
+            << ",\"refresh_count\":" << h.refreshCount
+            << ",\"copy_count\":" << h.copyCount
+            << ",\"digest_count\":" << h.digestCount
+            << ",\"evict_count\":" << h.evictCount
+            << ",\"personal_count\":" << h.personalCount << '}';
+    }
+#endif
+
     // Worker 5: large personal table + heavy selection memory + post-learn reload.
     static int workerLargePersonal(int argc, wchar_t **argv) {
         // --worker-large <inproc|engine> <direct|resident> <base> <themes|-> <personal> <memory> <target> <extra> <store|-> <out>
@@ -765,6 +806,11 @@ struct EngineTsfTest {
             "nihao", "zhongguo", "shijie", "gongzuo", "xuexi",
             "pengyou", "tianqi", "diannao", "shijian", "wenti"
         };
+#ifdef HARUKOTO_PERF04_CLIENT
+        engine::perf04::HostProfile profile;
+        std::ostringstream samples;
+        if (engineMode) require(mode == L"resident" && profile.open(memoryFile), "perf04 open");
+#endif
         std::wstring committed;
         for (size_t i = 0; i < learnInputs.size(); ++i) {
             mpn_clear(s->session);
@@ -777,7 +823,19 @@ struct EngineTsfTest {
             mpn_clear(s->session);
             s->resetCandidates();
             const std::string &nextWord = learnInputs[(i + 1) % learnInputs.size()];
+#ifdef HARUKOTO_PERF04_CLIENT
+            if (engineMode) {
+                require(profile.arm(), "perf04 arm");
+                perf04_client::reset();
+            }
+#endif
             postLearnFirstKeyMs.push_back(stepKey(*s, engineMode, replyEv.get(), nextWord[0], digest));
+#ifdef HARUKOTO_PERF04_CLIENT
+            if (engineMode) {
+                if (i) samples << ',';
+                appendProfile(samples, profile, postLearnFirstKeyMs.back());
+            }
+#endif
         }
 
         const auto memEnd = readMemory(GetCurrentProcess());
@@ -793,7 +851,14 @@ struct EngineTsfTest {
             << ",\"memory_behind\":" << s->engineClient.stats.memoryBehind
             << ",\"steady_key_ms\":" << statsJson(computeStats(steadyKeyMs))
             << ",\"learn_commit_ms\":" << statsJson(computeStats(learnCommitMs))
-            << ",\"post_learn_first_key_ms\":" << statsJson(computeStats(postLearnFirstKeyMs))
+            << ",\"post_learn_first_key_ms\":" << statsJson(computeStats(postLearnFirstKeyMs));
+#ifdef HARUKOTO_PERF04_CLIENT
+        if (engineMode) {
+            require(!s->engineClient.stats.memoryBehind, "perf04 memory behind");
+            out << ",\"perf04\":[" << samples.str() << ']';
+        }
+#endif
+        out
             << ",\"mem_ready\":" << memJson(memReady)
             << ",\"mem_end\":" << memJson(memEnd) << "}\n";
         s->engineClient.close();
@@ -1449,17 +1514,23 @@ int wmain(int argc, wchar_t **argv) {
         // Master:
         // <mode:resident|direct> <owner_or_host.exe> <base> <themes|-> <personal|-> <memory|-> <corpus> <counts_csv> <standby> <cold_runs> <warm_runs> <large_dir|->
         const bool startupOnly = argc == 8 && (std::wstring(argv[1]) == L"--perf03" || std::wstring(argv[1]) == L"--perf03-control");
-        require(startupOnly || argc == 13, "usage: <mode> <owner_or_host> <base> <themes|-> <personal|-> <memory|-> <corpus> <counts> <standby> <cold> <warm> <large_dir|->");
+#ifdef HARUKOTO_PERF04_CLIENT
+        const bool largeOnly = argc == 6 && std::wstring(argv[1]) == L"--perf04";
+        require(largeOnly, "usage: --perf04 <owner> <base> <themes|-> <large_dir>");
+#else
+        const bool largeOnly = argc == 6 && std::wstring(argv[1]) == L"--large-only";
+#endif
+        require(startupOnly || largeOnly || argc == 13, "usage: <mode> <owner_or_host> <base> <themes|-> <personal|-> <memory|-> <corpus> <counts> <standby> <cold> <warm> <large_dir|->");
         Env e;
         const bool profile = startupOnly && std::wstring(argv[1]) == L"--perf03";
-        const std::wstring mode = startupOnly ? L"resident" : argv[1];
+        const std::wstring mode = startupOnly || largeOnly ? L"resident" : argv[1];
         require(mode == L"resident" || mode == L"direct", "invalid mode");
         e.residentMode = (mode == L"resident");
         const std::filesystem::path program = argv[2];
         e.base = argv[3];
         e.themes = std::wstring(argv[4]) == L"-" ? std::filesystem::path() : std::filesystem::path(argv[4]);
-        e.personal = std::wstring(argv[5]) == L"-" ? std::filesystem::path() : std::filesystem::path(argv[5]);
-        e.memoryFile = std::wstring(argv[6]) == L"-" ? std::filesystem::path() : std::filesystem::path(argv[6]);
+        e.personal = largeOnly || std::wstring(argv[5]) == L"-" ? std::filesystem::path() : std::filesystem::path(argv[5]);
+        e.memoryFile = largeOnly || std::wstring(argv[6]) == L"-" ? std::filesystem::path() : std::filesystem::path(argv[6]);
         const auto unique = std::to_wstring(GetCurrentProcessId()) + L"-" + std::to_wstring(GetTickCount64());
         e.root = std::filesystem::temp_directory_path() / (L"harukoto-cn02-" + unique);
         e.version = e.root / (L"cn02-" + std::to_wstring(GetCurrentProcessId()));
@@ -1473,7 +1544,12 @@ int wmain(int argc, wchar_t **argv) {
             e.ownerExe = e.version / L"harukoto_engine_owner.exe";
             e.hostExe = e.version / L"harukoto_engine_host.exe";
             std::filesystem::copy_file(program, e.ownerExe, std::filesystem::copy_options::overwrite_existing);
-            std::filesystem::copy_file(program.parent_path() / (profile ? L"harukoto_perf03_host.exe" : L"harukoto_engine_host.exe"), e.hostExe, std::filesystem::copy_options::overwrite_existing);
+#ifdef HARUKOTO_PERF04_CLIENT
+            const auto host = L"harukoto_perf04_host.exe";
+#else
+            const auto host = profile ? L"harukoto_perf03_host.exe" : L"harukoto_engine_host.exe";
+#endif
+            std::filesystem::copy_file(program.parent_path() / host, e.hostExe, std::filesystem::copy_options::overwrite_existing);
             e.testKey = L"Software\\HarukotoTest-cn02-" + unique;
             e.releaseKey = e.testKey + L"\\EngineReleases";
             e.scope = L"cn02-" + unique;
@@ -1483,6 +1559,11 @@ int wmain(int argc, wchar_t **argv) {
             e.hostExe = program;
         }
 
+        if (largeOnly) {
+            runLargePersonalSection(e, argv[5]);
+            std::cout << "{\"type\":\"done\"}\n";
+            return 0;
+        }
         if (startupOnly) {
             const auto runs = std::stoi(argv[7]);
             require(runs > 0 && runs <= 50, "perf03 sample count");

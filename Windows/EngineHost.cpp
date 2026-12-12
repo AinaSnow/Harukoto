@@ -3,6 +3,9 @@
 #endif
 #include "EngineHost.h"
 #include "EngineWindows.h"
+#ifdef HARUKOTO_PERF04_HOST
+#include "tests/Perf04HostProfile.h"
+#endif
 #include <atomic>
 #include <iostream>
 #include <sstream>
@@ -118,6 +121,10 @@ int wmain(int argc, wchar_t **argv) {
             throw std::invalid_argument("invalid private host control");
         std::unique_ptr<control::Server> endpointControl;
         if (controlCount) endpointControl = std::make_unique<control::Server>(std::move(privateControl));
+#ifdef HARUKOTO_PERF04_HOST
+        perf04::HostProfile profile;
+        if (!tracePath.empty() || !profile.create(memory)) throw std::invalid_argument("invalid PERF-04 fixture");
+#endif
         pipe::Handle traceFile;
         std::unique_ptr<EngineTraceBuffer> traces;
         if (!tracePath.empty()) {
@@ -157,9 +164,30 @@ int wmain(int argc, wchar_t **argv) {
         }
         options.identity = dictionary->identity();
         Host::Observer observer;
+#ifdef HARUKOTO_PERF04_HOST
+        observer = [&](const EngineTrace &row) { profile.observe(row); };
+        Host host(names,dictionary,generation,[&profile](const ServerConnection::Ticket &work) {
+#else
         if (traces) observer = [&](const EngineTrace &row) { traces->append(row); };
         Host host(names,dictionary,generation,[](const ServerConnection::Ticket &work) {
+#endif
             if (!work->dictionary) throw std::invalid_argument("missing engine snapshot");
+#ifdef HARUKOTO_PERF04_HOST
+            if (profile.begin()) {
+                memoryTimings = {};
+                WindowsDictionary::QueryTimings timing;
+                const auto start = Executor::traceNow();
+                auto page = work->dictionary->query(work, &timing);
+                const auto elapsed = Executor::traceNow() - start;
+                const auto &id = work->request.id;
+                const auto &m = memoryTimings;
+                profile.finish({id.connection, id.engine, id.session, id.composition, id.request,
+                                0, 0, 0, elapsed, timing.matchNs,
+                                m.refreshNs, m.copyNs, m.digestNs, m.personalNs, m.evictNs,
+                                m.refreshCount, m.copyCount, m.digestCount, m.personalCount, m.evictCount});
+                return page;
+            }
+#endif
             return work->dictionary->query(work);
         },options,std::move(observer),std::move(endpointControl));
         // Step 6d: adopt newly published data. Load and verify everything on

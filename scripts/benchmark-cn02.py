@@ -197,20 +197,67 @@ def validate(events, mode, counts, standby, cold_runs, warm_runs, keys_expected,
 
     # 4. Large personal table validation
     if has_large:
-        large_events = by.get('large_personal', [])
-        large_by_mode = {e['result']['mode']: e for e in large_events}
-        if set(large_by_mode) != {'inproc', 'engine'}:
-            raise ValueError('大个人表测量缺少模式')
-        for m, ev in large_by_mode.items():
-            res = ev['result']
-            check_stats(res['steady_key_ms'])
-            check_stats(res['learn_commit_ms'])
-            check_stats(res['post_learn_first_key_ms'])
-            if res['learn_commit_ms']['n'] != 10 or res['post_learn_first_key_ms']['n'] != 10:
-                raise ValueError('大个人表学习轮次不符')
-            if m == 'engine' and (not res['thin'] or res['fallbacks'] != 0 or res['memory_behind'] != 0):
-                raise ValueError('大个人表引擎模式出现回退、非瘦客户端或学习滞后')
+        validate_large(by)
     return by
+
+
+def validate_large(by, profile=False):
+    large_events = by.get('large_personal', [])
+    large_by_mode = {e['result']['mode']: e for e in large_events}
+    if len(large_events) != 2 or set(large_by_mode) != {'inproc', 'engine'}:
+        raise ValueError('大个人表测量缺少模式')
+    for m, ev in large_by_mode.items():
+        res = ev['result']
+        check_stats(res['steady_key_ms'])
+        check_stats(res['learn_commit_ms'])
+        check_stats(res['post_learn_first_key_ms'])
+        if res['learn_commit_ms']['n'] != 10 or res['post_learn_first_key_ms']['n'] != 10:
+            raise ValueError('大个人表学习轮次不符')
+        if m == 'engine' and (not res['thin'] or res['fallbacks'] != 0 or res['memory_behind'] != 0):
+            raise ValueError('大个人表引擎模式出现回退、非瘦客户端或学习滞后')
+    rows = large_by_mode['engine']['result'].get('perf04')
+    if profile:
+        validate_profile(rows, large_by_mode['engine']['result']['post_learn_first_key_ms'])
+    elif rows is not None:
+        raise ValueError('控制组不应包含计时数据')
+
+
+STAGES = ('total', 'settings', 'user_digest', 'word_digest', 'send_reply', 'merge',
+          'queue', 'execute', 'reply', 'query', 'match', 'refresh', 'copy', 'digest', 'evict', 'personal')
+COUNTERS = ('refresh_count', 'copy_count', 'digest_count', 'evict_count', 'personal_count')
+
+
+def validate_profile(rows, stats):
+    fields = {f'{k}_ms' for k in STAGES} | set(COUNTERS)
+    if not isinstance(rows, list) or len(rows) != 10:
+        raise ValueError('PERF-04 首键样本数不符')
+    for r in rows:
+        if not isinstance(r, dict) or set(r) != fields or not all(finite(x) for x in r.values()):
+            raise ValueError('PERF-04 样本字段或耗时无效')
+        if any(type(r[k]) is not int for k in COUNTERS) or r['copy_count'] != r['digest_count']:
+            raise ValueError('PERF-04 计数不符')
+        if r['evict_count'] > r['refresh_count'] or (not r['evict_count'] and r['evict_ms']):
+            raise ValueError('PERF-04 历史视图淘汰计数不符')
+        # Intervals are nested, not additive. Allow rounding of serialized ms.
+        for parent, children in (('total', ('settings', 'send_reply', 'merge')),
+                                 ('settings', ('user_digest', 'word_digest')),
+                                 ('send_reply', ('queue', 'execute', 'reply')),
+                                 ('execute', ('query',)), ('query', ('match', 'personal')),
+                                 ('match', ('refresh', 'copy', 'digest', 'evict'))):
+            if sum(r[k + '_ms'] for k in children) > r[parent + '_ms'] + 0.00001:
+                raise ValueError(f'PERF-04 分段超出 {parent}')
+    if not any(r['refresh_count'] and r['personal_count'] for r in rows):
+        raise ValueError('PERF-04 未触发学习刷新和个人表构建')
+    if abs(statistics.median(r['total_ms'] for r in rows) - stats['median']) > 0.0001:
+        raise ValueError('PERF-04 首键耗时与统计不符')
+
+
+def profile_summary(rows):
+    evictions = [r['evict_ms'] for r in rows if r['evict_count']]
+    return dict(n=len(rows),
+                median_when_evicted_ms=round(statistics.median(evictions), 6) if evictions else None,
+                median_ms={k: round(statistics.median(r[k + '_ms'] for r in rows), 6) for k in STAGES},
+                totals={k: sum(r[k] for r in rows) for k in COUNTERS})
 
 
 def mib(b):
@@ -336,7 +383,10 @@ def file_hashes():
 
 
 def run(benchmark_exe, engine_exe, lexicon_dir, *, mode='resident', counts=(1, 2, 4, 8), standby=4,
-        cold=5, warm=10, corpus_limit=None, themes=True, large_entries=5000):
+        cold=5, warm=10, corpus_limit=None, themes=True, large_entries=5000, large_only=False, perf04=False):
+    large_only = large_only or perf04
+    if large_only and (mode != 'resident' or large_entries <= 0):
+        raise ValueError('大个人表专项需要 resident 模式及正数 --large-entries')
     benchmark_exe = Path(benchmark_exe).resolve()
     engine_exe = Path(engine_exe).resolve()
     lexicon_dir = Path(lexicon_dir).resolve()
@@ -350,7 +400,7 @@ def run(benchmark_exe, engine_exe, lexicon_dir, *, mode='resident', counts=(1, 2
             change(themes_dir, 'import', ROOT / 'Resources/DictionaryPackages/ff14/full/manifest.json')
             change(themes_dir, 'enable', 'harukoto-ff14')
 
-        rows = corpus_rows(themes, corpus_limit)
+        rows = [] if large_only else corpus_rows(themes, corpus_limit)
         corpus_path = root / 'corpus.tsv'
         corpus_path.write_text('\n'.join(f'{c}\t{t}' for c, t in rows) + '\n', encoding='utf-8', newline='\n')
         keys_expected = sum(len(t) for _, t in rows)
@@ -367,11 +417,30 @@ def run(benchmark_exe, engine_exe, lexicon_dir, *, mode='resident', counts=(1, 2
             str(corpus_path), ','.join(str(c) for c in counts), str(standby),
             str(cold), str(warm), str(large_dir) if large_entries > 0 else '-',
         ]
+        if large_only:
+            cmd = [str(benchmark_exe), '--perf04' if perf04 else '--large-only', str(engine_exe),
+                   str(base), str(themes_dir) if themes else '-', str(large_dir)]
         proc = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', timeout=1800)
         if proc.returncode != 0:
             raise RuntimeError(f'cn02 benchmark exited {proc.returncode}:\nSTDOUT:\n{proc.stdout[-2000:]}\nSTDERR:\n{proc.stderr[-3000:]}')
 
         events = [json.loads(line) for line in proc.stdout.splitlines() if line.strip()]
+        if large_only:
+            if [ev.get('type') for ev in events] != ['large_personal', 'large_personal', 'done']:
+                raise ValueError('大个人表专项输出不完整')
+            by = {'large_personal': events[:2]}
+            validate_large(by, perf04)
+            summary = {'large_personal': summarize(by)['large_personal']}
+            if perf04:
+                result = next(ev['result'] for ev in events[:2] if ev['result']['mode'] == 'engine')
+                summary['perf04'] = profile_summary(result['perf04'])
+            hashes = file_hashes()
+            for rel in ('Windows/EngineMemory.h', 'Windows/EngineHost.cpp', 'Windows/EngineTrace.h',
+                        'Windows/tests/Perf04ClientProfile.h', 'Windows/tests/Perf04HostProfile.h'):
+                hashes[rel] = hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
+            return dict(format=1, step='PERF-04b' if perf04 else 'PERF-04b-control', mode=mode,
+                        timestamp=time.strftime('%Y-%m-%dT%H:%M:%S%z'), git=git_info(), hashes=hashes,
+                        config=dict(themes=themes, large=large_meta), summary=summary, events=events)
         by = validate(events, mode, counts, standby, cold, warm, keys_expected, len(rows), has_large=(large_entries > 0))
         return dict(
             format=1,
@@ -401,6 +470,9 @@ def main():
     p.add_argument('--large-entries', type=int, default=5000)
     p.add_argument('--corpus-limit', type=int, default=None)
     p.add_argument('--no-themes', action='store_true')
+    group = p.add_mutually_exclusive_group()
+    group.add_argument('--large-only', action='store_true', help='只测大个人表（普通 CN-02 对照组）')
+    group.add_argument('--perf04', action='store_true', help='只测大个人表首键分段（传 harukoto_perf04_benchmark.exe）')
     p.add_argument('--output', type=Path, default=None)
     args = p.parse_args()
 
@@ -409,6 +481,7 @@ def main():
         mode=args.mode, counts=tuple(args.counts), standby=args.standby,
         cold=args.cold, warm=args.warm, corpus_limit=args.corpus_limit,
         themes=not args.no_themes, large_entries=args.large_entries,
+        large_only=args.large_only, perf04=args.perf04,
     )
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)

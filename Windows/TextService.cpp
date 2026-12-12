@@ -30,6 +30,9 @@
 #include <string>
 #include "WordEvidence.h"
 #include "EngineTsfResident.h"
+#ifdef HARUKOTO_PERF04_CLIENT
+#include "tests/Perf04ClientProfile.h"
+#endif
 #include "RendererHandoff.h"
 namespace tsf_engine = harukoto::tsf_engine;
 namespace renderer_handoff = harukoto::renderer::handoff;
@@ -1658,6 +1661,9 @@ private:
     // the learning it applies (EngineMemory.h). Digests are recomputed only
     // when a model's revision moved.
     harukoto::engine::QuerySettings engineSettings() {
+#ifdef HARUKOTO_PERF04_CLIENT
+        perf04_client::Timer settingsTimer{perf04_client::sample.settings_ms};
+#endif
         namespace engine = harukoto::engine;
         engine::QuerySettings q;
         q.fuzzy = mpn_fuzzy_pinyin(session);
@@ -1669,6 +1675,9 @@ private:
         auto &cache = engineMemoryCache;
         const uint64_t user = memory ? memory->userWordsRevision() : 0;
         if (cache.user.empty() || cache.userRevision != user || cache.userStore != memory.get()) {
+#ifdef HARUKOTO_PERF04_CLIENT
+            perf04_client::Timer userTimer{perf04_client::sample.user_digest_ms};
+#endif
             cache.user = memory ? engine::memoryDigest(memory->userWords()) : engine::memoryDigest(selection_memory::UserWordModel{});
             cache.userRevision = user; cache.userStore = memory.get();
         }
@@ -1686,6 +1695,9 @@ private:
     const std::string &engineWordsDigest() {
         auto &cache = engineMemoryCache;
         if (cache.words.empty() || cache.wordsRevision != memory->wordsRevision() || cache.store != memory.get()) {
+#ifdef HARUKOTO_PERF04_CLIENT
+            perf04_client::Timer wordTimer{perf04_client::sample.word_digest_ms};
+#endif
             cache.words = harukoto::engine::memoryDigest(memory->words()); cache.wordsRevision = memory->wordsRevision();
             cache.store = memory.get();
         }
@@ -1700,6 +1712,9 @@ private:
         auto settings = engineSettings();
         if (engineClient.knownBehind(settings, now)) { engineClient.inProcess("memory_behind"); return false; }
         engineSent = settings;
+#ifdef HARUKOTO_PERF04_CLIENT
+        perf04_client::sending();
+#endif
         engineClient.send(mpn_input(session), simplified, now, std::move(settings));
         return true;
     }
@@ -1721,6 +1736,10 @@ private:
             return true;
         case tsf_engine::Client::Collect::Ready: break;
         }
+#ifdef HARUKOTO_PERF04_CLIENT
+        perf04_client::collected();
+        perf04_client::Timer mergeTimer{perf04_client::sample.merge_ms};
+#endif
 #ifdef HARUKOTO_PERF02
         if (probeCollected) probeCollected();
 #endif
