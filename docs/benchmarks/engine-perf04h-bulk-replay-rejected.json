@@ -1,0 +1,826 @@
+{
+  "order": "ABCCBABCAACBCABBAC",
+  "hashes": {
+    "bulk\\checks\\Release\\triple.exe": "926c3a8afb16ed03aecdfcd437da3ff98e608e5b3c91a1a1f65a7db0dd095681",
+    "bulk\\triple.cpp": "9ee5752573a26c9451ad99d9dc1f66228572d5aa75cf18023060332957dfabf3",
+    "triple.py": "6a09e535e8cbc859a7446ec37f2b77742eafc6d25bc2446250e6462cbd28442b",
+    "pair.py": "a09f2f52fcb6ddd22852198bf0b1faa8ea1b0983a1bfb5ee488ba74de79be615",
+    "index.patch": "b3cb7c1fdcd6e2e1edc00c7bb3f9853449ef08127208ab259ec6ea2506d33887",
+    "bulk\\index-and-bulk.patch": "bd95087d87fc04d6fee4a15ba005a7207d46c6f4f90aa946011f386d0c682449"
+  },
+  "revision": "a3ef546861e845109741de6fb1d28690738814e8",
+  "hour": 480000,
+  "seed": 77668352,
+  "start": "2026-12-13T03:48:18.361916+08:00",
+  "groups": {
+    "ordered5000-fresh": {
+      "input_hash": {
+        "selection-memory.tsv": "cf3548d6e10df1d4872ade33ca47bbd2a873f5cff1794715070174200034aff2",
+        "selection-memory-words.tsv": "66544bb0686f80e0f5cd09aa0e964a393bc9172b02b9a1dc8908c2fe48955c9f",
+        "queries.tsv": "74749f8e2579b2cb6c6cb8d00f0a42512f37093fc453303cd512e61fffd6dcfb"
+      },
+      "output_hash": {
+        "selection-memory.tsv": "cf3548d6e10df1d4872ade33ca47bbd2a873f5cff1794715070174200034aff2",
+        "selection-memory-words.tsv": "66544bb0686f80e0f5cd09aa0e964a393bc9172b02b9a1dc8908c2fe48955c9f",
+        "q.state": "1e41ceb01ed78572135e313d29e11c429dda4bbf92503bc84fb2d17dab105850",
+        "w.state": "9a9702a5ff27b9708ab16a50c34f36bed595e83ea60e0b772d28867806838931",
+        "q.snapshot": "cf3548d6e10df1d4872ade33ca47bbd2a873f5cff1794715070174200034aff2",
+        "w.snapshot": "66544bb0686f80e0f5cd09aa0e964a393bc9172b02b9a1dc8908c2fe48955c9f",
+        "query.bytes": "0eb6dc01035d107463713235a78f8e3d74617f5e1826c9c8db0c4963e2324aa1"
+      },
+      "input_bytes": {
+        "selection-memory.tsv": 143890,
+        "selection-memory-words.tsv": 173890,
+        "queries.tsv": 227780
+      },
+      "output_bytes": {
+        "selection-memory.tsv": 143890,
+        "selection-memory-words.tsv": 173890,
+        "q.state": 167801,
+        "w.state": 272806,
+        "q.snapshot": 143890,
+        "w.snapshot": 173890,
+        "query.bytes": 900560
+      },
+      "copies": 1,
+      "queries": 5000,
+      "append_descending_neighbors": 0,
+      "stats": {
+        "A": {
+          "elapsed_ms": 4.0182,
+          "write_ms": 0.0,
+          "refresh_ms": 4.0182,
+          "query_ms": 4.0094,
+          "read_bytes": 317780.0,
+          "write_bytes": 0.0,
+          "phrases": 5000.0,
+          "words": 5000.0,
+          "peak_commit_bytes": 5730304.0,
+          "peak_ws_bytes": 10074112.0,
+          "max_ms": 4.1679,
+          "max_peak_commit": 5746688,
+          "min_ms": 3.946
+        },
+        "B": {
+          "elapsed_ms": 3.338,
+          "write_ms": 0.0,
+          "refresh_ms": 3.338,
+          "query_ms": 4.4536,
+          "read_bytes": 317780.0,
+          "write_bytes": 0.0,
+          "phrases": 5000.0,
+          "words": 5000.0,
+          "peak_commit_bytes": 5257216.0,
+          "peak_ws_bytes": 9619456.0,
+          "max_ms": 3.5025,
+          "max_peak_commit": 5292032,
+          "min_ms": 3.1653
+        },
+        "C": {
+          "elapsed_ms": 3.28575,
+          "write_ms": 0.0,
+          "refresh_ms": 3.28575,
+          "query_ms": 4.4634,
+          "read_bytes": 317780.0,
+          "write_bytes": 0.0,
+          "phrases": 5000.0,
+          "words": 5000.0,
+          "peak_commit_bytes": 5552128.0,
+          "peak_ws_bytes": 9863168.0,
+          "max_ms": 3.6772,
+          "max_peak_commit": 5566464,
+          "min_ms": 3.2458
+        }
+      }
+    },
+    "ordered5000-compact": {
+      "input_hash": {
+        "selection-memory.tsv": "f77c3a9782ca61629490af9361bf6b75d12b270ac49ce2b76daf62686f7155e0",
+        "selection-memory-words.tsv": "d4d9196f68a912f27df8a9313ad4a293faf0e258d82c63dd1955aad273f70885",
+        "queries.tsv": "74749f8e2579b2cb6c6cb8d00f0a42512f37093fc453303cd512e61fffd6dcfb"
+      },
+      "output_hash": {
+        "selection-memory.tsv": "64dfefdd6ceeaf92508a06a0d45d6e5a4b7afc3fe811545509e37d9d8327cd52",
+        "selection-memory-words.tsv": "b608a153c10109b9c30a5164c6f7b8b372ed88a23b445af1965ba25a55586479",
+        "q.state": "27d70c60c8aec50b3210c17d01fcb09c6b46dbc39cb93bc4b799d14c30ee83ea",
+        "w.state": "e5a5c7a231c00b5afd5a48623e23e75f0841c6f363fa4df1553d5b1222aa54ac",
+        "q.snapshot": "64dfefdd6ceeaf92508a06a0d45d6e5a4b7afc3fe811545509e37d9d8327cd52",
+        "w.snapshot": "b608a153c10109b9c30a5164c6f7b8b372ed88a23b445af1965ba25a55586479",
+        "query.bytes": "bfd94779ff1b52d701917369635d25c89865b53716d53d3e6821a90f783518c5"
+      },
+      "input_bytes": {
+        "selection-memory.tsv": 1151120,
+        "selection-memory-words.tsv": 1391120,
+        "queries.tsv": 227780
+      },
+      "output_bytes": {
+        "selection-memory.tsv": 143890,
+        "selection-memory-words.tsv": 178890,
+        "q.state": 173909,
+        "w.state": 278914,
+        "q.snapshot": 143890,
+        "w.snapshot": 178890,
+        "query.bytes": 900560
+      },
+      "copies": 8,
+      "queries": 5000,
+      "append_descending_neighbors": 0,
+      "stats": {
+        "A": {
+          "elapsed_ms": 53.47365,
+          "write_ms": 0.0,
+          "refresh_ms": 53.47365,
+          "query_ms": 4.20335,
+          "read_bytes": 5084480.0,
+          "write_bytes": 322780.0,
+          "phrases": 5000.0,
+          "words": 5000.0,
+          "peak_commit_bytes": 10110976.0,
+          "peak_ws_bytes": 14233600.0,
+          "max_ms": 53.6906,
+          "max_peak_commit": 10235904,
+          "min_ms": 52.3818
+        },
+        "B": {
+          "elapsed_ms": 52.90335,
+          "write_ms": 0.0,
+          "refresh_ms": 52.90335,
+          "query_ms": 4.6402,
+          "read_bytes": 5084480.0,
+          "write_bytes": 322780.0,
+          "phrases": 5000.0,
+          "words": 5000.0,
+          "peak_commit_bytes": 9537536.0,
+          "peak_ws_bytes": 13615104.0,
+          "max_ms": 53.4345,
+          "max_peak_commit": 9555968,
+          "min_ms": 52.5766
+        },
+        "C": {
+          "elapsed_ms": 54.0584,
+          "write_ms": 0.0,
+          "refresh_ms": 54.0584,
+          "query_ms": 4.66205,
+          "read_bytes": 5084480.0,
+          "write_bytes": 322780.0,
+          "phrases": 5000.0,
+          "words": 5000.0,
+          "peak_commit_bytes": 9754624.0,
+          "peak_ws_bytes": 14030848.0,
+          "max_ms": 54.5645,
+          "max_peak_commit": 9965568,
+          "min_ms": 53.9065
+        }
+      }
+    },
+    "ordered12000-fresh": {
+      "input_hash": {
+        "selection-memory.tsv": "e24f6b2e651b8c9769a6594c38f6c1489f6776cc5be3cff79abc9c1cb04d6620",
+        "selection-memory-words.tsv": "a3cb801e717a600da9d20ee259755160340afb523f1bfb6b8ebb07fdde4d7877",
+        "queries.tsv": "2c7fb10b7fdcb9c2809593bf74873758ebba3fb7dd4925f81d3846cf5ee01a4e"
+      },
+      "output_hash": {
+        "selection-memory.tsv": "e24f6b2e651b8c9769a6594c38f6c1489f6776cc5be3cff79abc9c1cb04d6620",
+        "selection-memory-words.tsv": "a3cb801e717a600da9d20ee259755160340afb523f1bfb6b8ebb07fdde4d7877",
+        "q.state": "5425cd1554c6bd7285a09debfe050da4be642f2ce4402a0ad760ae08cb30ec98",
+        "w.state": "e73de1a1c01cef7dddc6382e9e5b59aace199b1946a7dc90d4c93e1eae5eb868",
+        "q.snapshot": "e24f6b2e651b8c9769a6594c38f6c1489f6776cc5be3cff79abc9c1cb04d6620",
+        "w.snapshot": "a3cb801e717a600da9d20ee259755160340afb523f1bfb6b8ebb07fdde4d7877",
+        "query.bytes": "6fd4df6872340b87d4ba5597304110a80f4800fe2f70dd63c132a4968a593417"
+      },
+      "input_bytes": {
+        "selection-memory.tsv": 348890,
+        "selection-memory-words.tsv": 420890,
+        "queries.tsv": 553780
+      },
+      "output_bytes": {
+        "selection-memory.tsv": 348890,
+        "selection-memory-words.tsv": 420890,
+        "q.state": 409804,
+        "w.state": 661809,
+        "q.snapshot": 348890,
+        "w.snapshot": 420890,
+        "query.bytes": 2175560
+      },
+      "copies": 1,
+      "queries": 12000,
+      "append_descending_neighbors": 0,
+      "stats": {
+        "A": {
+          "elapsed_ms": 10.68145,
+          "write_ms": 0.0,
+          "refresh_ms": 10.68145,
+          "query_ms": 10.75715,
+          "read_bytes": 769780.0,
+          "write_bytes": 0.0,
+          "phrases": 12000.0,
+          "words": 12000.0,
+          "peak_commit_bytes": 12662784.0,
+          "peak_ws_bytes": 16666624.0,
+          "max_ms": 10.9435,
+          "max_peak_commit": 12664832,
+          "min_ms": 10.2329
+        },
+        "B": {
+          "elapsed_ms": 8.38625,
+          "write_ms": 0.0,
+          "refresh_ms": 8.38625,
+          "query_ms": 12.18745,
+          "read_bytes": 769780.0,
+          "write_bytes": 0.0,
+          "phrases": 12000.0,
+          "words": 12000.0,
+          "peak_commit_bytes": 11495424.0,
+          "peak_ws_bytes": 15710208.0,
+          "max_ms": 8.8709,
+          "max_peak_commit": 11526144,
+          "min_ms": 8.2511
+        },
+        "C": {
+          "elapsed_ms": 8.45915,
+          "write_ms": 0.0,
+          "refresh_ms": 8.45915,
+          "query_ms": 12.06165,
+          "read_bytes": 769780.0,
+          "write_bytes": 0.0,
+          "phrases": 12000.0,
+          "words": 12000.0,
+          "peak_commit_bytes": 12148736.0,
+          "peak_ws_bytes": 16271360.0,
+          "max_ms": 8.6154,
+          "max_peak_commit": 12214272,
+          "min_ms": 8.249
+        }
+      }
+    },
+    "ordered12000-compact": {
+      "input_hash": {
+        "selection-memory.tsv": "c9d6226aaf3e11bf2fbe44ea4fb20e803502e2a542995cb7badda7270e9cf1b9",
+        "selection-memory-words.tsv": "2ad544a3165b7d554a80817cc1c160b84345c7d9cb20dd994cea47e9d9326731",
+        "queries.tsv": "2c7fb10b7fdcb9c2809593bf74873758ebba3fb7dd4925f81d3846cf5ee01a4e"
+      },
+      "output_hash": {
+        "selection-memory.tsv": "c781309521df757cd05628f8e015facb0d04cabeb5629cf96858f258bc56539b",
+        "selection-memory-words.tsv": "c337833b5bf898311a7e52cebfcc31a458a4d4fce7e2c03904fd7e462bde8cd2",
+        "q.state": "24cf69f88256a790c5c3704ef4dca4185882813bce7bf682848a71d147cdb6b0",
+        "w.state": "0912191aa8d10fec84a89127d3ca8983032323a30e0f001b7f039cc0d4cb3e23",
+        "q.snapshot": "c781309521df757cd05628f8e015facb0d04cabeb5629cf96858f258bc56539b",
+        "w.snapshot": "c337833b5bf898311a7e52cebfcc31a458a4d4fce7e2c03904fd7e462bde8cd2",
+        "query.bytes": "58b7efd3e5dde3b566aa1537bf317e0f909f238c19cb5487ac5fdc5f5964b3db"
+      },
+      "input_bytes": {
+        "selection-memory.tsv": 1744450,
+        "selection-memory-words.tsv": 2104450,
+        "queries.tsv": 553780
+      },
+      "output_bytes": {
+        "selection-memory.tsv": 348890,
+        "selection-memory-words.tsv": 432890,
+        "q.state": 420910,
+        "w.state": 672915,
+        "q.snapshot": 348890,
+        "w.snapshot": 432890,
+        "query.bytes": 2175560
+      },
+      "copies": 5,
+      "queries": 12000,
+      "append_descending_neighbors": 0,
+      "stats": {
+        "A": {
+          "elapsed_ms": 87.2752,
+          "write_ms": 0.0,
+          "refresh_ms": 87.2752,
+          "query_ms": 10.47485,
+          "read_bytes": 7697800.0,
+          "write_bytes": 781780.0,
+          "phrases": 12000.0,
+          "words": 12000.0,
+          "peak_commit_bytes": 21288960.0,
+          "peak_ws_bytes": 25137152.0,
+          "max_ms": 88.1916,
+          "max_peak_commit": 21319680,
+          "min_ms": 86.9282
+        },
+        "B": {
+          "elapsed_ms": 84.5367,
+          "write_ms": 0.0,
+          "refresh_ms": 84.5367,
+          "query_ms": 11.8767,
+          "read_bytes": 7697800.0,
+          "write_bytes": 781780.0,
+          "phrases": 12000.0,
+          "words": 12000.0,
+          "peak_commit_bytes": 19720192.0,
+          "peak_ws_bytes": 23724032.0,
+          "max_ms": 85.1376,
+          "max_peak_commit": 19812352,
+          "min_ms": 83.528
+        },
+        "C": {
+          "elapsed_ms": 86.75,
+          "write_ms": 0.0,
+          "refresh_ms": 86.75,
+          "query_ms": 12.0062,
+          "read_bytes": 7697800.0,
+          "write_bytes": 781780.0,
+          "phrases": 12000.0,
+          "words": 12000.0,
+          "peak_commit_bytes": 20623360.0,
+          "peak_ws_bytes": 24434688.0,
+          "max_ms": 88.1146,
+          "max_peak_commit": 20819968,
+          "min_ms": 86.1065
+        }
+      }
+    },
+    "ordered12000-ordered-append": {
+      "input_hash": {
+        "selection-memory.tsv": "e24f6b2e651b8c9769a6594c38f6c1489f6776cc5be3cff79abc9c1cb04d6620",
+        "selection-memory-words.tsv": "a3cb801e717a600da9d20ee259755160340afb523f1bfb6b8ebb07fdde4d7877",
+        "queries.tsv": "2c7fb10b7fdcb9c2809593bf74873758ebba3fb7dd4925f81d3846cf5ee01a4e",
+        "add.tsv": "1f5fcced42da00f4ab90b3b63a27c9f1ec618f7a662b690bdb274c5224c96838"
+      },
+      "output_hash": {
+        "selection-memory.tsv": "583df03983595326f89783012a445ccabbf629f2d8416a6e33815ba688b5f9da",
+        "selection-memory-words.tsv": "faae7f0842116f857b559f8a7d0035cb53303aea42019ba93608db0b9909b26c",
+        "q.state": "1e3763648027e8ee61455321935737799a17d1a7b71fa93b398b5c5189120a69",
+        "w.state": "19f7b8e48bc5c5d191e9d8a31cd881be28b189a1f6c8d24a28d99366eaaac276",
+        "q.snapshot": "490f4b8486de3ac92ff96b41147590bd149ee8b65b75fee701e4bbe1b9e8eefa",
+        "w.snapshot": "613e0b295d2b39b5587a2033a5aa433f7cd67b776603c48e6ffdf561bc23dfe8",
+        "query.bytes": "17dfda36d7c47b95615c0ddaaee4bd31783d335b31ea2d4790db97c1c3ac6515",
+        "prior.bytes": "6fd4df6872340b87d4ba5597304110a80f4800fe2f70dd63c132a4968a593417"
+      },
+      "input_bytes": {
+        "selection-memory.tsv": 348890,
+        "selection-memory-words.tsv": 420890,
+        "queries.tsv": 553780,
+        "add.tsv": 528060
+      },
+      "output_bytes": {
+        "selection-memory.tsv": 682670,
+        "selection-memory-words.tsv": 795170,
+        "q.state": 457020,
+        "w.state": 745025,
+        "q.snapshot": 377390,
+        "w.snapshot": 462890,
+        "query.bytes": 2252060,
+        "prior.bytes": 2175560
+      },
+      "copies": 1,
+      "queries": 12000,
+      "append_descending_neighbors": 0,
+      "stats": {
+        "A": {
+          "elapsed_ms": 67.57445,
+          "write_ms": 58.66315,
+          "refresh_ms": 8.9827,
+          "query_ms": 11.34515,
+          "read_bytes": 708060.0,
+          "write_bytes": 708060.0,
+          "phrases": 13500.0,
+          "words": 13500.0,
+          "peak_commit_bytes": 33175552.0,
+          "peak_ws_bytes": 36593664.0,
+          "max_ms": 68.7416,
+          "max_peak_commit": 33222656,
+          "min_ms": 66.2764
+        },
+        "B": {
+          "elapsed_ms": 69.77885,
+          "write_ms": 59.2909,
+          "refresh_ms": 10.40285,
+          "query_ms": 12.4966,
+          "read_bytes": 708060.0,
+          "write_bytes": 708060.0,
+          "phrases": 13500.0,
+          "words": 13500.0,
+          "peak_commit_bytes": 29505536.0,
+          "peak_ws_bytes": 33124352.0,
+          "max_ms": 70.6474,
+          "max_peak_commit": 29507584,
+          "min_ms": 67.07
+        },
+        "C": {
+          "elapsed_ms": 68.74125,
+          "write_ms": 58.72035,
+          "refresh_ms": 10.0374,
+          "query_ms": 12.63825,
+          "read_bytes": 708060.0,
+          "write_bytes": 708060.0,
+          "phrases": 13500.0,
+          "words": 13500.0,
+          "peak_commit_bytes": 30629888.0,
+          "peak_ws_bytes": 34314240.0,
+          "max_ms": 71.0222,
+          "max_peak_commit": 30695424,
+          "min_ms": 68.2287
+        }
+      }
+    },
+    "ordered12000-shuffled-append": {
+      "input_hash": {
+        "selection-memory.tsv": "e24f6b2e651b8c9769a6594c38f6c1489f6776cc5be3cff79abc9c1cb04d6620",
+        "selection-memory-words.tsv": "a3cb801e717a600da9d20ee259755160340afb523f1bfb6b8ebb07fdde4d7877",
+        "queries.tsv": "2c7fb10b7fdcb9c2809593bf74873758ebba3fb7dd4925f81d3846cf5ee01a4e",
+        "add.tsv": "059c8da2de72175df5912c3ed28c602fad4474e76d56507123625f4d01827432"
+      },
+      "output_hash": {
+        "selection-memory.tsv": "0d78012fcf613ee29983beec64779878f7df575eb18fd3558d4e15fb874a43a0",
+        "selection-memory-words.tsv": "24dfe9443ba03e1844956c13ec6e61c81f85372b2398029a450ebca284030b0c",
+        "q.state": "1d590bcb61f6d30a8b8de60b325a10e7d998a08fa0ff1e8eb8f5d671527b53b2",
+        "w.state": "a3ab1ddf3c804c235c10f1e29f5279aa9239196c829758660eb805d60c02fe33",
+        "q.snapshot": "0e01d54659f34998ec4d74a78de11e77357a33b3188d517cd3d257e6094cf921",
+        "w.snapshot": "ed87a6548679a84012c719d7226a0ae167869810dc19445a28b0f8be7bc16c46",
+        "query.bytes": "17dfda36d7c47b95615c0ddaaee4bd31783d335b31ea2d4790db97c1c3ac6515",
+        "prior.bytes": "6fd4df6872340b87d4ba5597304110a80f4800fe2f70dd63c132a4968a593417"
+      },
+      "input_bytes": {
+        "selection-memory.tsv": 348890,
+        "selection-memory-words.tsv": 420890,
+        "queries.tsv": 553780,
+        "add.tsv": 528060
+      },
+      "output_bytes": {
+        "selection-memory.tsv": 682670,
+        "selection-memory-words.tsv": 795170,
+        "q.state": 457020,
+        "w.state": 745025,
+        "q.snapshot": 377390,
+        "w.snapshot": 462890,
+        "query.bytes": 2252060,
+        "prior.bytes": 2175560
+      },
+      "copies": 1,
+      "queries": 12000,
+      "append_descending_neighbors": 6068,
+      "stats": {
+        "A": {
+          "elapsed_ms": 74.51865,
+          "write_ms": 62.62875,
+          "refresh_ms": 12.0731,
+          "query_ms": 11.5835,
+          "read_bytes": 708060.0,
+          "write_bytes": 708060.0,
+          "phrases": 13500.0,
+          "words": 13500.0,
+          "peak_commit_bytes": 33232896.0,
+          "peak_ws_bytes": 36673536.0,
+          "max_ms": 87.8398,
+          "max_peak_commit": 33239040,
+          "min_ms": 73.5563
+        },
+        "B": {
+          "elapsed_ms": 111.9275,
+          "write_ms": 82.89515,
+          "refresh_ms": 29.0336,
+          "query_ms": 12.83005,
+          "read_bytes": 708060.0,
+          "write_bytes": 708060.0,
+          "phrases": 13500.0,
+          "words": 13500.0,
+          "peak_commit_bytes": 29595648.0,
+          "peak_ws_bytes": 33218560.0,
+          "max_ms": 112.443,
+          "max_peak_commit": 29667328,
+          "min_ms": 109.883
+        },
+        "C": {
+          "elapsed_ms": 111.774,
+          "write_ms": 83.35825,
+          "refresh_ms": 28.53685,
+          "query_ms": 12.78825,
+          "read_bytes": 708060.0,
+          "write_bytes": 708060.0,
+          "phrases": 13500.0,
+          "words": 13500.0,
+          "peak_commit_bytes": 30470144.0,
+          "peak_ws_bytes": 34015232.0,
+          "max_ms": 123.641,
+          "max_peak_commit": 30576640,
+          "min_ms": 111.601
+        }
+      }
+    },
+    "shuffled12000-fresh": {
+      "input_hash": {
+        "selection-memory.tsv": "d9e1ebb4ff0cef892b984e80f87633a35e6b3e110e6c94cebfffc4dbb33796dc",
+        "selection-memory-words.tsv": "396445c307758c2a13a2f80800e6e0b12ecb50752a9c5df79ba5aeda1f4ac911",
+        "queries.tsv": "2c7fb10b7fdcb9c2809593bf74873758ebba3fb7dd4925f81d3846cf5ee01a4e"
+      },
+      "output_hash": {
+        "selection-memory.tsv": "d9e1ebb4ff0cef892b984e80f87633a35e6b3e110e6c94cebfffc4dbb33796dc",
+        "selection-memory-words.tsv": "396445c307758c2a13a2f80800e6e0b12ecb50752a9c5df79ba5aeda1f4ac911",
+        "q.state": "fb7a69fef15f49a76aaebc313f11515407e0cbdc1eb111b1548ad977b8599b36",
+        "w.state": "81cb4ca1e7fdd4c9f28496926e05c14a8aa7f7e68bf2ad216129df8e4727a0a3",
+        "q.snapshot": "d9e1ebb4ff0cef892b984e80f87633a35e6b3e110e6c94cebfffc4dbb33796dc",
+        "w.snapshot": "396445c307758c2a13a2f80800e6e0b12ecb50752a9c5df79ba5aeda1f4ac911",
+        "query.bytes": "6fd4df6872340b87d4ba5597304110a80f4800fe2f70dd63c132a4968a593417"
+      },
+      "input_bytes": {
+        "selection-memory.tsv": 348890,
+        "selection-memory-words.tsv": 420890,
+        "queries.tsv": 553780
+      },
+      "output_bytes": {
+        "selection-memory.tsv": 348890,
+        "selection-memory-words.tsv": 420890,
+        "q.state": 409804,
+        "w.state": 661809,
+        "q.snapshot": 348890,
+        "w.snapshot": 420890,
+        "query.bytes": 2175560
+      },
+      "copies": 1,
+      "queries": 12000,
+      "append_descending_neighbors": 0,
+      "stats": {
+        "A": {
+          "elapsed_ms": 11.4591,
+          "write_ms": 0.0,
+          "refresh_ms": 11.4591,
+          "query_ms": 11.07425,
+          "read_bytes": 769780.0,
+          "write_bytes": 0.0,
+          "phrases": 12000.0,
+          "words": 12000.0,
+          "peak_commit_bytes": 12664832.0,
+          "peak_ws_bytes": 16664576.0,
+          "max_ms": 12.0894,
+          "max_peak_commit": 12673024,
+          "min_ms": 11.2552
+        },
+        "B": {
+          "elapsed_ms": 33.0819,
+          "write_ms": 0.0,
+          "refresh_ms": 33.0819,
+          "query_ms": 12.4173,
+          "read_bytes": 769780.0,
+          "write_bytes": 0.0,
+          "phrases": 12000.0,
+          "words": 12000.0,
+          "peak_commit_bytes": 13099008.0,
+          "peak_ws_bytes": 17344512.0,
+          "max_ms": 33.4295,
+          "max_peak_commit": 13111296,
+          "min_ms": 32.6943
+        },
+        "C": {
+          "elapsed_ms": 14.54555,
+          "write_ms": 0.0,
+          "refresh_ms": 14.54555,
+          "query_ms": 12.47895,
+          "read_bytes": 769780.0,
+          "write_bytes": 0.0,
+          "phrases": 12000.0,
+          "words": 12000.0,
+          "peak_commit_bytes": 12695552.0,
+          "peak_ws_bytes": 16861184.0,
+          "max_ms": 14.7637,
+          "max_peak_commit": 12795904,
+          "min_ms": 14.2783
+        }
+      }
+    },
+    "shuffled12000-compact": {
+      "input_hash": {
+        "selection-memory.tsv": "fdc06d01344fba138f22407aca0a366c707ee1837c1e6f2e7f12bd720f995e29",
+        "selection-memory-words.tsv": "7744606ffc80910f5880a336d593a49dd9c78227e39365968e9ac7a8cba5100d",
+        "queries.tsv": "2c7fb10b7fdcb9c2809593bf74873758ebba3fb7dd4925f81d3846cf5ee01a4e"
+      },
+      "output_hash": {
+        "selection-memory.tsv": "90c1455bcebcf2be39406ad41bc55bb05ab47031381e684abe8d1086f5f0419b",
+        "selection-memory-words.tsv": "ca350a2b9888d2cfe7e16a158bc77b9c80aed926ba6865eb657a11f6f6b62d41",
+        "q.state": "bb38af9cd1a838a3ce58fe14a7db24f43dc73a6a98dbee58ae545537f8663173",
+        "w.state": "6866b35687a61e3fd1ef6b2364dd1d791705cb6397b88ee874e978daa7bd8baa",
+        "q.snapshot": "90c1455bcebcf2be39406ad41bc55bb05ab47031381e684abe8d1086f5f0419b",
+        "w.snapshot": "ca350a2b9888d2cfe7e16a158bc77b9c80aed926ba6865eb657a11f6f6b62d41",
+        "query.bytes": "58b7efd3e5dde3b566aa1537bf317e0f909f238c19cb5487ac5fdc5f5964b3db"
+      },
+      "input_bytes": {
+        "selection-memory.tsv": 1744450,
+        "selection-memory-words.tsv": 2104450,
+        "queries.tsv": 553780
+      },
+      "output_bytes": {
+        "selection-memory.tsv": 348890,
+        "selection-memory-words.tsv": 432890,
+        "q.state": 420910,
+        "w.state": 672915,
+        "q.snapshot": 348890,
+        "w.snapshot": 432890,
+        "query.bytes": 2175560
+      },
+      "copies": 5,
+      "queries": 12000,
+      "append_descending_neighbors": 0,
+      "stats": {
+        "A": {
+          "elapsed_ms": 106.6955,
+          "write_ms": 0.0,
+          "refresh_ms": 106.6955,
+          "query_ms": 11.469,
+          "read_bytes": 7697800.0,
+          "write_bytes": 781780.0,
+          "phrases": 12000.0,
+          "words": 12000.0,
+          "peak_commit_bytes": 21291008.0,
+          "peak_ws_bytes": 25145344.0,
+          "max_ms": 107.389,
+          "max_peak_commit": 21454848,
+          "min_ms": 105.805
+        },
+        "B": {
+          "elapsed_ms": 258.039,
+          "write_ms": 0.0,
+          "refresh_ms": 258.039,
+          "query_ms": 12.9814,
+          "read_bytes": 7697800.0,
+          "write_bytes": 781780.0,
+          "phrases": 12000.0,
+          "words": 12000.0,
+          "peak_commit_bytes": 21252096.0,
+          "peak_ws_bytes": 25159680.0,
+          "max_ms": 259.844,
+          "max_peak_commit": 21479424,
+          "min_ms": 256.807
+        },
+        "C": {
+          "elapsed_ms": 114.09,
+          "write_ms": 0.0,
+          "refresh_ms": 114.09,
+          "query_ms": 12.5712,
+          "read_bytes": 7697800.0,
+          "write_bytes": 781780.0,
+          "phrases": 12000.0,
+          "words": 12000.0,
+          "peak_commit_bytes": 21366784.0,
+          "peak_ws_bytes": 24944640.0,
+          "max_ms": 115.269,
+          "max_peak_commit": 21524480,
+          "min_ms": 113.506
+        }
+      }
+    },
+    "common12000-fresh": {
+      "input_hash": {
+        "selection-memory.tsv": "694eb24a56deaf1c902602a35db3cbc2e613fb0422102b5b7c86eda501a5ebb4",
+        "selection-memory-words.tsv": "fd514b3ea2ec042bfb8deb9c6a8837eb0b776bbd1a9e7617a0c047972de3a518",
+        "queries.tsv": "847b6c15c7d9077d9fd1f97ac98a9678b8c2f1949c278111879a4bfe81735c1e"
+      },
+      "output_hash": {
+        "selection-memory.tsv": "694eb24a56deaf1c902602a35db3cbc2e613fb0422102b5b7c86eda501a5ebb4",
+        "selection-memory-words.tsv": "fd514b3ea2ec042bfb8deb9c6a8837eb0b776bbd1a9e7617a0c047972de3a518",
+        "q.state": "98f0add26413598c126968ef95cac4397ea1f8e1c84c92b432cc968842276c66",
+        "w.state": "92baaf4379c0719f7de9f4b278f975047b3dd6ec81932e82da1c889a749444b4",
+        "q.snapshot": "694eb24a56deaf1c902602a35db3cbc2e613fb0422102b5b7c86eda501a5ebb4",
+        "w.snapshot": "fd514b3ea2ec042bfb8deb9c6a8837eb0b776bbd1a9e7617a0c047972de3a518",
+        "query.bytes": "f6d24fd7f56fb748ca94c984f9ace11498ca41afc16a956b7efb2a2490fe3421"
+      },
+      "input_bytes": {
+        "selection-memory.tsv": 236551,
+        "selection-memory-words.tsv": 356510,
+        "queries.tsv": 377061
+      },
+      "output_bytes": {
+        "selection-memory.tsv": 236551,
+        "selection-memory-words.tsv": 356510,
+        "q.state": 297465,
+        "w.state": 597429,
+        "q.snapshot": 236551,
+        "w.snapshot": 356510,
+        "query.bytes": 1963938
+      },
+      "copies": 1,
+      "queries": 12000,
+      "append_descending_neighbors": 0,
+      "stats": {
+        "A": {
+          "elapsed_ms": 12.18965,
+          "write_ms": 0.0,
+          "refresh_ms": 12.18965,
+          "query_ms": 10.97355,
+          "read_bytes": 593061.0,
+          "write_bytes": 0.0,
+          "phrases": 12000.0,
+          "words": 12000.0,
+          "peak_commit_bytes": 10504192.0,
+          "peak_ws_bytes": 14723072.0,
+          "max_ms": 14.569,
+          "max_peak_commit": 10653696,
+          "min_ms": 11.9234
+        },
+        "B": {
+          "elapsed_ms": 33.9136,
+          "write_ms": 0.0,
+          "refresh_ms": 33.9136,
+          "query_ms": 12.4498,
+          "read_bytes": 593061.0,
+          "write_bytes": 0.0,
+          "phrases": 12000.0,
+          "words": 12000.0,
+          "peak_commit_bytes": 10600448.0,
+          "peak_ws_bytes": 14974976.0,
+          "max_ms": 34.0205,
+          "max_peak_commit": 10747904,
+          "min_ms": 33.7116
+        },
+        "C": {
+          "elapsed_ms": 14.92065,
+          "write_ms": 0.0,
+          "refresh_ms": 14.92065,
+          "query_ms": 12.3515,
+          "read_bytes": 593061.0,
+          "write_bytes": 0.0,
+          "phrases": 12000.0,
+          "words": 12000.0,
+          "peak_commit_bytes": 10868736.0,
+          "peak_ws_bytes": 15046656.0,
+          "max_ms": 15.178,
+          "max_peak_commit": 10874880,
+          "min_ms": 14.6332
+        }
+      }
+    },
+    "common12000-compact": {
+      "input_hash": {
+        "selection-memory.tsv": "90181810164f92ea9dd3c590930525d304fcb88366a48de651b8115e6f353ad5",
+        "selection-memory-words.tsv": "a3e48e3514853a73a697a2644a13c28dfa7ab81ccde697eba9cb8726d6f2cb0f",
+        "queries.tsv": "847b6c15c7d9077d9fd1f97ac98a9678b8c2f1949c278111879a4bfe81735c1e"
+      },
+      "output_hash": {
+        "selection-memory.tsv": "b7f5f56782927697c244d4a8a7f6dcb7f9ea5820d09bceaa8a102fa6215d8bfd",
+        "selection-memory-words.tsv": "16120c7953ba5167112b7e4e104747335fdd8385aa6d0f5df412656f46d978c9",
+        "q.state": "a6a60cb6c2b9e23eb47d16a5d55fe8dee31d782fee28da8db8f846db80a92521",
+        "w.state": "67b81b5687f804ffd01e10d1a2c40468cd21edb93f098303f5f98e136aa997d9",
+        "q.snapshot": "b7f5f56782927697c244d4a8a7f6dcb7f9ea5820d09bceaa8a102fa6215d8bfd",
+        "w.snapshot": "16120c7953ba5167112b7e4e104747335fdd8385aa6d0f5df412656f46d978c9",
+        "query.bytes": "294ffe84c0af5654da9f6cfc8c32e723c6409f1388cb98d071ed7caec1b7352e"
+      },
+      "input_bytes": {
+        "selection-memory.tsv": 1182755,
+        "selection-memory-words.tsv": 1782550,
+        "queries.tsv": 377061
+      },
+      "output_bytes": {
+        "selection-memory.tsv": 236551,
+        "selection-memory-words.tsv": 368510,
+        "q.state": 308571,
+        "w.state": 608535,
+        "q.snapshot": 236551,
+        "w.snapshot": 368510,
+        "query.bytes": 1963938
+      },
+      "copies": 5,
+      "queries": 12000,
+      "append_descending_neighbors": 0,
+      "stats": {
+        "A": {
+          "elapsed_ms": 122.1445,
+          "write_ms": 0.0,
+          "refresh_ms": 122.1445,
+          "query_ms": 11.4368,
+          "read_bytes": 5930610.0,
+          "write_bytes": 605061.0,
+          "phrases": 12000.0,
+          "words": 12000.0,
+          "peak_commit_bytes": 18069504.0,
+          "peak_ws_bytes": 22007808.0,
+          "max_ms": 129.646,
+          "max_peak_commit": 18370560,
+          "min_ms": 121.236
+        },
+        "B": {
+          "elapsed_ms": 286.229,
+          "write_ms": 0.0,
+          "refresh_ms": 286.229,
+          "query_ms": 12.6214,
+          "read_bytes": 5930610.0,
+          "write_bytes": 605061.0,
+          "phrases": 12000.0,
+          "words": 12000.0,
+          "peak_commit_bytes": 17641472.0,
+          "peak_ws_bytes": 21819392.0,
+          "max_ms": 287.847,
+          "max_peak_commit": 18038784,
+          "min_ms": 285.693
+        },
+        "C": {
+          "elapsed_ms": 128.9305,
+          "write_ms": 0.0,
+          "refresh_ms": 128.9305,
+          "query_ms": 12.5316,
+          "read_bytes": 5930610.0,
+          "write_bytes": 605061.0,
+          "phrases": 12000.0,
+          "words": 12000.0,
+          "peak_commit_bytes": 18192384.0,
+          "peak_ws_bytes": 22224896.0,
+          "max_ms": 129.448,
+          "max_peak_commit": 18649088,
+          "min_ms": 127.925
+        }
+      }
+    }
+  },
+  "end": "2026-12-13T03:48:43.805328+08:00"
+}
