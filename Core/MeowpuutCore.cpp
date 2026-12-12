@@ -1,4 +1,8 @@
 #include "MeowpuutCore.h"
+#ifdef HARUKOTO_PERF08_CORE
+#include "Perf08Timing.h"
+namespace perf08d = harukoto::engine::perf08;
+#endif
 #ifdef HARUKOTO_PERF03
 #include "Perf03Stages.h"
 #endif
@@ -1682,7 +1686,14 @@ std::vector<std::string> decode(const Lexicon &lexicon, std::string_view input, 
     suffixes[length].push_back({"", "", 0, true, true, lexicon.pairEnd});
     // DICT-02b: a user word may be longer than every lexicon reading.
     const size_t longest = std::max(lexicon.longest, user ? user->longest : size_t(0));
+#ifdef HARUKOTO_PERF08_CORE
+    auto *const detail = expandedBeam ? perf08d::targetCore : nullptr;
+    if (detail) { detail->effective = pathLimit; detail->mark(detail->pre); }
+#endif
     for (size_t start = length; start-- > 0;) {
+#ifdef HARUKOTO_PERF08_CORE
+        const auto pathStart = detail ? perf08d::now() : 0;
+#endif
         std::vector<Path> paths;
         for (size_t end = start + 1; end <= std::min(length, start + longest); ++end) {
             if (suffixes[end].empty()) continue;
@@ -1922,15 +1933,27 @@ std::vector<std::string> decode(const Lexicon &lexicon, std::string_view input, 
                 }
             }
         }
+#ifdef HARUKOTO_PERF08_CORE
+        const auto sortStart = detail ? perf08d::now() : 0;
+#endif
         std::sort(paths.begin(), paths.end(), [](const Path &a, const Path &b) {
             return a.score == b.score ? a.text < b.text : a.score > b.score;
         });
+#ifdef HARUKOTO_PERF08_CORE
+        const auto takeStart = detail ? perf08d::now() : 0;
+#endif
         std::unordered_set<std::string> unique;
         for (auto &path : paths) {
             if (unique.insert(path.text).second) suffixes[start].push_back(std::move(path));
             if (suffixes[start].size() == pathLimit) break;
         }
+#ifdef HARUKOTO_PERF08_CORE
+        if (detail) detail->layer(pathStart, sortStart, takeStart, paths.size(), suffixes[start].size());
+#endif
     }
+#ifdef HARUKOTO_PERF08_CORE
+    if (detail) detail->mark(detail->search);
+#endif
     if (!fuzzyOptions.empty()) {
         // CN-03: fuzzy whole-input words that join the whole-word list. With
         // an exact whole word of the input, each fuzzy word whose weight less
@@ -2031,6 +2054,9 @@ std::vector<std::string> decode(const Lexicon &lexicon, std::string_view input, 
         }
         if (results.size() > result_limit) { results.resize(result_limit); if (metadata) metadata->resize(result_limit); }
     }
+#ifdef HARUKOTO_PERF08_CORE
+    if (detail) detail->mark(detail->tail);
+#endif
     return results;
 }
 
@@ -3303,9 +3329,26 @@ size_t mpn_expand_candidates(MPNSession *session) {
     try {
         const size_t breadth = size_t(32) << session->expansion;
         std::vector<CandidateMetadata> metadata;
+#ifdef HARUKOTO_PERF08_CORE
+        auto *const detail = perf08d::targetCore;
+        if (detail) {
+            detail->requested = breadth; detail->prior = session->candidates.size();
+            detail->started = detail->previous = perf08d::now();
+        }
+#endif
         auto decoded = decode(*session->lexicon, session->input, session->hans, false, &metadata, nullptr, breadth, session->learned(), session->fuzzy, session->typo);
+#ifdef HARUKOTO_PERF08_CORE
+        if (detail) {
+            detail->previous = detail->started;
+            detail->mark(detail->decode);
+            detail->decoded = decoded.size();
+        }
+#endif
         std::set<std::pair<std::string, size_t>> seen;
         for (const auto &candidate : session->candidates) seen.emplace(candidate.text, candidate.consumed);
+#ifdef HARUKOTO_PERF08_CORE
+        if (detail) detail->mark(detail->seed);
+#endif
         std::vector<Candidate> added;
         if (session->expansion == 0) {
             // The first extra page offers leading words and characters before
@@ -3313,14 +3356,26 @@ size_t mpn_expand_candidates(MPNSession *session) {
             for (auto &item : leading_words(*session->lexicon, session->input, session->hans))
                 if (seen.emplace(item.text, item.consumed).second)
                     added.push_back({std::move(item.text), item.consumed, {MPN_CANDIDATE_PARTIAL, MPN_SCORE_LEXICON, item.score}});
+#ifdef HARUKOTO_PERF08_CORE
+            if (detail) detail->mark(detail->leading);
+#endif
         }
         for (size_t i = 0; i < decoded.size(); ++i) {
             if (seen.emplace(decoded[i], session->input.size()).second)
                 added.push_back({std::move(decoded[i]), session->input.size(), metadata[i]});
         }
+#ifdef HARUKOTO_PERF08_CORE
+        if (detail) detail->mark(detail->merge);
+#endif
         const auto count = added.size();
         session->candidates.insert(session->candidates.end(), std::make_move_iterator(added.begin()), std::make_move_iterator(added.end()));
         ++session->expansion;
+#ifdef HARUKOTO_PERF08_CORE
+        if (detail) {
+            detail->mark(detail->insert);
+            detail->added = count; detail->after = session->candidates.size(); detail->complete = true;
+        }
+#endif
         return count;
     } catch (...) { session->expansion = 3; return 0; }
 }

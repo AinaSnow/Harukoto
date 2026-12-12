@@ -39,7 +39,7 @@ void waitFor(EngineProcess &host, EngineProcess::State expected) {
     }
 }
 
-void exercise(const EngineProcess::Config &config, int runs, Reference &reference) {
+void exercise(const EngineProcess::Config &config, int runs, Reference &reference, bool measured) {
     EngineProcess host(config);
     waitFor(host, EngineProcess::State::Ready);
     auto wire = std::make_unique<Wire>(host);
@@ -72,7 +72,7 @@ void exercise(const EngineProcess::Config &config, int runs, Reference &referenc
             if (reference[page].empty()) reference[page] = std::move(bytes);
             else require(reference[page] == bytes);
             const auto &id = clock.id;
-            std::cout << "{\"profile\":" << (!config.trace.empty() ? 1 : 0) << ",\"sample\":" << sample
+            std::cout << "{\"profile\":" << (measured ? 1 : 0) << ",\"sample\":" << sample
                 << ",\"page\":" << page << ",\"connection\":" << id.connection << ",\"engine\":" << id.engine
                 << ",\"session\":" << id.session << ",\"composition\":" << id.composition
                 << ",\"request\":" << id.request << ",\"start\":" << start << ",\"sent\":" << clock.sent
@@ -89,7 +89,7 @@ void exercise(const EngineProcess::Config &config, int runs, Reference &referenc
 
 int wmain(int argc, wchar_t **argv) {
     try {
-        require(argc == 7);
+        require(argc == 7 || argc == 8);
         const std::wstring mode = argv[6];
         require(mode == L"ab" || mode == L"ba" || mode == L"smoke");
         EngineProcess::Config plain;
@@ -98,10 +98,12 @@ int wmain(int argc, wchar_t **argv) {
         plain.connections = plain.threads = 1;
         auto measured = plain;
         measured.executable = argv[2]; measured.trace = argv[5];
+        if (argc == 8) plain.trace = argv[7]; // PERF-08d: control also emits a host timing trace.
         Reference reference;
         const int runs = mode == L"smoke" ? 1 : 6;
-        exercise(mode == L"ba" ? measured : plain, runs, reference);
-        exercise(mode == L"ba" ? plain : measured, runs, reference);
+        const bool reverse = mode == L"ba";
+        exercise(reverse ? measured : plain, runs, reference, reverse);
+        exercise(reverse ? plain : measured, runs, reference, !reverse);
         return 0;
     } catch (...) {
         std::cerr << "PERF-08 host/client or candidate parity check failed\n";

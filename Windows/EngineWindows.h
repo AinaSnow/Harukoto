@@ -57,6 +57,9 @@ public:
     struct QueryTimings {
 #ifdef HARUKOTO_PERF08_HOST
         std::array<perf08::Pass, 3> passes{};
+#ifdef HARUKOTO_PERF08_CORE
+        std::array<perf08::CoreDetail, 3> details{};
+#endif
         size_t passCount = 0;
 #endif
 #ifdef HARUKOTO_PERF04_HOST
@@ -341,7 +344,14 @@ private:
                 for (int r = 1; r <= 3 && mpn_candidates_can_expand(session.get()); ++r) {
 #ifdef HARUKOTO_PERF08_HOST
                     const auto start = perf08::now();
+#ifdef HARUKOTO_PERF08_CORE
+                    {
+                        perf08::CoreScope scope(timings ? &timings->details[r - 1] : nullptr);
+                        mpn_expand_candidates(session.get());
+                    }
+#else
                     mpn_expand_candidates(session.get());
+#endif
                     const auto core = perf08::now();
                     {
                         const auto more = windowsCandidates(session.get(), relevant, lookup, locked);

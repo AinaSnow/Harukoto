@@ -1,0 +1,1848 @@
+{
+  "format": 2,
+  "mode": "direct-pipe",
+  "ff14": true,
+  "order": "BCCB",
+  "control": "perf08_host",
+  "probe": "perf08d_host",
+  "delta": "probe minus paired control",
+  "core_counts": {
+    "pass1": {
+      "requested": 32,
+      "effective": 32,
+      "layers": 15,
+      "paths": 11701,
+      "peak": 2144,
+      "kept": 352,
+      "prior": 24,
+      "decoded": 32,
+      "added": 60,
+      "after": 84
+    },
+    "pass2": {
+      "requested": 64,
+      "effective": 64,
+      "layers": 15,
+      "paths": 38869,
+      "peak": 8384,
+      "kept": 704,
+      "prior": 84,
+      "decoded": 64,
+      "added": 32,
+      "after": 116
+    },
+    "pass3": {
+      "requested": 128,
+      "effective": 128,
+      "layers": 15,
+      "paths": 109933,
+      "peak": 25468,
+      "kept": 1406,
+      "prior": 116,
+      "decoded": 128,
+      "added": 64,
+      "after": 180
+    }
+  },
+  "hashes": {
+    "harukoto_perf08_benchmark.exe": "ee0be02140fc688a443df52102babb96a4e3e19f87eae8b50b10a5f751b8e66b",
+    "harukoto_perf08_host.exe": "5a45c03fdf162a3ca3e78bdc1c583afda6fe224e127c84d0a681185726ca946f",
+    "harukoto_perf08d_host.exe": "d20273c84e124b94bf623e41651ade11ed514b4d944128566c41210767a1efdc",
+    "base": "abde6119444bb17cc3c3745a056aa4aba085a4586ba46c57549e547a7012fcc1",
+    "theme": "5ef6c5ac2d7316348b020ffcb02709e1d8ad1c3d2018317371df7aece47a62ac"
+  },
+  "page_parity": true,
+  "units": "ms",
+  "groups": {
+    "initial": {
+      "setup": {
+        "n": 12,
+        "median": 0.0029,
+        "p95": 0.0033,
+        "maximum": 0.0033
+      },
+      "replay": {
+        "n": 12,
+        "median": 1.64875,
+        "p95": 1.7708,
+        "maximum": 1.7708
+      },
+      "sqlite": {
+        "n": 12,
+        "median": 0.0002,
+        "p95": 0.0003,
+        "maximum": 0.0003
+      },
+      "merge": {
+        "n": 12,
+        "median": 0.1314,
+        "p95": 0.1368,
+        "maximum": 0.1368
+      },
+      "expansion": {
+        "n": 12,
+        "median": 0.0,
+        "p95": 0,
+        "maximum": 0
+      },
+      "conversion": {
+        "n": 12,
+        "median": 0.00855,
+        "p95": 0.0162,
+        "maximum": 0.0162
+      },
+      "cleanup": {
+        "n": 12,
+        "median": 0.0012,
+        "p95": 0.0015,
+        "maximum": 0.0015
+      },
+      "query": {
+        "n": 12,
+        "median": 1.7974,
+        "p95": 1.9091,
+        "maximum": 1.9091
+      },
+      "driver": {
+        "n": 12,
+        "median": 1.8945,
+        "p95": 1.9962,
+        "maximum": 1.9962
+      },
+      "client": {
+        "n": 12,
+        "median": 0.0107,
+        "p95": 0.0149,
+        "maximum": 0.0149
+      },
+      "ingress": {
+        "n": 12,
+        "median": 0.0182,
+        "p95": 0.0224,
+        "maximum": 0.0224
+      },
+      "queue": {
+        "n": 12,
+        "median": 0.0085,
+        "p95": 0.0099,
+        "maximum": 0.0099
+      },
+      "worker": {
+        "n": 12,
+        "median": 1.80245,
+        "p95": 1.914,
+        "maximum": 1.914
+      },
+      "reply": {
+        "n": 12,
+        "median": 0.0274,
+        "p95": 0.0327,
+        "maximum": 0.0327
+      },
+      "egress": {
+        "n": 12,
+        "median": 0.0214,
+        "p95": 0.0288,
+        "maximum": 0.0288
+      },
+      "encode_query": {
+        "n": 12,
+        "median": 0.0052,
+        "p95": 0.0055,
+        "maximum": 0.0055
+      },
+      "encode_executor": {
+        "n": 12,
+        "median": 0.00415,
+        "p95": 0.0046,
+        "maximum": 0.0046
+      },
+      "encode_reply": {
+        "n": 12,
+        "median": 0.0087,
+        "p95": 0.0095,
+        "maximum": 0.0095
+      },
+      "encode_total": {
+        "n": 12,
+        "median": 0.0181,
+        "p95": 0.0196,
+        "maximum": 0.0196
+      },
+      "control_driver": {
+        "n": 12,
+        "median": 1.94735,
+        "p95": 2.1573,
+        "maximum": 2.1573
+      },
+      "delta_driver": {
+        "n": 12,
+        "median": -0.0823,
+        "p95": 0.0651,
+        "maximum": 0.0651
+      },
+      "control_query": {
+        "n": 12,
+        "median": 1.85045,
+        "p95": 2.0674,
+        "maximum": 2.0674
+      },
+      "delta_query": {
+        "n": 12,
+        "median": -0.0785,
+        "p95": 0.0627,
+        "maximum": 0.0627
+      }
+    },
+    "expand1": {
+      "setup": {
+        "n": 12,
+        "median": 0.0027,
+        "p95": 0.0035,
+        "maximum": 0.0035
+      },
+      "replay": {
+        "n": 12,
+        "median": 1.60385,
+        "p95": 1.8601,
+        "maximum": 1.8601
+      },
+      "sqlite": {
+        "n": 12,
+        "median": 0.0002,
+        "p95": 0.0003,
+        "maximum": 0.0003
+      },
+      "merge": {
+        "n": 12,
+        "median": 0.1215,
+        "p95": 0.173,
+        "maximum": 0.173
+      },
+      "expansion": {
+        "n": 12,
+        "median": 5.703,
+        "p95": 6.0139,
+        "maximum": 6.0139
+      },
+      "conversion": {
+        "n": 12,
+        "median": 0.0152,
+        "p95": 0.0227,
+        "maximum": 0.0227
+      },
+      "cleanup": {
+        "n": 12,
+        "median": 0.0016,
+        "p95": 0.0019,
+        "maximum": 0.0019
+      },
+      "query": {
+        "n": 12,
+        "median": 7.43715,
+        "p95": 7.907,
+        "maximum": 7.907
+      },
+      "driver": {
+        "n": 12,
+        "median": 7.5408,
+        "p95": 8.0075,
+        "maximum": 8.0075
+      },
+      "client": {
+        "n": 12,
+        "median": 0.01605,
+        "p95": 0.02,
+        "maximum": 0.02
+      },
+      "ingress": {
+        "n": 12,
+        "median": 0.01695,
+        "p95": 0.0254,
+        "maximum": 0.0254
+      },
+      "queue": {
+        "n": 12,
+        "median": 0.008,
+        "p95": 0.011,
+        "maximum": 0.011
+      },
+      "worker": {
+        "n": 12,
+        "median": 7.44585,
+        "p95": 7.9157,
+        "maximum": 7.9157
+      },
+      "reply": {
+        "n": 12,
+        "median": 0.03745,
+        "p95": 0.0403,
+        "maximum": 0.0403
+      },
+      "egress": {
+        "n": 12,
+        "median": 0.02075,
+        "p95": 0.0263,
+        "maximum": 0.0263
+      },
+      "encode_query": {
+        "n": 12,
+        "median": 0.0089,
+        "p95": 0.0111,
+        "maximum": 0.0111
+      },
+      "encode_executor": {
+        "n": 12,
+        "median": 0.0076,
+        "p95": 0.0092,
+        "maximum": 0.0092
+      },
+      "encode_reply": {
+        "n": 12,
+        "median": 0.01345,
+        "p95": 0.0142,
+        "maximum": 0.0142
+      },
+      "encode_total": {
+        "n": 12,
+        "median": 0.02975,
+        "p95": 0.0343,
+        "maximum": 0.0343
+      },
+      "pass1_core": {
+        "n": 12,
+        "median": 5.53065,
+        "p95": 5.8491,
+        "maximum": 5.8491
+      },
+      "pass1_mixed": {
+        "n": 12,
+        "median": 0.14485,
+        "p95": 0.1786,
+        "maximum": 0.1786
+      },
+      "pass1_append": {
+        "n": 12,
+        "median": 0.0193,
+        "p95": 0.0248,
+        "maximum": 0.0248
+      },
+      "pass1_convert": {
+        "n": 12,
+        "median": 0.0028,
+        "p95": 0.0036,
+        "maximum": 0.0036
+      },
+      "core": {
+        "n": 12,
+        "median": 5.53065,
+        "p95": 5.8491,
+        "maximum": 5.8491
+      },
+      "repeated_core": {
+        "n": 12,
+        "median": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0
+      },
+      "new_core": {
+        "n": 12,
+        "median": 5.53065,
+        "p95": 5.8491,
+        "maximum": 5.8491
+      },
+      "mixed": {
+        "n": 12,
+        "median": 0.14485,
+        "p95": 0.1786,
+        "maximum": 0.1786
+      },
+      "append": {
+        "n": 12,
+        "median": 0.0193,
+        "p95": 0.0248,
+        "maximum": 0.0248
+      },
+      "repeated_passes": {
+        "n": 12,
+        "median": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0
+      },
+      "control_driver": {
+        "n": 12,
+        "median": 7.8331,
+        "p95": 8.3138,
+        "maximum": 8.3138
+      },
+      "pass1_core_decode": {
+        "n": 12,
+        "median": 5.49825,
+        "p95": 5.8167,
+        "maximum": 5.8167
+      },
+      "pass1_core_pre": {
+        "n": 12,
+        "median": 0.00515,
+        "p95": 0.0059,
+        "maximum": 0.0059
+      },
+      "pass1_core_search": {
+        "n": 12,
+        "median": 5.3923,
+        "p95": 5.7113,
+        "maximum": 5.7113
+      },
+      "pass1_core_build": {
+        "n": 12,
+        "median": 3.8774,
+        "p95": 4.0914,
+        "maximum": 4.0914
+      },
+      "pass1_core_sort": {
+        "n": 12,
+        "median": 1.42265,
+        "p95": 1.545,
+        "maximum": 1.545
+      },
+      "pass1_core_take": {
+        "n": 12,
+        "median": 0.05115,
+        "p95": 0.0556,
+        "maximum": 0.0556
+      },
+      "pass1_core_tail": {
+        "n": 12,
+        "median": 0.0986,
+        "p95": 0.124,
+        "maximum": 0.124
+      },
+      "pass1_core_seed": {
+        "n": 12,
+        "median": 0.0034,
+        "p95": 0.0044,
+        "maximum": 0.0044
+      },
+      "pass1_core_leading": {
+        "n": 12,
+        "median": 0.0208,
+        "p95": 0.0272,
+        "maximum": 0.0272
+      },
+      "pass1_core_merge": {
+        "n": 12,
+        "median": 0.0054,
+        "p95": 0.0067,
+        "maximum": 0.0067
+      },
+      "pass1_core_insert": {
+        "n": 12,
+        "median": 0.0005,
+        "p95": 0.0007,
+        "maximum": 0.0007
+      },
+      "pass1_core_layer_rest": {
+        "n": 12,
+        "median": 0.04285,
+        "p95": 0.0514,
+        "maximum": 0.0514
+      },
+      "pass1_core_decode_rest": {
+        "n": 12,
+        "median": 0.0029,
+        "p95": 0.0037,
+        "maximum": 0.0037
+      },
+      "pass1_core_core_rest": {
+        "n": 12,
+        "median": 0.00205,
+        "p95": 0.0026,
+        "maximum": 0.0026
+      },
+      "delta_driver": {
+        "n": 12,
+        "median": -0.24565,
+        "p95": 0.0712,
+        "maximum": 0.0712
+      },
+      "control_query": {
+        "n": 12,
+        "median": 7.71915,
+        "p95": 8.1866,
+        "maximum": 8.1866
+      },
+      "delta_query": {
+        "n": 12,
+        "median": -0.24,
+        "p95": 0.0763,
+        "maximum": 0.0763
+      },
+      "control_pass1_core": {
+        "n": 12,
+        "median": 5.6336,
+        "p95": 6.2068,
+        "maximum": 6.2068
+      },
+      "delta_pass1_core": {
+        "n": 12,
+        "median": -0.1291,
+        "p95": 0.0976,
+        "maximum": 0.0976
+      }
+    },
+    "expand2": {
+      "setup": {
+        "n": 12,
+        "median": 0.0028,
+        "p95": 0.0046,
+        "maximum": 0.0046
+      },
+      "replay": {
+        "n": 12,
+        "median": 1.6326,
+        "p95": 1.7888,
+        "maximum": 1.7888
+      },
+      "sqlite": {
+        "n": 12,
+        "median": 0.00015,
+        "p95": 0.0002,
+        "maximum": 0.0002
+      },
+      "merge": {
+        "n": 12,
+        "median": 0.12785,
+        "p95": 0.1469,
+        "maximum": 0.1469
+      },
+      "expansion": {
+        "n": 12,
+        "median": 24.8866,
+        "p95": 25.1464,
+        "maximum": 25.1464
+      },
+      "conversion": {
+        "n": 12,
+        "median": 0.0142,
+        "p95": 0.0149,
+        "maximum": 0.0149
+      },
+      "cleanup": {
+        "n": 12,
+        "median": 0.00185,
+        "p95": 0.0019,
+        "maximum": 0.0019
+      },
+      "query": {
+        "n": 12,
+        "median": 26.69685,
+        "p95": 27.0277,
+        "maximum": 27.0277
+      },
+      "driver": {
+        "n": 12,
+        "median": 26.7924,
+        "p95": 27.1234,
+        "maximum": 27.1234
+      },
+      "client": {
+        "n": 12,
+        "median": 0.0124,
+        "p95": 0.0159,
+        "maximum": 0.0159
+      },
+      "ingress": {
+        "n": 12,
+        "median": 0.0172,
+        "p95": 0.0249,
+        "maximum": 0.0249
+      },
+      "queue": {
+        "n": 12,
+        "median": 0.0083,
+        "p95": 0.0101,
+        "maximum": 0.0101
+      },
+      "worker": {
+        "n": 12,
+        "median": 26.703,
+        "p95": 27.0336,
+        "maximum": 27.0336
+      },
+      "reply": {
+        "n": 12,
+        "median": 0.02995,
+        "p95": 0.0343,
+        "maximum": 0.0343
+      },
+      "egress": {
+        "n": 12,
+        "median": 0.0225,
+        "p95": 0.0247,
+        "maximum": 0.0247
+      },
+      "encode_query": {
+        "n": 12,
+        "median": 0.0063,
+        "p95": 0.0067,
+        "maximum": 0.0067
+      },
+      "encode_executor": {
+        "n": 12,
+        "median": 0.0051,
+        "p95": 0.0053,
+        "maximum": 0.0053
+      },
+      "encode_reply": {
+        "n": 12,
+        "median": 0.00955,
+        "p95": 0.0113,
+        "maximum": 0.0113
+      },
+      "encode_total": {
+        "n": 12,
+        "median": 0.0209,
+        "p95": 0.0229,
+        "maximum": 0.0229
+      },
+      "pass1_core": {
+        "n": 12,
+        "median": 5.52275,
+        "p95": 5.8216,
+        "maximum": 5.8216
+      },
+      "pass1_mixed": {
+        "n": 12,
+        "median": 0.1425,
+        "p95": 0.1568,
+        "maximum": 0.1568
+      },
+      "pass1_append": {
+        "n": 12,
+        "median": 0.01915,
+        "p95": 0.0196,
+        "maximum": 0.0196
+      },
+      "pass1_convert": {
+        "n": 12,
+        "median": 0.0027,
+        "p95": 0.0029,
+        "maximum": 0.0029
+      },
+      "pass2_core": {
+        "n": 12,
+        "median": 18.94475,
+        "p95": 19.2538,
+        "maximum": 19.2538
+      },
+      "pass2_mixed": {
+        "n": 12,
+        "median": 0.1604,
+        "p95": 0.1766,
+        "maximum": 0.1766
+      },
+      "pass2_append": {
+        "n": 12,
+        "median": 0.03125,
+        "p95": 0.0317,
+        "maximum": 0.0317
+      },
+      "pass2_convert": {
+        "n": 12,
+        "median": 0.0017,
+        "p95": 0.0021,
+        "maximum": 0.0021
+      },
+      "core": {
+        "n": 12,
+        "median": 24.52415,
+        "p95": 24.7902,
+        "maximum": 24.7902
+      },
+      "repeated_core": {
+        "n": 12,
+        "median": 5.52275,
+        "p95": 5.8216,
+        "maximum": 5.8216
+      },
+      "new_core": {
+        "n": 12,
+        "median": 18.94475,
+        "p95": 19.2538,
+        "maximum": 19.2538
+      },
+      "mixed": {
+        "n": 12,
+        "median": 0.3059,
+        "p95": 0.3162,
+        "maximum": 0.3162
+      },
+      "append": {
+        "n": 12,
+        "median": 0.05045,
+        "p95": 0.0508,
+        "maximum": 0.0508
+      },
+      "repeated_passes": {
+        "n": 12,
+        "median": 5.68025,
+        "p95": 5.99,
+        "maximum": 5.99
+      },
+      "control_driver": {
+        "n": 12,
+        "median": 27.4496,
+        "p95": 27.6233,
+        "maximum": 27.6233
+      },
+      "pass1_core_decode": {
+        "n": 12,
+        "median": 5.491,
+        "p95": 5.7886,
+        "maximum": 5.7886
+      },
+      "pass1_core_pre": {
+        "n": 12,
+        "median": 0.0057,
+        "p95": 0.0131,
+        "maximum": 0.0131
+      },
+      "pass1_core_search": {
+        "n": 12,
+        "median": 5.3853,
+        "p95": 5.6808,
+        "maximum": 5.6808
+      },
+      "pass1_core_build": {
+        "n": 12,
+        "median": 3.87145,
+        "p95": 4.0704,
+        "maximum": 4.0704
+      },
+      "pass1_core_sort": {
+        "n": 12,
+        "median": 1.4152,
+        "p95": 1.5282,
+        "maximum": 1.5282
+      },
+      "pass1_core_take": {
+        "n": 12,
+        "median": 0.0503,
+        "p95": 0.0564,
+        "maximum": 0.0564
+      },
+      "pass1_core_tail": {
+        "n": 12,
+        "median": 0.0981,
+        "p95": 0.1005,
+        "maximum": 0.1005
+      },
+      "pass1_core_seed": {
+        "n": 12,
+        "median": 0.0034,
+        "p95": 0.0035,
+        "maximum": 0.0035
+      },
+      "pass1_core_leading": {
+        "n": 12,
+        "median": 0.0206,
+        "p95": 0.0213,
+        "maximum": 0.0213
+      },
+      "pass1_core_merge": {
+        "n": 12,
+        "median": 0.0054,
+        "p95": 0.0055,
+        "maximum": 0.0055
+      },
+      "pass1_core_insert": {
+        "n": 12,
+        "median": 0.0006,
+        "p95": 0.0006,
+        "maximum": 0.0006
+      },
+      "pass1_core_layer_rest": {
+        "n": 12,
+        "median": 0.043,
+        "p95": 0.0442,
+        "maximum": 0.0442
+      },
+      "pass1_core_decode_rest": {
+        "n": 12,
+        "median": 0.0029,
+        "p95": 0.003,
+        "maximum": 0.003
+      },
+      "pass1_core_core_rest": {
+        "n": 12,
+        "median": 0.0021,
+        "p95": 0.0022,
+        "maximum": 0.0022
+      },
+      "pass2_core_decode": {
+        "n": 12,
+        "median": 18.91855,
+        "p95": 19.2275,
+        "maximum": 19.2275
+      },
+      "pass2_core_pre": {
+        "n": 12,
+        "median": 0.00595,
+        "p95": 0.0062,
+        "maximum": 0.0062
+      },
+      "pass2_core_search": {
+        "n": 12,
+        "median": 18.8052,
+        "p95": 19.1044,
+        "maximum": 19.1044
+      },
+      "pass2_core_build": {
+        "n": 12,
+        "median": 12.90125,
+        "p95": 13.1541,
+        "maximum": 13.1541
+      },
+      "pass2_core_sort": {
+        "n": 12,
+        "median": 5.6251,
+        "p95": 5.7583,
+        "maximum": 5.7583
+      },
+      "pass2_core_take": {
+        "n": 12,
+        "median": 0.0911,
+        "p95": 0.1059,
+        "maximum": 0.1059
+      },
+      "pass2_core_tail": {
+        "n": 12,
+        "median": 0.10295,
+        "p95": 0.1126,
+        "maximum": 0.1126
+      },
+      "pass2_core_seed": {
+        "n": 12,
+        "median": 0.011,
+        "p95": 0.0113,
+        "maximum": 0.0113
+      },
+      "pass2_core_leading": {
+        "n": 12,
+        "median": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0
+      },
+      "pass2_core_merge": {
+        "n": 12,
+        "median": 0.01185,
+        "p95": 0.0121,
+        "maximum": 0.0121
+      },
+      "pass2_core_insert": {
+        "n": 12,
+        "median": 0.00075,
+        "p95": 0.0008,
+        "maximum": 0.0008
+      },
+      "pass2_core_layer_rest": {
+        "n": 12,
+        "median": 0.18955,
+        "p95": 0.2277,
+        "maximum": 0.2277
+      },
+      "pass2_core_decode_rest": {
+        "n": 12,
+        "median": 0.0043,
+        "p95": 0.0046,
+        "maximum": 0.0046
+      },
+      "pass2_core_core_rest": {
+        "n": 12,
+        "median": 0.0027,
+        "p95": 0.0071,
+        "maximum": 0.0071
+      },
+      "delta_driver": {
+        "n": 12,
+        "median": -0.54935,
+        "p95": -0.0759,
+        "maximum": -0.0759
+      },
+      "control_query": {
+        "n": 12,
+        "median": 27.33365,
+        "p95": 27.5274,
+        "maximum": 27.5274
+      },
+      "delta_query": {
+        "n": 12,
+        "median": -0.54655,
+        "p95": -0.0733,
+        "maximum": -0.0733
+      },
+      "control_pass1_core": {
+        "n": 12,
+        "median": 5.6681,
+        "p95": 5.8651,
+        "maximum": 5.8651
+      },
+      "delta_pass1_core": {
+        "n": 12,
+        "median": -0.1102,
+        "p95": 0.261,
+        "maximum": 0.261
+      },
+      "control_pass2_core": {
+        "n": 12,
+        "median": 19.32945,
+        "p95": 19.6364,
+        "maximum": 19.6364
+      },
+      "delta_pass2_core": {
+        "n": 12,
+        "median": -0.32715,
+        "p95": 0.0135,
+        "maximum": 0.0135
+      }
+    },
+    "expand3": {
+      "setup": {
+        "n": 12,
+        "median": 0.0029,
+        "p95": 0.0036,
+        "maximum": 0.0036
+      },
+      "replay": {
+        "n": 12,
+        "median": 1.643,
+        "p95": 1.7235,
+        "maximum": 1.7235
+      },
+      "sqlite": {
+        "n": 12,
+        "median": 0.0002,
+        "p95": 0.0003,
+        "maximum": 0.0003
+      },
+      "merge": {
+        "n": 12,
+        "median": 0.13665,
+        "p95": 0.1781,
+        "maximum": 0.1781
+      },
+      "expansion": {
+        "n": 12,
+        "median": 82.0506,
+        "p95": 83.1043,
+        "maximum": 83.1043
+      },
+      "conversion": {
+        "n": 12,
+        "median": 0.0206,
+        "p95": 0.0213,
+        "maximum": 0.0213
+      },
+      "cleanup": {
+        "n": 12,
+        "median": 0.0023,
+        "p95": 0.0026,
+        "maximum": 0.0026
+      },
+      "query": {
+        "n": 12,
+        "median": 83.9038,
+        "p95": 84.9235,
+        "maximum": 84.9235
+      },
+      "driver": {
+        "n": 12,
+        "median": 84.02035,
+        "p95": 85.0456,
+        "maximum": 85.0456
+      },
+      "client": {
+        "n": 12,
+        "median": 0.01795,
+        "p95": 0.0271,
+        "maximum": 0.0271
+      },
+      "ingress": {
+        "n": 12,
+        "median": 0.0176,
+        "p95": 0.0233,
+        "maximum": 0.0233
+      },
+      "queue": {
+        "n": 12,
+        "median": 0.00815,
+        "p95": 0.0086,
+        "maximum": 0.0086
+      },
+      "worker": {
+        "n": 12,
+        "median": 83.9127,
+        "p95": 84.9325,
+        "maximum": 84.9325
+      },
+      "reply": {
+        "n": 12,
+        "median": 0.04125,
+        "p95": 0.0435,
+        "maximum": 0.0435
+      },
+      "egress": {
+        "n": 12,
+        "median": 0.0237,
+        "p95": 0.0257,
+        "maximum": 0.0257
+      },
+      "encode_query": {
+        "n": 12,
+        "median": 0.0097,
+        "p95": 0.0102,
+        "maximum": 0.0102
+      },
+      "encode_executor": {
+        "n": 12,
+        "median": 0.00825,
+        "p95": 0.0085,
+        "maximum": 0.0085
+      },
+      "encode_reply": {
+        "n": 12,
+        "median": 0.01485,
+        "p95": 0.0154,
+        "maximum": 0.0154
+      },
+      "encode_total": {
+        "n": 12,
+        "median": 0.0328,
+        "p95": 0.0335,
+        "maximum": 0.0335
+      },
+      "pass1_core": {
+        "n": 12,
+        "median": 5.5217,
+        "p95": 5.873,
+        "maximum": 5.873
+      },
+      "pass1_mixed": {
+        "n": 12,
+        "median": 0.1426,
+        "p95": 0.2334,
+        "maximum": 0.2334
+      },
+      "pass1_append": {
+        "n": 12,
+        "median": 0.0193,
+        "p95": 0.0218,
+        "maximum": 0.0218
+      },
+      "pass1_convert": {
+        "n": 12,
+        "median": 0.0028,
+        "p95": 0.0034,
+        "maximum": 0.0034
+      },
+      "pass2_core": {
+        "n": 12,
+        "median": 18.9818,
+        "p95": 19.4175,
+        "maximum": 19.4175
+      },
+      "pass2_mixed": {
+        "n": 12,
+        "median": 0.1606,
+        "p95": 0.1686,
+        "maximum": 0.1686
+      },
+      "pass2_append": {
+        "n": 12,
+        "median": 0.03115,
+        "p95": 0.0314,
+        "maximum": 0.0314
+      },
+      "pass2_convert": {
+        "n": 12,
+        "median": 0.0016,
+        "p95": 0.0018,
+        "maximum": 0.0018
+      },
+      "pass3_core": {
+        "n": 12,
+        "median": 56.8162,
+        "p95": 57.8361,
+        "maximum": 57.8361
+      },
+      "pass3_mixed": {
+        "n": 12,
+        "median": 0.18795,
+        "p95": 0.203,
+        "maximum": 0.203
+      },
+      "pass3_append": {
+        "n": 12,
+        "median": 0.0459,
+        "p95": 0.0532,
+        "maximum": 0.0532
+      },
+      "pass3_convert": {
+        "n": 12,
+        "median": 0.0025,
+        "p95": 0.0026,
+        "maximum": 0.0026
+      },
+      "core": {
+        "n": 12,
+        "median": 81.45505,
+        "p95": 82.518,
+        "maximum": 82.518
+      },
+      "repeated_core": {
+        "n": 12,
+        "median": 24.55695,
+        "p95": 25.037,
+        "maximum": 25.037
+      },
+      "new_core": {
+        "n": 12,
+        "median": 56.8162,
+        "p95": 57.8361,
+        "maximum": 57.8361
+      },
+      "mixed": {
+        "n": 12,
+        "median": 0.4931,
+        "p95": 0.5787,
+        "maximum": 0.5787
+      },
+      "append": {
+        "n": 12,
+        "median": 0.09645,
+        "p95": 0.103,
+        "maximum": 0.103
+      },
+      "repeated_passes": {
+        "n": 12,
+        "median": 24.9238,
+        "p95": 25.4872,
+        "maximum": 25.4872
+      },
+      "control_driver": {
+        "n": 12,
+        "median": 85.53725,
+        "p95": 86.962,
+        "maximum": 86.962
+      },
+      "pass1_core_decode": {
+        "n": 12,
+        "median": 5.48465,
+        "p95": 5.8098,
+        "maximum": 5.8098
+      },
+      "pass1_core_pre": {
+        "n": 12,
+        "median": 0.00585,
+        "p95": 0.0072,
+        "maximum": 0.0072
+      },
+      "pass1_core_search": {
+        "n": 12,
+        "median": 5.37835,
+        "p95": 5.6693,
+        "maximum": 5.6693
+      },
+      "pass1_core_build": {
+        "n": 12,
+        "median": 3.8523,
+        "p95": 4.0974,
+        "maximum": 4.0974
+      },
+      "pass1_core_sort": {
+        "n": 12,
+        "median": 1.419,
+        "p95": 1.5077,
+        "maximum": 1.5077
+      },
+      "pass1_core_take": {
+        "n": 12,
+        "median": 0.0487,
+        "p95": 0.0581,
+        "maximum": 0.0581
+      },
+      "pass1_core_tail": {
+        "n": 12,
+        "median": 0.098,
+        "p95": 0.1716,
+        "maximum": 0.1716
+      },
+      "pass1_core_seed": {
+        "n": 12,
+        "median": 0.0034,
+        "p95": 0.0035,
+        "maximum": 0.0035
+      },
+      "pass1_core_leading": {
+        "n": 12,
+        "median": 0.02095,
+        "p95": 0.0302,
+        "maximum": 0.0302
+      },
+      "pass1_core_merge": {
+        "n": 12,
+        "median": 0.00545,
+        "p95": 0.035,
+        "maximum": 0.035
+      },
+      "pass1_core_insert": {
+        "n": 12,
+        "median": 0.00055,
+        "p95": 0.0009,
+        "maximum": 0.0009
+      },
+      "pass1_core_layer_rest": {
+        "n": 12,
+        "median": 0.0429,
+        "p95": 0.044,
+        "maximum": 0.044
+      },
+      "pass1_core_decode_rest": {
+        "n": 12,
+        "median": 0.0028,
+        "p95": 0.0031,
+        "maximum": 0.0031
+      },
+      "pass1_core_core_rest": {
+        "n": 12,
+        "median": 0.00205,
+        "p95": 0.0031,
+        "maximum": 0.0031
+      },
+      "pass2_core_decode": {
+        "n": 12,
+        "median": 18.9555,
+        "p95": 19.3916,
+        "maximum": 19.3916
+      },
+      "pass2_core_pre": {
+        "n": 12,
+        "median": 0.00595,
+        "p95": 0.0128,
+        "maximum": 0.0128
+      },
+      "pass2_core_search": {
+        "n": 12,
+        "median": 18.8426,
+        "p95": 19.2735,
+        "maximum": 19.2735
+      },
+      "pass2_core_build": {
+        "n": 12,
+        "median": 12.92145,
+        "p95": 13.1855,
+        "maximum": 13.1855
+      },
+      "pass2_core_sort": {
+        "n": 12,
+        "median": 5.5931,
+        "p95": 5.8212,
+        "maximum": 5.8212
+      },
+      "pass2_core_take": {
+        "n": 12,
+        "median": 0.08915,
+        "p95": 0.103,
+        "maximum": 0.103
+      },
+      "pass2_core_tail": {
+        "n": 12,
+        "median": 0.1024,
+        "p95": 0.1051,
+        "maximum": 0.1051
+      },
+      "pass2_core_seed": {
+        "n": 12,
+        "median": 0.011,
+        "p95": 0.0111,
+        "maximum": 0.0111
+      },
+      "pass2_core_leading": {
+        "n": 12,
+        "median": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0
+      },
+      "pass2_core_merge": {
+        "n": 12,
+        "median": 0.0118,
+        "p95": 0.012,
+        "maximum": 0.012
+      },
+      "pass2_core_insert": {
+        "n": 12,
+        "median": 0.0008,
+        "p95": 0.0009,
+        "maximum": 0.0009
+      },
+      "pass2_core_layer_rest": {
+        "n": 12,
+        "median": 0.19395,
+        "p95": 0.2154,
+        "maximum": 0.2154
+      },
+      "pass2_core_decode_rest": {
+        "n": 12,
+        "median": 0.00435,
+        "p95": 0.0046,
+        "maximum": 0.0046
+      },
+      "pass2_core_core_rest": {
+        "n": 12,
+        "median": 0.0027,
+        "p95": 0.0028,
+        "maximum": 0.0028
+      },
+      "pass3_core_decode": {
+        "n": 12,
+        "median": 56.77515,
+        "p95": 57.7948,
+        "maximum": 57.7948
+      },
+      "pass3_core_pre": {
+        "n": 12,
+        "median": 0.0059,
+        "p95": 0.0061,
+        "maximum": 0.0061
+      },
+      "pass3_core_search": {
+        "n": 12,
+        "median": 56.6532,
+        "p95": 57.6698,
+        "maximum": 57.6698
+      },
+      "pass3_core_build": {
+        "n": 12,
+        "median": 36.9495,
+        "p95": 38.0383,
+        "maximum": 38.0383
+      },
+      "pass3_core_sort": {
+        "n": 12,
+        "median": 18.69845,
+        "p95": 19.1521,
+        "maximum": 19.1521
+      },
+      "pass3_core_take": {
+        "n": 12,
+        "median": 0.15125,
+        "p95": 0.1625,
+        "maximum": 0.1625
+      },
+      "pass3_core_tail": {
+        "n": 12,
+        "median": 0.11025,
+        "p95": 0.1345,
+        "maximum": 0.1345
+      },
+      "pass3_core_seed": {
+        "n": 12,
+        "median": 0.0156,
+        "p95": 0.0192,
+        "maximum": 0.0192
+      },
+      "pass3_core_leading": {
+        "n": 12,
+        "median": 0.0,
+        "p95": 0.0,
+        "maximum": 0.0
+      },
+      "pass3_core_merge": {
+        "n": 12,
+        "median": 0.02085,
+        "p95": 0.0259,
+        "maximum": 0.0259
+      },
+      "pass3_core_insert": {
+        "n": 12,
+        "median": 0.0009,
+        "p95": 0.0011,
+        "maximum": 0.0011
+      },
+      "pass3_core_layer_rest": {
+        "n": 12,
+        "median": 0.65365,
+        "p95": 0.7212,
+        "maximum": 0.7212
+      },
+      "pass3_core_decode_rest": {
+        "n": 12,
+        "median": 0.0072,
+        "p95": 0.0093,
+        "maximum": 0.0093
+      },
+      "pass3_core_core_rest": {
+        "n": 12,
+        "median": 0.0039,
+        "p95": 0.0048,
+        "maximum": 0.0048
+      },
+      "delta_driver": {
+        "n": 12,
+        "median": -1.3655,
+        "p95": -0.5748,
+        "maximum": -0.5748
+      },
+      "control_query": {
+        "n": 12,
+        "median": 85.4007,
+        "p95": 86.8462,
+        "maximum": 86.8462
+      },
+      "delta_query": {
+        "n": 12,
+        "median": -1.3393,
+        "p95": -0.5728,
+        "maximum": -0.5728
+      },
+      "control_pass1_core": {
+        "n": 12,
+        "median": 5.6306,
+        "p95": 5.9835,
+        "maximum": 5.9835
+      },
+      "delta_pass1_core": {
+        "n": 12,
+        "median": -0.1069,
+        "p95": 0.277,
+        "maximum": 0.277
+      },
+      "control_pass2_core": {
+        "n": 12,
+        "median": 19.20185,
+        "p95": 20.4974,
+        "maximum": 20.4974
+      },
+      "delta_pass2_core": {
+        "n": 12,
+        "median": -0.2805,
+        "p95": 0.405,
+        "maximum": 0.405
+      },
+      "control_pass3_core": {
+        "n": 12,
+        "median": 57.76815,
+        "p95": 58.648,
+        "maximum": 58.648
+      },
+      "delta_pass3_core": {
+        "n": 12,
+        "median": -0.7534,
+        "p95": -0.2602,
+        "maximum": -0.2602
+      }
+    }
+  },
+  "paired_ms": {
+    "initial": {
+      "control_driver": [
+        1.9047,
+        1.9389,
+        1.9986,
+        2.0054,
+        1.9493,
+        1.8908,
+        1.9592,
+        2.0275,
+        1.9454,
+        1.9401,
+        1.9303,
+        2.1573
+      ],
+      "driver": [
+        1.8711,
+        1.9495,
+        1.9063,
+        1.8426,
+        1.8561,
+        1.9559,
+        1.8746,
+        1.8954,
+        1.8654,
+        1.9962,
+        1.8936,
+        1.9299
+      ],
+      "control_query": [
+        1.8108,
+        1.8508,
+        1.8907,
+        1.8939,
+        1.8501,
+        1.8024,
+        1.8683,
+        1.937,
+        1.8465,
+        1.8464,
+        1.8373,
+        2.0674
+      ],
+      "query": [
+        1.7789,
+        1.8601,
+        1.7999,
+        1.7527,
+        1.7627,
+        1.8641,
+        1.7823,
+        1.8072,
+        1.7755,
+        1.9091,
+        1.7949,
+        1.8328
+      ]
+    },
+    "expand1": {
+      "control_driver": [
+        7.8164,
+        7.9363,
+        8.3138,
+        8.1445,
+        7.8498,
+        7.6318,
+        7.7733,
+        8.2005,
+        7.9286,
+        7.7185,
+        7.6751,
+        7.6931
+      ],
+      "driver": [
+        7.5042,
+        8.0075,
+        7.9745,
+        7.7573,
+        7.5549,
+        7.4735,
+        7.6546,
+        7.5166,
+        7.5157,
+        7.5267,
+        7.5966,
+        7.4967
+      ],
+      "control_query": [
+        7.7049,
+        7.8307,
+        8.1866,
+        8.0319,
+        7.7334,
+        7.5343,
+        7.6555,
+        8.0953,
+        7.8129,
+        7.6041,
+        7.5613,
+        7.5795
+      ],
+      "query": [
+        7.3946,
+        7.907,
+        7.8529,
+        7.646,
+        7.4485,
+        7.3573,
+        7.5489,
+        7.4099,
+        7.4111,
+        7.4258,
+        7.4793,
+        7.3844
+      ],
+      "control_pass1_core": [
+        5.5694,
+        5.6247,
+        6.2068,
+        6.0217,
+        5.7522,
+        5.6005,
+        5.6829,
+        6.0607,
+        5.6407,
+        5.6265,
+        5.6256,
+        5.6254
+      ],
+      "pass1_core": [
+        5.491,
+        5.7223,
+        5.8491,
+        5.7149,
+        5.5432,
+        5.4826,
+        5.6244,
+        5.4732,
+        5.4412,
+        5.5181,
+        5.5644,
+        5.4851
+      ]
+    },
+    "expand2": {
+      "control_driver": [
+        27.1656,
+        27.5225,
+        27.4804,
+        27.4606,
+        27.107,
+        27.2249,
+        27.4386,
+        27.6233,
+        27.4114,
+        27.4776,
+        27.576,
+        27.0858
+      ],
+      "driver": [
+        26.8309,
+        26.6554,
+        26.4837,
+        26.6339,
+        27.0311,
+        26.6396,
+        26.8167,
+        27.1234,
+        27.0201,
+        26.9642,
+        26.7681,
+        26.7638
+      ],
+      "control_query": [
+        27.0622,
+        27.4187,
+        27.365,
+        27.3384,
+        27.003,
+        27.1242,
+        27.3289,
+        27.5274,
+        27.3146,
+        27.3778,
+        27.4775,
+        26.9887
+      ],
+      "query": [
+        26.7209,
+        26.5584,
+        26.3853,
+        26.5379,
+        26.9297,
+        26.5411,
+        26.7243,
+        27.0277,
+        26.9174,
+        26.8678,
+        26.6728,
+        26.6714
+      ],
+      "control_pass1_core": [
+        5.5882,
+        5.5941,
+        5.7284,
+        5.5504,
+        5.5606,
+        5.65,
+        5.676,
+        5.7313,
+        5.7341,
+        5.8651,
+        5.6682,
+        5.668
+      ],
+      "pass1_core": [
+        5.6361,
+        5.5181,
+        5.4739,
+        5.4862,
+        5.8216,
+        5.5274,
+        5.5172,
+        5.5892,
+        5.6363,
+        5.4845,
+        5.7304,
+        5.505
+      ],
+      "control_pass2_core": [
+        19.293,
+        19.6364,
+        19.3659,
+        19.5859,
+        19.2175,
+        19.2263,
+        19.1448,
+        19.5024,
+        19.4175,
+        19.2403,
+        19.6056,
+        19.1865
+      ],
+      "pass2_core": [
+        18.7951,
+        18.779,
+        18.7763,
+        18.9508,
+        18.9235,
+        18.9387,
+        19.0678,
+        19.1421,
+        19.1539,
+        19.2538,
+        18.7638,
+        19.0491
+      ]
+    },
+    "expand3": {
+      "control_driver": [
+        85.7962,
+        85.1647,
+        86.962,
+        85.8555,
+        84.9629,
+        84.3473,
+        85.4828,
+        86.4949,
+        85.5917,
+        86.0868,
+        84.6474,
+        84.1511
+      ],
+      "driver": [
+        84.161,
+        84.2981,
+        85.0456,
+        84.6671,
+        84.3881,
+        83.4097,
+        83.9402,
+        84.1005,
+        82.7994,
+        83.3148,
+        83.6881,
+        83.4385
+      ],
+      "control_query": [
+        85.6677,
+        85.0244,
+        86.8462,
+        85.71,
+        84.8441,
+        84.2219,
+        85.3434,
+        86.3688,
+        85.458,
+        85.9556,
+        84.533,
+        84.035
+      ],
+      "query": [
+        84.0351,
+        84.1822,
+        84.9235,
+        84.5516,
+        84.2713,
+        83.2926,
+        83.8232,
+        83.9844,
+        82.6733,
+        83.1964,
+        83.564,
+        83.3204
+      ],
+      "control_pass1_core": [
+        5.6383,
+        5.596,
+        5.6229,
+        5.5991,
+        5.592,
+        5.7188,
+        5.5622,
+        5.8058,
+        5.7037,
+        5.6832,
+        5.9835,
+        5.5792
+      ],
+      "pass1_core": [
+        5.5586,
+        5.873,
+        5.5907,
+        5.5325,
+        5.6195,
+        5.447,
+        5.4987,
+        5.6717,
+        5.5109,
+        5.484,
+        5.4991,
+        5.4431
+      ],
+      "control_pass2_core": [
+        19.2933,
+        19.3556,
+        20.4974,
+        19.245,
+        19.0125,
+        18.9085,
+        19.3276,
+        20.1046,
+        19.0471,
+        19.1587,
+        19.1297,
+        19.1193
+      ],
+      "pass2_core": [
+        18.8625,
+        18.8274,
+        19.0912,
+        19.0513,
+        19.4175,
+        18.9123,
+        18.8664,
+        19.0522,
+        18.7104,
+        19.069,
+        19.0618,
+        18.895
+      ],
+      "control_pass3_core": [
+        58.2752,
+        57.5581,
+        58.0963,
+        58.2521,
+        57.6964,
+        57.0982,
+        57.8311,
+        57.7052,
+        58.1569,
+        58.648,
+        57.0126,
+        56.9343
+      ],
+      "pass3_core": [
+        57.1401,
+        57.0896,
+        57.8361,
+        57.5926,
+        56.7797,
+        56.5822,
+        56.9838,
+        56.8527,
+        55.9803,
+        56.2592,
+        56.5986,
+        56.5829
+      ]
+    }
+  }
+}

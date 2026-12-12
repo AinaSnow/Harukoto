@@ -1,4 +1,4 @@
-"""PERF-08b: split a synthetic three-round query across a real, private host pipe."""
+"""PERF-08b/d: split a synthetic three-round query across a real, private host pipe."""
 import argparse
 import hashlib
 import json
@@ -62,12 +62,45 @@ def split(client, trace, timing):
     return result
 
 
-def collect(client, host, mode):
+def core_stages(timing, sample, shapes):
+    """Only the fixed 15-letter fixture. A skipped search here is a broken probe."""
+    details = timing['core_detail']
+    require(len(details) == len(timing['passes_ns']), 'missing core detail')
+    for index, (detail, parent) in enumerate(zip(details, timing['passes_ns']), 1):
+        ns = detail['ns']
+        shape = {k: v for k, v in detail.items() if k != 'ns'}
+        require(all(type(x) is int and x >= 0 for x in (*shape.values(), *ns.values())), 'invalid core value')
+        require(shape['requested'] == shape['effective'] == 32 << (index-1) and shape['layers'] == 15 and
+                0 < shape['peak'] <= shape['paths'] <= shape['peak'] * shape['layers'] and
+                0 < shape['kept'] <= min(shape['paths'], shape['effective'] * shape['layers']) and
+                shape['prior'] + shape['added'] == shape['after'] and
+                (shape['prior'] == 24 if index == 1 else
+                 (not ns['leading'] and shape['prior'] == details[index-2]['after'] and
+                  shape['added'] <= shape['decoded'])) and (index != 3 or shape['after'] == 180),
+                'core expansion shape')
+        prefix = f'pass{index}'
+        require(shapes.setdefault(prefix, shape) == shape, 'different synthetic expansion')
+        # Residuals include instrumentation, loop and scope cleanup. None is a
+        # standalone destructor timer; compute before converting or aggregating.
+        stages = dict(ns)
+        stages['layer_rest'] = ns['search'] - sum(ns[k] for k in ('build', 'sort', 'take'))
+        stages['decode_rest'] = ns['decode'] - sum(ns[k] for k in ('pre', 'search', 'tail'))
+        stages['core_rest'] = parent[0] - sum(ns[k] for k in ('decode', 'seed', 'leading', 'merge', 'insert'))
+        require(min(stages.values()) >= 0 and ns['search'] and ns['decode'], 'core timing outside parent')
+        for name, value in stages.items():
+            sample[f'{prefix}_core_{name}'] = value/NS
+
+
+def collect(client, host, mode, control_host=None, shapes=None):
     size = (2 if mode == 'smoke' else 7) * 4  # includes one warmup per process
     require(len(client) == 2*size and len(host) == 1+2*size, 'incomplete trace')
     status = host[0]
     require(status['type'] == 'trace_status' and status['threads'] == 1 and
             status['records'] == size and status['dropped'] == 0, 'host trace loss')
+    if control_host is not None:
+        require(len(control_host) == len(host) and control_host[0]['engine'] != status['engine'] and
+                all(control_host[0][k] == status[k] for k in ('type', 'threads', 'records', 'dropped')),
+                'control trace mismatch')
     profiled, plain = client[:size], client[size:]
     if mode != 'ba':
         profiled, plain = plain, profiled
@@ -84,6 +117,18 @@ def collect(client, host, mode):
                                entry['start'] >= stream[i-1]['end'])), 'invalid sample order')
         sample = split(probe, trace, detail)
         sample['control_driver'] = (control['end']-control['start'])/NS
+        if shapes is not None:
+            core_stages(detail, sample, shapes)
+            sample['delta_driver'] = sample['driver'] - sample['control_driver']
+        if control_host is not None:
+            other, plain_detail = control_host[i+1], control_host[i+size+1]
+            require(other['type'] == 'trace' and other['engine'] == control_host[0]['engine'] and
+                    plain_detail['type'] == 'perf08' and 'core_detail' not in plain_detail,
+                    'unexpected control profile')
+            baseline = split(control, other, plain_detail)
+            for key in ['query', *(f'pass{n+1}_core' for n in range(control['page']))]:
+                sample['control_'+key] = baseline[key]
+                sample['delta_'+key] = sample[key] - baseline[key]
         if i >= 4:
             rows.append(sample)
     return rows
@@ -97,8 +142,12 @@ def stats(samples):
 
 
 def run(args):
+    control = getattr(args, 'core_control', None)
+    shapes = {} if control else None
+    control_exe = 'perf08_host' if control == 'host' else 'engine_host'
+    probe_exe = 'perf08d_host' if control else 'perf08_host'
     binaries = [args.bin.resolve() / f'harukoto_{name}.exe'
-                for name in ('perf08_benchmark', 'engine_host', 'perf08_host')]
+                for name in ('perf08_benchmark', control_exe, probe_exe)]
     hashes = {exe.name: hashlib.sha256(exe.read_bytes()).hexdigest() for exe in binaries}
     rows = []
     with tempfile.TemporaryDirectory(prefix='harukoto-perf08-') as tmp:
@@ -112,14 +161,31 @@ def run(args):
             hashes['theme'] = hashlib.sha256(snapshot.read_bytes()).hexdigest()
         for mode in (('smoke',) if args.smoke else ('ab', 'ba')):
             path = folder/f'{mode}.jsonl'
-            raw = subprocess.run([*binaries, base, themes if args.ff14 else '-', path, mode],
+            extra = [folder/f'control-{mode}.jsonl'] if control == 'host' else []
+            raw = subprocess.run([*binaries, base, themes if args.ff14 else '-', path, mode, *extra],
                                  stdout=subprocess.PIPE, check=True, timeout=120)
             rows.extend(collect([json.loads(line) for line in raw.stdout.splitlines()],
-                                [json.loads(line) for line in path.read_bytes().splitlines()], mode))
-    groups = {}
+                                [json.loads(line) for line in path.read_bytes().splitlines()], mode,
+                                [json.loads(line) for line in extra[0].read_bytes().splitlines()] if extra else None,
+                                shapes))
+    groups, paired = {}, {}
     for i, name in enumerate(('initial', 'expand1', 'expand2', 'expand3')):
         samples = rows[i::4]
         groups[name] = {key: stats([sample[key] for sample in samples]) for key in samples[0]}
+        if control:
+            # Preserve paired measurements in acquisition order, excluding warmup.
+            # Each vector uses the same index: six forward, then six reversed.
+            paired[name] = {}
+            for key in samples[0]:
+                if key.startswith('control_'):
+                    other = key[len('control_'):]
+                    for side in (key, other):
+                        paired[name][side] = [round(sample[side], 6) for sample in samples]
+    if control:
+        order = 'BC' if control == 'host' else 'AC'
+        return dict(format=2, mode='direct-pipe', ff14=args.ff14, order=order if args.smoke else order+order[::-1],
+                    control=control_exe, probe=probe_exe, delta='probe minus paired control', core_counts=shapes,
+                    hashes=hashes, page_parity=True, units='ms', groups=groups, paired_ms=paired)
     return dict(format=1, mode='direct-pipe', ff14=args.ff14, order='AB' if args.smoke else 'ABBA',
                 hashes=hashes, page_parity=True, units='ms', groups=groups)
 
@@ -131,6 +197,8 @@ if __name__ == '__main__':
     parser.add_argument('--output', type=Path)
     parser.add_argument('--ff14', action='store_true')
     parser.add_argument('--smoke', action='store_true')
+    parser.add_argument('--core-control', choices=['plain', 'host'],
+                        help='Measure PERF-08d against a plain host or a PERF-08b host')
     options = parser.parse_args()
     report = run(options)
     if options.output:

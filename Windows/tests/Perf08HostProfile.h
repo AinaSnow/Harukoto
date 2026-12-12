@@ -56,7 +56,25 @@ public:
                 if (j) out << ',';
                 out << '[' << p.core << ',' << p.mixed << ',' << p.append << ',' << p.convert << ']';
             }
-            out << "]}\n";
+            out << ']';
+#ifdef HARUKOTO_PERF08_CORE
+            out << ",\"core_detail\":[";
+            for (size_t j = 0; j < t.passCount; ++j) {
+                const auto &d = t.details[j];
+                if (!d.complete) throw std::runtime_error("incomplete core expansion");
+                if (j) out << ',';
+                out << "{\"requested\":" << d.requested << ",\"effective\":" << d.effective
+                    << ",\"layers\":" << d.layers << ",\"paths\":" << d.paths << ",\"peak\":" << d.peak
+                    << ",\"kept\":" << d.kept << ",\"prior\":" << d.prior << ",\"decoded\":" << d.decoded
+                    << ",\"added\":" << d.added << ",\"after\":" << d.after
+                    << ",\"ns\":{\"decode\":" << d.decode << ",\"pre\":" << d.pre << ",\"search\":" << d.search
+                    << ",\"build\":" << d.build << ",\"sort\":" << d.sort << ",\"take\":" << d.take
+                    << ",\"tail\":" << d.tail << ",\"seed\":" << d.seed << ",\"leading\":" << d.leading
+                    << ",\"merge\":" << d.merge << ",\"insert\":" << d.insert << "}}";
+            }
+            out << ']';
+#endif
+            out << "}\n";
         }
     }
 };
