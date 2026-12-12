@@ -213,3 +213,9 @@ alpha.35 在 alpha.34 基础上重做候选窗：提供“晴空 Fluent”（跟
 alpha.36 在 alpha.35 基础上新增候选窗渲染器热换代（RENDERER_HANDOFF RH-1～RH-5），候选窗外观与 alpha.35 相同。安装器在 `HKLM\SOFTWARE\Harukoto\RendererReleases` 记录受信任的渲染器路径、SHA-256 与载荷版本范围（卸载时清除）；接入层在空组字边界后台校验批准记录并切换至新版桌面渲染器，或在沙箱等每进程场景预启动新版并在空边界平滑退场旧进程，失败或版本不兼容时自动冷却并回退至自带目录渲染器与原生兜底窗。默认开启（`HKCU\Software\Meowpuut\Input` DWORD `rendererHandoff = 0` 仅作排障关闭开关，不能指定路径），`Diagnose.cmd` 新增 `Renderer` 行区分 DLL 版本与渲染器版本序号。**过渡期说明**：首次安装含本功能的版本后，此前已打开的应用仍需再重开一次以加载新版 DLL；从那以后，仅改候选窗界面样式的更新无需重开应用。实机验收见 [Windows 验收记录](../docs/WINDOWS_VALIDATION.md)，设计见 [RENDERER_HANDOFF.md](../docs/RENDERER_HANDOFF.md)。
 
 alpha.37 在 alpha.36 基础上新增检查更新（UPD-01）：“晴词候选窗设置”最下方可手动检查更新，另有“每天自动检查一次”开关（默认关闭，安装器首次安装时询问一次）。检查只向 GitHub 请求晴词的发布信息，不发送输入内容、个人词库或设备标识；有新版时显示版本号与更新说明并打开发布页，晴词不自动下载或安装。自动检查在登录 Windows 时进行，每天最多一次。本版也是候选窗渲染器热换代 RH-6 的 N+1 版：从 alpha.36 升级时，已打开的应用应在下一段输入前换上新版渲染器（候选窗外观不变，可在 `Diagnose.cmd` 的 `Renderer` 行确认）。真实应用中的效果待实机。
+
+## 游戏中的 Shift（开发版，待实机）
+
+如果在 Apex 等游戏中使用 Shift 操作时中英文状态发生变化，可在晴词设置里将“单按 Shift 切换中英文”设为“关闭”并保存，改用任务栏中英按钮。此选项对所有应用生效，测试完可恢复原设置。它只影响单按切换，无法保证解决游戏按键失效。
+
+alpha.37 之后的开发版增加了组合键保护。按住移动键再按 Shift，或按住 Shift 时切换焦点，都不应在松开时切换语言。实机验收见[Windows 清单](../docs/WINDOWS_VALIDATION.md#perf-02a)。

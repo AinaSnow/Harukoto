@@ -106,11 +106,20 @@ public:
             auto bytes = file.read(i == 1);
             if ((i == 1 ? bytes : sha256(bytes)) != members.at(files[i]).at("sha256").text())
                 throw std::runtime_error(std::string("base file hash mismatch: ") + files[i]);
+#ifdef HARUKOTO_PERF03
+            if (i == 1) perf03::mark(perf03::databaseFile);
+#endif
             if (i == 0) {
                 const std::string magic = "MEOWPUUT-PINYIN-2\n";
+#ifdef HARUKOTO_PERF03
+                perf03::mark(perf03::pinyinFile);
+#endif
                 if (bytes.compare(0, magic.size(), magic) != 0) throw std::runtime_error("unsupported pinyin header");
                 result->lexicon.reset(mpn_lexicon_create(bytes.data(), bytes.size()));
                 if (!result->lexicon) throw std::runtime_error("invalid native pinyin dictionary");
+#ifdef HARUKOTO_PERF03
+                perf03::mark(perf03::statistics);
+#endif
             } else if (i == 2) result->words_ = japanese(bytes);
             else if (i == 3 && !result->conjugations_.load(bytes)) throw std::runtime_error("invalid conjugation dictionary");
         }
@@ -118,12 +127,21 @@ public:
         // Sidecars can otherwise change what SQLite sees without changing the
         // main file's manifest hash. Never perform journal recovery here.
         const auto database = folder / files[1];
+#ifdef HARUKOTO_PERF03
+        perf03::mark(perf03::japanese);
+#endif
         result->databasePath_ = std::filesystem::absolute(database);
         for (const auto *suffix : {"-wal", "-shm", "-journal"})
             if (std::filesystem::exists(std::filesystem::path(database.native() + std::filesystem::path(suffix).native())))
                 throw std::runtime_error("SQLite sidecar in base snapshot");
         result->evidence_.open(database);
+#ifdef HARUKOTO_PERF03
+        perf03::mark(perf03::sqliteOpen);
+#endif
         if (!result->evidence_.integrityCheck()) throw std::runtime_error("base SQLite schema or integrity check failed");
+#ifdef HARUKOTO_PERF03
+        perf03::mark(perf03::integrity);
+#endif
         appendConjugationWords(result->conjugations_, result->words_);
         std::stable_sort(result->words_.begin(), result->words_.end(), [](const auto &a, const auto &b) { return a.weight > b.weight; });
         return result;

@@ -457,6 +457,7 @@ public:
     }
 
     HRESULT STDMETHODCALLTYPE Deactivate() override {
+        shiftTap.other();
         // While the thread manager is still known: the host's UI element ends.
         endCandidateElement();
         endComposition();
@@ -552,6 +553,7 @@ public:
         return S_OK;
     }
     HRESULT STDMETHODCALLTYPE OnPopContext(ITfContext *context) override {
+        shiftTap.other();
         // A composition in a removed context ends with it; no edit session.
         if (composition && compositionContext == context) releaseComposition();
         if (context == activeContext) {
@@ -980,19 +982,30 @@ private:
         }
         return state;
     }
-    static bool otherModifiers() {
-        return GetKeyState(VK_CONTROL) < 0 || GetKeyState(VK_MENU) < 0 || GetKeyState(VK_LWIN) < 0 || GetKeyState(VK_RWIN) < 0;
+    // A movement key may already be held when Shift goes down. TSF need
+    // not send another down for it before Shift is released. Consult only
+    // this thread's keyboard state, and only at Shift boundaries.
+    static bool otherKeyHeld(bool right) {
+        BYTE state[256]{};
+        if (!GetKeyboardState(state)) return true;
+        for (int vk = VK_BACK; vk < 256; ++vk) {
+            if (vk == VK_SHIFT || vk == (right ? VK_RSHIFT : VK_LSHIFT)) continue;
+            if (state[vk] & 0x80) return true;
+        }
+        return false;
     }
     void trackKeyDown(WPARAM key, LPARAM flags) {
-        if (key == VK_SHIFT)
-            shiftTap.down(rightShiftKey(flags), (static_cast<ULONG_PTR>(flags) & (ULONG_PTR(1) << 30)) != 0,
-                otherModifiers(), mouseState(), GetTickCount64());
-        else shiftTap.other();
+        if (key != VK_SHIFT) { shiftTap.other(); return; }
+        const bool right = rightShiftKey(flags);
+        if (otherKeyHeld(right)) { shiftTap.other(); return; }
+        shiftTap.down(right, (static_cast<ULONG_PTR>(flags) & (ULONG_PTR(1) << 30)) != 0,
+            false, mouseState(), GetTickCount64());
     }
     void trackKeyUp(WPARAM key, LPARAM flags) {
-        if (key != VK_SHIFT) return;
+        if (key != VK_SHIFT || !shiftTap.armed) return;
+        const bool right = rightShiftKey(flags);
         const unsigned int mouse = mouseState();
-        if (shiftTap.up(rightShiftKey(flags), otherModifiers() || (mouse & mousePressed), mouse, GetTickCount64(),
+        if (shiftTap.up(right, otherKeyHeld(right) || (mouse & mousePressed), mouse, GetTickCount64(),
                         readShiftToggle(preferenceRoot)) && session) {
             try { setMode(!chineseMode); } catch (...) {}
         }
@@ -1169,6 +1182,8 @@ private:
     bool fullWidthOn() const { return fullWidth && readFullWidthHotkey(preferenceRoot); }
 
     bool accepts(ITfContext *context, WPARAM key) const {
+        // Always pass the modifier itself through, without querying the host.
+        if (key == VK_SHIFT || key == VK_LSHIFT || key == VK_RSHIFT) return false;
         const auto code = static_cast<unsigned int>(key);
         // In English mode Ctrl+. is the host's (CN-07 batch 2).
         const bool shortcut = scriptShortcut(key) || (chineseMode && punctuationToggle(key)) || fullWidthToggle(key);
@@ -1500,6 +1515,7 @@ private:
     }
 
     void cancelForFocusChange() {
+        shiftTap.other();
         // Already-selected text still belongs to its original TSF context.
         // Suspend its delivery queue; cancel only the unselected reading.
         suspendDeliveries();
@@ -1705,6 +1721,9 @@ private:
             return true;
         case tsf_engine::Client::Collect::Ready: break;
         }
+#ifdef HARUKOTO_PERF02
+        if (probeCollected) probeCollected();
+#endif
         if (fetched.behind) { engineClient.behind(engineSent, now); refreshCandidates(); return true; }
         // Step 6d: in full-lexicon mode verify identity matches local data; in
         // step 7d thin-client mode the engine's own identity is authoritative.
@@ -1822,7 +1841,13 @@ private:
                 size_t pagesFetched = 0;
                 while (engineMorePages && engineFetchedMaxRound < engineExpansionRound && pagesFetched < tsf_engine::Driver::MaxPages) {
                     ++pagesFetched;
+#ifdef HARUKOTO_PERF02
+                    if (probeFetch) probeFetch(true);
+#endif
                     auto more = engineClient.fetchMore(input, simplified, engineSent, GetTickCount64());
+#ifdef HARUKOTO_PERF02
+                    if (probeFetch) probeFetch(false);
+#endif
                     if (!more || more->behind) {
                         engineMorePages = false;
                         break;
@@ -2190,7 +2215,15 @@ private:
         rendererHandoff.onBoundary(now, rendererBoundary(), rendererHandoffEnabled());
     }
 
+#ifdef HARUKOTO_PERF02
+    std::function<void()> probeCollected;
+    std::function<void(bool)> probeFetch;
+    std::function<void(const std::wstring &)> probePopup;
+#endif
     bool sendGlass(const std::wstring &text) {
+#ifdef HARUKOTO_PERF02
+        if (probePopup) { if (!text.empty()) probePopup(text); return true; }
+#endif
         if (text.size() >= 4096) return false;
         if (text.empty() && !rendererReady) return false;
         ensureRendererInitialized();
@@ -2219,6 +2252,9 @@ private:
     }
 
     POINT candidateAnchor() const {
+#ifdef HARUKOTO_PERF02
+        if (probePopup) return {64, 64};
+#endif
         if (activeContext) {
             auto *edit = new (std::nothrow) EditSession(activeContext, {});
             if (edit) {

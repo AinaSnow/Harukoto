@@ -23,9 +23,11 @@
 //                     any integrity level; cold Explorer start is skipped).
 //
 // Never touches HKLM, Program Files, or any installed engine.
+#define HARUKOTO_PERF02
 #include "../TextService.cpp"
 #include "../EngineProcess.h"
 #include "../EngineResident.h"
+#include "Perf03Clock.h"
 #include <psapi.h>
 #include <atomic>
 #include <cmath>
@@ -231,6 +233,8 @@ struct WorkerSummary {
 // Declared as `friend struct EngineTsfTest;` inside Service (Windows/TextService.cpp),
 // allowing direct benchmark access without modifying production TextService.cpp.
 struct EngineTsfTest {
+    static void tracePopup(const std::filesystem::path &base, engine::EngineRegistration::Endpoint &endpoint,
+                           HWND receiver, DWORD pid, const std::filesystem::path &output);
     static std::unique_ptr<Service> makeInproc(const std::filesystem::path &base,
                                                const std::filesystem::path &themes,
                                                const std::filesystem::path &personal,
@@ -428,6 +432,10 @@ struct EngineTsfTest {
 
         uint64_t digest = 0;
         const bool engineMode = (kind != L"inproc");
+        FILETIME wall{};
+        const bool profile = mode == L"perf03";
+        double connected = 0;
+        if (profile) GetSystemTimePreciseAsFileTime(&wall);
         const double tFirst0 = nowMs();
         require(mpn_key(s->session, 'n') != 0, "startup first key");
         s->refreshCandidates(engineMode);
@@ -435,6 +443,9 @@ struct EngineTsfTest {
             const auto deadline = GetTickCount64() + 60000;
             while ((s->engineDeferred || s->engineClient.pending()) && GetTickCount64() < deadline) {
                 WaitForSingleObject(ready.get(), 100);
+                if (profile && !connected && s->engineClient.link() &&
+                        s->engineClient.link()->state() == tsf_engine::Link::State::Ready)
+                    connected = nowMs();
                 s->onEngineReply();
             }
             require(!s->engineDeferred && !s->engineClient.pending(), "startup first key engine reply");
@@ -464,7 +475,31 @@ struct EngineTsfTest {
             << ",\"digest\":" << digest
             << ",\"mem_init\":" << memJson(memAfterInit)
             << ",\"mem_first\":" << memJson(memAfterFirst)
-            << ",\"mem_steady\":" << memJson(memAfterSteady) << "}\n";
+            << ",\"mem_steady\":" << memJson(memAfterSteady);
+        if (profile) {
+            const auto status = rs::inspect(rs::Store::under(storeSubkey), target);
+            auto fileTime = [](FILETIME t) { return (int64_t(t.dwHighDateTime) << 32) | t.dwLowDateTime; };
+            auto creation = [&](DWORD pid) {
+                ep::Handle process(OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid));
+                FILETIME created{}, exited{}, kernel{}, user{};
+                require(process && GetProcessTimes(process.get(), &created, &exited, &kernel, &user), "creation time");
+                return (fileTime(created) - fileTime(wall)) / 10000.0;
+            };
+            require(connected && !s->engineClient.stats.memoryBehind, "startup link readiness");
+            perf03::Clock trace(status.hostPid, false);
+            LARGE_INTEGER hz{};
+            QueryPerformanceFrequency(&hz);
+            out << ",\"owner_ms\":" << creation(status.ownerPid) << ",\"host_ms\":" << creation(status.hostPid)
+                << ",\"connected_ms\":" << connected - tFirst0 << ",\"stages_ms\":[";
+            for (int i = 0; i < perf03::count; ++i) {
+                const bool skipped = themes.empty() && i >= perf03::themeFile && i <= perf03::themeUnicode;
+                const auto stamp = trace.ticks[skipped ? perf03::personal : i];
+                require(stamp != 0, "missing host stage");
+                out << (i ? "," : "") << stamp * 1000.0 / hz.QuadPart - tFirst0;
+            }
+            out << "]";
+        }
+        out << "}\n";
         s->engineClient.close();
         return 0;
     }
@@ -891,6 +926,8 @@ struct Env {
 
 Env *gEnv = nullptr;
 
+#include "Perf02Trace.h"
+
 struct ChildProcess {
     ep::Handle process, job;
     std::vector<ep::Handle> inheritedCopies;
@@ -1022,13 +1059,13 @@ MemoryInfo engineHostMemory(const Env &e) {
 }
 
 // Section 1: startup (inproc, engine-cold, engine-warm).
-void runStartupSection(Env &e, int coldRuns, int warmRuns) {
+void runStartupSection(Env &e, int coldRuns, int warmRuns, bool profile = false) {
     auto runOne = [&](const std::wstring &kind, int runIdx) {
         const auto outFile = e.root / (L"startup-" + kind + L"-" + std::to_wstring(runIdx) + L".json");
         if (kind == L"engine-cold") e.stopResidentOwner();
 
         std::vector<std::wstring> args{
-            selfExe().wstring(), L"--worker-startup", kind, e.residentMode ? L"resident" : L"direct",
+            selfExe().wstring(), L"--worker-startup", kind, profile ? L"perf03" : e.residentMode ? L"resident" : L"direct",
             e.base.wstring(), pathOrDash(e.themes), pathOrDash(e.personal), pathOrDash(e.memoryFile),
             L"-", L"-", e.residentMode ? e.testKey : L"-", outFile.wstring()
         };
@@ -1069,6 +1106,7 @@ void runStartupSection(Env &e, int coldRuns, int warmRuns) {
     for (int i = 0; i < warmRuns; ++i) runOne(L"inproc", i);
     if (e.residentMode) {
         for (int i = 0; i < coldRuns; ++i) runOne(L"engine-cold", i);
+        if (!warmRuns) return;
         // Ensure resident engine is up for warm runs.
         auto ensured = rs::ensure(e.snapshot(), e.ensureOptions(e.personal, e.memoryFile));
         require(ensured.attach.outcome.result == hf::Result::Admitted, "warm resident ensure");
@@ -1388,6 +1426,20 @@ int wmain(int argc, wchar_t **argv) {
     try {
         if (argc >= 2) {
             const std::wstring flag = argv[1];
+            if (flag == L"--perf02") {
+                require(argc == 8, "perf02 args");
+                Env env;
+                env.residentMode = false;
+                env.hostExe = argv[2];
+                env.base = argv[3];
+                if (std::wstring(argv[4]) != L"-") env.themes = argv[4];
+                env.startDirectHost({}, {});
+                auto endpoint = env.allocateDirect();
+                EngineTsfTest::tracePopup(env.base, endpoint, reinterpret_cast<HWND>(std::stoull(argv[5])),
+                                          std::stoul(argv[6]), argv[7]);
+                env.stopDirectHost();
+                return 0;
+            }
             if (flag == L"--worker-startup") return EngineTsfTest::workerStartup(argc, argv);
             if (flag == L"--worker-keys") return EngineTsfTest::workerKeys(argc, argv);
             if (flag == L"--worker-standby") return EngineTsfTest::workerStandby(argc, argv);
@@ -1396,9 +1448,11 @@ int wmain(int argc, wchar_t **argv) {
         }
         // Master:
         // <mode:resident|direct> <owner_or_host.exe> <base> <themes|-> <personal|-> <memory|-> <corpus> <counts_csv> <standby> <cold_runs> <warm_runs> <large_dir|->
-        require(argc == 13, "usage: <mode> <owner_or_host> <base> <themes|-> <personal|-> <memory|-> <corpus> <counts> <standby> <cold> <warm> <large_dir|->");
+        const bool startupOnly = argc == 8 && (std::wstring(argv[1]) == L"--perf03" || std::wstring(argv[1]) == L"--perf03-control");
+        require(startupOnly || argc == 13, "usage: <mode> <owner_or_host> <base> <themes|-> <personal|-> <memory|-> <corpus> <counts> <standby> <cold> <warm> <large_dir|->");
         Env e;
-        const std::wstring mode = argv[1];
+        const bool profile = startupOnly && std::wstring(argv[1]) == L"--perf03";
+        const std::wstring mode = startupOnly ? L"resident" : argv[1];
         require(mode == L"resident" || mode == L"direct", "invalid mode");
         e.residentMode = (mode == L"resident");
         const std::filesystem::path program = argv[2];
@@ -1406,14 +1460,6 @@ int wmain(int argc, wchar_t **argv) {
         e.themes = std::wstring(argv[4]) == L"-" ? std::filesystem::path() : std::filesystem::path(argv[4]);
         e.personal = std::wstring(argv[5]) == L"-" ? std::filesystem::path() : std::filesystem::path(argv[5]);
         e.memoryFile = std::wstring(argv[6]) == L"-" ? std::filesystem::path() : std::filesystem::path(argv[6]);
-        const std::filesystem::path corpusPath = argv[7];
-        const auto counts = parseInts(argv[8]);
-        const int standbyCount = std::stoi(argv[9]);
-        const int coldRuns = std::stoi(argv[10]);
-        const int warmRuns = std::stoi(argv[11]);
-        const std::filesystem::path largeDir = std::wstring(argv[12]) == L"-" ? std::filesystem::path() : std::filesystem::path(argv[12]);
-        require(!counts.empty(), "counts empty");
-
         const auto unique = std::to_wstring(GetCurrentProcessId()) + L"-" + std::to_wstring(GetTickCount64());
         e.root = std::filesystem::temp_directory_path() / (L"harukoto-cn02-" + unique);
         e.version = e.root / (L"cn02-" + std::to_wstring(GetCurrentProcessId()));
@@ -1427,7 +1473,7 @@ int wmain(int argc, wchar_t **argv) {
             e.ownerExe = e.version / L"harukoto_engine_owner.exe";
             e.hostExe = e.version / L"harukoto_engine_host.exe";
             std::filesystem::copy_file(program, e.ownerExe, std::filesystem::copy_options::overwrite_existing);
-            std::filesystem::copy_file(program.parent_path() / L"harukoto_engine_host.exe", e.hostExe, std::filesystem::copy_options::overwrite_existing);
+            std::filesystem::copy_file(program.parent_path() / (profile ? L"harukoto_perf03_host.exe" : L"harukoto_engine_host.exe"), e.hostExe, std::filesystem::copy_options::overwrite_existing);
             e.testKey = L"Software\\HarukotoTest-cn02-" + unique;
             e.releaseKey = e.testKey + L"\\EngineReleases";
             e.scope = L"cn02-" + unique;
@@ -1436,6 +1482,20 @@ int wmain(int argc, wchar_t **argv) {
         } else {
             e.hostExe = program;
         }
+
+        if (startupOnly) {
+            const auto runs = std::stoi(argv[7]);
+            require(runs > 0 && runs <= 50, "perf03 sample count");
+            runStartupSection(e, runs, 0, profile);
+            return 0;
+        }
+        const std::filesystem::path corpusPath = argv[7];
+        const auto counts = parseInts(argv[8]);
+        const int standbyCount = std::stoi(argv[9]);
+        const int coldRuns = std::stoi(argv[10]);
+        const int warmRuns = std::stoi(argv[11]);
+        const std::filesystem::path largeDir = std::wstring(argv[12]) == L"-" ? std::filesystem::path() : std::filesystem::path(argv[12]);
+        require(!counts.empty(), "counts empty");
 
         const auto corpus = Corpus::load(corpusPath);
         size_t totalKeys = 0;

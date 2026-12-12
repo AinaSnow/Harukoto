@@ -886,6 +886,19 @@ struct ServiceFocusTest {
             const Result passed{false, L""};
             hold({});
             assert(press(VK_OEM_COMMA) == Result(true, L"，") && service.chineseMode);
+            // A movement key can predate Shift, with no further down event.
+            // Releasing W first must not turn the chord into a Shift tap.
+            hold({'W', VK_SHIFT, VK_LSHIFT});
+            BOOL eaten = TRUE;
+            assert(service.OnTestKeyDown(&context, VK_SHIFT, left | 1, &eaten) == S_OK && !eaten);
+            assert(service.OnKeyDown(&context, VK_SHIFT, left | 1, &eaten) == S_OK && !eaten);
+            shiftUp();
+            assert(service.chineseMode);
+            shiftDown();
+            service.OnKillThreadFocus();
+            service.OnSetThreadFocus();
+            shiftUp();
+            assert(service.chineseMode);
             // Left and right taps toggle.
             tap(left); assert(!service.chineseMode);
             for (WPARAM key : {WPARAM('A'), WPARAM('1'), WPARAM(VK_SPACE), WPARAM(VK_OEM_COMMA), WPARAM(VK_OEM_2), WPARAM(VK_OEM_7), WPARAM(VK_RETURN)})
@@ -1724,6 +1737,18 @@ struct ServiceFocusTest {
             assert(!service.openRule.changes);
             manager.openClose.host(false);
             assert(!service.chineseMode && service.openRule.hostClosed && service.openRule.preferred);
+            // Gameplay: the host closed chat. W then Shift must not reopen
+            // the IME, even if TSF never saw W go down.
+            {
+                const auto before = manager.openClose.writes;
+                hold({'W', VK_SHIFT, VK_LSHIFT});
+                BOOL taken = TRUE;
+                assert(service.OnTestKeyDown(&context, VK_SHIFT, 0x2a0001, &taken) == S_OK && !taken);
+                hold({'W'});
+                assert(service.OnTestKeyUp(&context, VK_SHIFT, 0x2a0001, &taken) == S_OK && !taken);
+                assert(!service.chineseMode && service.openRule.hostClosed && manager.openClose.writes == before);
+                hold({});
+            }
             assert(press('A') == passed && press(VK_OEM_COMMA) == passed);
             manager.openClose.host(true); // the chat box again: Chinese again
             assert(service.chineseMode && !service.openRule.hostClosed && press(VK_OEM_COMMA) == Result(true, L"，"));

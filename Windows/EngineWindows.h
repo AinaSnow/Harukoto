@@ -79,9 +79,15 @@ public:
         auto result = std::shared_ptr<WindowsDictionary>(new WindowsDictionary);
         if (reuseMemory) result->memory_ = std::move(reuseMemory);
         else if (!memory.empty()) result->memory_ = std::make_shared<MemoryMirror>(memory);
+#ifdef HARUKOTO_PERF03
+        perf03::mark(perf03::mirror);
+#endif
         result->base_ = reuseBase ? std::move(reuseBase)
             : std::shared_ptr<const base_dictionary::Snapshot>(base_dictionary::Snapshot::load(folder));
         result->words_ = result->base_->words();
+#ifdef HARUKOTO_PERF03
+        perf03::mark(perf03::base);
+#endif
         std::string themeGeneration, personalHash;
         if (!personal.empty()) {
             auto source = readPersonalDictionary(personal, true, {});
@@ -89,15 +95,27 @@ public:
             personalHash = personalIdentity(source->present, source->bytes);
             result->words_.insert(result->words_.end(), source->words.begin(), source->words.end());
         }
+#ifdef HARUKOTO_PERF03
+        perf03::mark(perf03::personal);
+#endif
         if (!themes.empty()) {
             auto source = readJapanesePackageSnapshot(themes);
             if (!source) throw std::runtime_error("invalid theme snapshot");
             themeGeneration = source->generation;
             result->words_.insert(result->words_.end(), source->words.begin(), source->words.end());
         }
+#ifdef HARUKOTO_PERF03
+        perf03::mark(perf03::theme);
+#endif
         std::stable_sort(result->words_.begin(), result->words_.end(), [](const auto &a, const auto &b) { return a.weight > b.weight; });
+#ifdef HARUKOTO_PERF03
+        perf03::mark(perf03::sort);
+#endif
         for (size_t i = 0; i < result->words_.size(); ++i)
             result->readings_[result->words_[i].reading].push_back(i);
+#ifdef HARUKOTO_PERF03
+        perf03::mark(perf03::readings);
+#endif
         base_dictionary::Sha256 digest;
         auto field = [&](const std::string &value) {
             const auto length = std::to_string(value.size()) + ":";
@@ -113,6 +131,9 @@ public:
         }
         result->generation_ = digest.finish();
         result->identity_ = dataIdentity(result->base_->generation(), themeGeneration, personalHash);
+#ifdef HARUKOTO_PERF03
+        perf03::mark(perf03::digest);
+#endif
         return result;
     }
     // Profiling is opt-in; normal queries do not read a clock for these phases.
@@ -180,6 +201,9 @@ private:
             mark(&QueryTimings::conversion_ms);
             return result;
         }
+#ifdef HARUKOTO_PERF03
+        perf03::mark(perf03::query);
+#endif
         auto session = base_->session(work.key.simplified);
         // Step 6c: a Query carries the client's own segment context and
         // partial-selection state; a plain key uses the server session's.
@@ -205,13 +229,22 @@ private:
             if (personal) mpn_set_personal(session.get(), personal.get());
         }
         mark(&QueryTimings::setup_ms);
+#ifdef HARUKOTO_PERF03
+        perf03::mark(perf03::learning);
+#endif
         if (!mpn_set_input(session.get(), work.input.c_str()) || *mpn_committed(session.get()))
             throw std::invalid_argument("core rejected input or produced implicit commit");
         if (work.input != mpn_input(session.get())) throw std::runtime_error("core input mismatch");
         mark(&QueryTimings::replay_ms);
+#ifdef HARUKOTO_PERF03
+        perf03::mark(perf03::replay);
+#endif
         auto evidence = acquireEvidence(); // Borrow a pooled read-only connection on this thread.
         if (!evidence.value || !evidence.value->ready()) throw std::runtime_error("snapshot SQLite unavailable");
         mark(&QueryTimings::sqlite_open_ms);
+#ifdef HARUKOTO_PERF03
+        perf03::mark(perf03::evidence);
+#endif
         auto lookup = [&](const std::string &reading) { return evidence.value->dictionary(reading, work.key.simplified); };
         const auto relevant = queryWords(work, locked);
         auto choices = windowsCandidates(session.get(), relevant, lookup, locked);
@@ -312,6 +345,9 @@ private:
         }
         encodePayload(page); // Reject bad text/ranges and budget violations atomically.
         mark(&QueryTimings::conversion_ms);
+#ifdef HARUKOTO_PERF03
+        perf03::mark(perf03::answer);
+#endif
         return page;
     }
 };

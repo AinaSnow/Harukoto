@@ -1,0 +1,14 @@
+{
+  "sha256": {
+    ".build/windows/msvc/Release/harukoto_engine_cn02_benchmark.exe": "86908f102654a068b545516c268d688fbde205cfb764dcdd05ebb08e33183355",
+    ".build/windows/msvc/Release/harukoto_engine_host.exe": "8d957fa02bd064f5d7f7138dbbdf50091cd2d1c43dd1533cbd8c369064d06fb1",
+    ".build/windows/msvc/Release/harukoto_engine_owner_test.exe": "77cb8012cf184b6d74ad9f3e82542ed296ff13ac15ff1243ab3ac899236a4e66",
+    ".build/windows/ime/native-pinyin.tsv": "2ddbee63379ecb88c511693a17af46eee848f627901458990551f960eb5d9d09",
+    ".build/windows/ime/language-evidence.sqlite": "d825eb1c4ac55133e5ece68b00da2320275443e060755afb6351d39889fa4b7f",
+    ".build/windows/ime/japanese.tsv": "34c9274ad3d46364efd1ee804b1ff9c3648091c023c36c6e05e484eab41b653c",
+    ".build/windows/ime/japanese-conjugations.bin": "29cc5c3eac69a14e43f16e3a5a094fe69057d648c6c4ca688ec88d1cb844dbba",
+    "Resources/DictionaryPackages/ff14/full/manifest.json": "9d147a47468b2dde045d99d25b6e6e70b319cf86e2247c660b700abd2007af70",
+    "Resources/DictionaryPackages/ff14/full/ff14-words.txt": "dcfc1a8e3bf179c9db2950d7ed948e8973ffcf429876baad37a8db3d9de76ddc"
+  },
+  "enabled_snapshot_sha256": "5ef6c5ac2d7316348b020ffcb02709e1d8ad1c3d2018317371df7aece47a62ac"
+}

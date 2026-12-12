@@ -1,3 +1,6 @@
+#ifdef HARUKOTO_PERF03
+#include "Perf03Clock.h"
+#endif
 #include "EngineHost.h"
 #include "EngineWindows.h"
 #include <atomic>
@@ -36,6 +39,9 @@ using namespace harukoto::engine;
 // This is an experimental developer executable, not installed or auto-started.
 int wmain(int argc, wchar_t **argv) {
     try {
+#ifdef HARUKOTO_PERF03
+        perf03::mark(perf03::entry);
+#endif
         std::filesystem::path base, baseStore, themes, personal, memory, tracePath;
         Host::Options options; bool threadsSet = false, connectionsSet = false, readMsSet = false, idleEvictSet = false;
         std::vector<std::wstring> names;
@@ -139,6 +145,9 @@ int wmain(int argc, wchar_t **argv) {
         // Step 6d: the same rule as the TSF service: a published snapshot if
         // there is one, otherwise the version folder; theme packages while on.
         auto sources = currentSources(base,baseStore,themes,personal);
+#ifdef HARUKOTO_PERF03
+        perf03::mark(perf03::sources);
+#endif
         std::shared_ptr<const WindowsDictionary> dictionary;
         try { dictionary = WindowsDictionary::load(sources.base,sources.themes,personal,memory); }
         catch (...) {
@@ -187,6 +196,9 @@ int wmain(int argc, wchar_t **argv) {
             }
         });
         else reloadActive.reset();
+#ifdef HARUKOTO_PERF03
+        perf03::mark(perf03::ready);
+#endif
         try { host.run(stop.get(),ready.get()); } catch (...) { quit = true; if (reload.joinable()) reload.join(); throw; }
         quit = true;
         if (reload.joinable()) reload.join();

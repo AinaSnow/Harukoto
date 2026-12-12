@@ -1,4 +1,7 @@
 #include "MeowpuutCore.h"
+#ifdef HARUKOTO_PERF03
+#include "Perf03Stages.h"
+#endif
 
 #include <algorithm>
 #include <array>
@@ -357,6 +360,9 @@ struct Lexicon {
             } else if (words.back().weight < weight) return false;
             words.push_back(word);
         }
+#ifdef HARUKOTO_PERF03
+        perf03::mark(perf03::rows);
+#endif
         {
             if (version2) {
                 if (words.size() > UINT32_MAX) return false;
@@ -380,6 +386,9 @@ struct Lexicon {
                     }
                 }
                 // CN-04: the abbreviation index (see abbrevKeys).
+#ifdef HARUKOTO_PERF03
+                perf03::mark(perf03::order);
+#endif
                 std::vector<std::pair<uint64_t, uint32_t>> entries;
                 for (size_t i = 0; i < words.size(); ++i) {
                     uint64_t key = 0;
@@ -410,6 +419,9 @@ struct Lexicon {
                 abbrevWords.reserve(entries.size());
                 for (const auto &[key, index] : entries) { abbrevKeys.push_back(key); abbrevWords.push_back(index); }
             }
+#ifdef HARUKOTO_PERF03
+            perf03::mark(perf03::abbrev);
+#endif
             for (size_t i = 0; i < words.size(); ++i) {
                 const auto reading = words[i].reading();
                 const auto traditional = words[i].text(false), simplified = words[i].text(true);
@@ -455,6 +467,9 @@ struct Lexicon {
             prepareInitials(hansInitials, true);
         }
         if (words.empty()) return false;
+#ifdef HARUKOTO_PERF03
+        perf03::mark(perf03::indexes);
+#endif
         return statistics.empty() || loadStatistics(statistics);
     }
 

@@ -49,6 +49,9 @@ inline std::optional<JapanesePackageSnapshot> readJapanesePackageSnapshot(const 
         if (!file) return {};
         std::string bytes(static_cast<size_t>(size), '\0');
         if (!file.read(bytes.data(), static_cast<std::streamsize>(bytes.size())) || file.peek() != EOF) return {};
+#ifdef HARUKOTO_PERF03
+        perf03::mark(perf03::themeFile);
+#endif
         std::istringstream input(bytes);
         size_t count = 0;
         for (std::string line; std::getline(input, line);) {
@@ -57,13 +60,22 @@ inline std::optional<JapanesePackageSnapshot> readJapanesePackageSnapshot(const 
             const auto end = line.find('|');
             if (end < 2 || end > 256 || !std::all_of(line.begin(), line.begin() + end, [](char c) { return c >= 'a' && c <= 'z'; })) return {};
         }
+#ifdef HARUKOTO_PERF03
+        perf03::mark(perf03::themeRows);
+#endif
         std::istringstream rows(bytes);
         auto words = readJapaneseWords(rows);
+#ifdef HARUKOTO_PERF03
+        perf03::mark(perf03::themeParse);
+#endif
         if (words.size() != count || std::any_of(words.begin(), words.end(), [](const auto &word) {
             return word.source.empty() || !validPackageUnicode(word.text) ||
                 !validPackageUnicode(word.kana, true, true) || !validPackageUnicode(word.chinese, false, true);
         })) return {};
         for (auto &word : words) word.theme = true;
+#ifdef HARUKOTO_PERF03
+        perf03::mark(perf03::themeUnicode);
+#endif
         return JapanesePackageSnapshot{std::string(generation, 32), std::move(words)};
     } catch (...) { return {}; }
 }
