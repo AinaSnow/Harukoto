@@ -7,10 +7,12 @@
 #ifdef HARUKOTO_MEMORY_TIMING
 #include <chrono>
 #endif
+#include <array>
 #include <deque>
 #include <map>
 #include <memory>
 #include <mutex>
+#include <new>
 
 // WIN-03 step 6b: the per-user learning the engine ranks with
 // (docs/ENGINE_TSF.md). The TSF services stay the only writers of
@@ -34,6 +36,7 @@ inline std::string memoryDigest(const selection_memory::UserWordModel &model) { 
 struct MemoryTimings {
     uint64_t refreshNs = 0, copyNs = 0, digestNs = 0, personalNs = 0, evictNs = 0;
     uint64_t refreshCount = 0, copyCount = 0, digestCount = 0, personalCount = 0, evictCount = 0;
+    uint64_t personalDeltaCount = 0; // Local subset of personalCount; not part of the host wire format.
 };
 inline thread_local MemoryTimings memoryTimings;
 class MemoryTimer {
@@ -119,6 +122,59 @@ class MemoryView {
         std::map<std::pair<bool, int64_t>, PersonalTable> entries;
     };
     std::shared_ptr<Tables> tables_;
+    // PERF-04g: borrow, never retain, the preceding word state and its
+    // completed tables. No parent view, cache chain, or model stays pinned.
+    std::weak_ptr<const Snapshot<selection_memory::WordModel>> priorWords_;
+    std::weak_ptr<Tables> priorTables_;
+
+    PersonalTable tryDelta(int64_t hour) const {
+        // A rejected attempt is charged to the subsequent full build.
+        HARUKOTO_MEMORY_STAGE(personal, 0);
+        PersonalTable source;
+        {
+            const auto cache = priorTables_.lock();
+            if (!cache) return {};
+            // Never wait for a historical query or trigger a parent build.
+            std::unique_lock<std::mutex> lock(cache->mutex, std::try_to_lock);
+            if (!lock) return {};
+            const auto found = cache->entries.find({true, hour});
+            if (found == cache->entries.end() || !found->second) return {};
+            source = found->second;
+        }
+        const auto prior = priorWords_.lock();
+        if (!prior) return {};
+        struct Change { bool script; std::string_view reading; };
+        std::array<Change, 32> changes;
+        size_t count = 0, entries = 0;
+        if (!words.eachChangedGroup(prior->model,
+                [&](bool script, std::string_view reading, size_t before, size_t after) {
+                    entries += before + after;
+                    if (count == changes.size() || entries > 128) return false;
+                    changes[count++] = {script, reading};
+                    return true;
+                })) return {};
+
+        std::shared_ptr<MPNPersonal> table(mpn_personal_clone(source.get()), mpn_personal_destroy);
+        if (!table) return {};
+        for (size_t i = 0; i < count; ++i) {
+            const auto &change = changes[i];
+            const std::string reading(change.reading);
+            // Replace the entire reading: selecting one word also changes
+            // its siblings, and a forgotten or expired group can be empty.
+            if (!mpn_personal_clear_reading(table.get(), change.script, reading.c_str())) return {};
+            bool ok = true;
+            words.each(reading, change.script, hour, [&](const std::string &text, double bonus) {
+                if (!mpn_personal_set_sorted(table.get(), change.script, reading.c_str(), text.c_str(), bonus))
+                    ok = false;
+            });
+            if (!ok) return {};
+        }
+#ifdef HARUKOTO_MEMORY_TIMING
+        ++memoryTimings.personalCount;
+        ++memoryTimings.personalDeltaCount;
+#endif
+        return table;
+    }
 public:
     const selection_memory::Model &phrases = phrases_->model;
     const selection_memory::WordModel &words = words_->model;
@@ -133,7 +189,14 @@ public:
           words_(previous && seen[1] == now[1] ? previous->words_ : snapshot(w)),
           user_(previous && seen[2] == now[2] ? previous->user_ : snapshot(u)),
           tables_(previous && words_ == previous->words_ && user_ == previous->user_
-                      ? previous->tables_ : std::make_shared<Tables>()) {}
+                      ? previous->tables_ : std::make_shared<Tables>()) {
+        // A full reopen has no predecessor. Truncation followed by replay
+        // advances the journal twice; prefer the ordered full build then.
+        if (previous && user_ == previous->user_ && now[1] == seen[1] + 1) {
+            priorWords_ = previous->words_;
+            priorTables_ = previous->tables_;
+        }
+    }
     MemoryView(const MemoryView &) = delete;
     MemoryView &operator=(const MemoryView &) = delete;
 
@@ -150,7 +213,12 @@ public:
         const auto found = tables.find(key);
         if (found != tables.end()) return found->second;
         if (tables.size() >= 8) tables.clear(); // Hours move on; keep a few.
-        auto table = buildPersonal(memory ? &words : nullptr, hour, user);
+        PersonalTable table;
+        if (memory) {
+            try { table = tryDelta(hour); }
+            catch (const std::bad_alloc &) {} // Discard the private clone and retry from the model.
+        }
+        if (!table) table = buildPersonal(memory ? &words : nullptr, hour, user);
         tables.emplace(key, table);
         return table;
     }

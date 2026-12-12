@@ -412,6 +412,106 @@ static void historyChurn(const std::filesystem::path &path) {
     pinned.reset();
     assert(views.front().expired());
 }
+// Exercise real journal revisions and compare the incremental table with
+// a fresh one built from the same snapshot, including learned and user-word scores.
+static void personalUpdates(const WindowsDictionary &dictionary,const std::filesystem::path &path) {
+    constexpr int64_t hour=500000;
+    selection_memory::Store writer(path);
+    auto mirror=std::make_unique<MemoryMirror>(path);
+    uint64_t now=1000;
+    const auto publish=[&] {
+        assert(writer.flush());
+        QuerySettings q;
+        q.memory=true;
+        q.hour=hour;
+        q.words=memoryDigest(writer.words());
+        q.user=memoryDigest(writer.userWords());
+        auto view=mirror->match(q,++now);
+        assert(view && mirror->stats().reloads==0);
+        return view;
+    };
+    enum class Build { Full, Delta, Cached };
+    const auto verify=[&](const auto &view,int64_t at,Build mode) {
+#ifdef HARUKOTO_MEMORY_TIMING
+        memoryTimings={};
+#else
+        (void)mode;
+#endif
+        const auto actual=view->personal(true,at);
+        assert(actual && actual==view->personal(true,at));
+#ifdef HARUKOTO_MEMORY_TIMING
+        assert(memoryTimings.personalCount==(mode==Build::Cached ? 0u : 1u));
+        assert(memoryTimings.personalDeltaCount==(mode==Build::Delta ? 1u : 0u));
+#endif
+        const auto full=buildPersonal(&view->words,at,view->user);
+        assert(mpn_personal_word_count(actual.get())==mpn_personal_word_count(full.get()));
+        for(bool script:{false,true}) {
+            auto a=dictionary.base().session(script), b=dictionary.base().session(script);
+            mpn_set_personal(a.get(),actual.get());
+            mpn_set_personal(b.get(),full.get());
+            for(const auto *reading:{"gongsi","gs","shi","shijian"}) {
+                assert(mpn_set_input(a.get(),reading) && mpn_set_input(b.get(),reading));
+                const auto count=mpn_candidate_count(a.get());
+                assert(count && count==mpn_candidate_count(b.get()));
+                for(size_t i=0;i<count;++i) {
+                    MPNCandidateInfo x{},y{};
+                    assert(mpn_candidate_info(a.get(),i,&x,sizeof(x)) && mpn_candidate_info(b.get(),i,&y,sizeof(y)));
+                    assert(std::string(mpn_candidate(a.get(),i))==mpn_candidate(b.get(),i));
+                    assert(x.kind==y.kind && x.score_kind==y.score_kind && x.score==y.score);
+                    assert(x.consumed_bytes==y.consumed_bytes && x.remaining_offset_bytes==y.remaining_offset_bytes);
+                    assert(mpn_candidate_personal(a.get(),i)==mpn_candidate_personal(b.get(),i));
+                }
+            }
+        }
+    };
+    writer.recordWord("gongsi","公司",true,hour);
+    writer.recordWord("gongsi","公司",false,hour);
+    const auto original=publish();
+    verify(original,hour,Build::Full);
+    writer.recordWord("gongsi","公私",true,hour);
+    writer.recordWord("shi","时",true,hour);
+    const auto learned=publish();
+    verify(learned,hour,Build::Delta);
+    verify(learned,hour+2000,Build::Full); // A new hour must not inherit expired weights.
+    assert(writer.forgetWord("gongsi","公私",true,hour));
+    assert(writer.forgetWord("gongsi","公司",true,hour));
+    const auto removed=publish();
+    verify(removed,hour,Build::Delta);
+    { std::ofstream user(writer.userWordsFile(),std::ios::binary); user<<"shi'jian\t试键\t試鍵\n"; }
+    assert(writer.pollUserWords(++now,0));
+    writer.recordWord("shi","是",true,hour);
+    const auto edited=publish();
+    verify(edited,hour,Build::Full);
+    // A warmed user index must survive a delta at the group limit.
+    // Exceed each limit independently: 33 groups, then 130 entries.
+    const auto append=[&](char prefix,int groups,int texts) {
+        for(int i=0;i<groups;++i) {
+            std::string reading(1,prefix);
+            reading+=static_cast<char>('a'+i/26);
+            reading+=static_cast<char>('a'+i%26);
+            for(int j=0;j<texts;++j) writer.recordWord(reading,"甲"+std::to_string(j),true,hour);
+        }
+    };
+    writer.recordWord("gongsi","公司",true,hour);
+    append('q',31,1);
+    verify(publish(),hour,Build::Delta);
+    append('r',33,1);
+    verify(publish(),hour,Build::Full);
+    append('t',26,5);
+    auto large=publish();
+    verify(large,hour,Build::Full);
+    // Neither the prior view nor its cache is owned by its successor.
+    writer.recordWord("shi","时",true,hour);
+    const auto orphan=publish();
+    std::weak_ptr<const MemoryView> prior=large;
+    large.reset();
+    mirror.reset();
+    assert(prior.expired());
+    verify(orphan,hour,Build::Full);
+    verify(original,hour,Build::Cached);
+    verify(learned,hour,Build::Cached);
+}
+
 int main(int argc,char **argv) {
     try {
         assert(argc==5);
@@ -424,6 +524,7 @@ int main(int argc,char **argv) {
         ServerConnection::Ticket retained;
         {
             auto old=WindowsDictionary::load(first,theme,personal); weak=old;
+            personalUpdates(*old,personal.parent_path()/"perf04-personal.tsv");
             const auto memory=personal.parent_path()/"perf04.tsv";
             learningRefresh(WindowsDictionary::load(first,theme,personal,memory,old->baseSnapshot()),memory);
             assert(!writable(first/"language-evidence.sqlite"));

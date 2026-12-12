@@ -413,6 +413,37 @@ public:
         for (const auto &text : *group->second)
             if (const double value = bonus(decayed(text.second, hour)); value > 0) f(text.first, value);
     }
+    // Compare two immutable snapshots. Equal group pointers imply identical
+    // entries (including their ages); different pointers may conservatively
+    // report an unchanged group. The views borrow the two indices. Return
+    // false from f(script, reading, oldSize, newSize) to stop at a budget.
+    template<class F> bool eachChangedGroup(const WordModel &previous, F f) const {
+        auto old = previous.readings_.begin(), current = readings_.begin();
+        const auto oldEnd = previous.readings_.end(), end = readings_.end();
+        const auto visit = [&](const std::string &key, size_t before, size_t after) {
+            return f(key.back() == 's', std::string_view(key).substr(0, key.size() - 2), before, after);
+        };
+        while (old != oldEnd || current != end) {
+            // Shared groups are never re-keyed. Most of the common prefix
+            // can therefore skip even the reading comparison.
+            if (old != oldEnd && current != end && old->second == current->second) {
+                ++old; ++current;
+                continue;
+            }
+            const int order = old == oldEnd ? 1 : current == end ? -1 : old->first.compare(current->first);
+            if (order < 0) {
+                if (!visit(old->first, old->second->size(), 0)) return false;
+                ++old;
+            } else if (order > 0) {
+                if (!visit(current->first, 0, current->second->size())) return false;
+                ++current;
+            } else {
+                if (!visit(current->first, old->second->size(), current->second->size())) return false;
+                ++old; ++current;
+            }
+        }
+        return true;
+    }
     // Journal rows. A selection: +<TAB>s|t<TAB>reading<TAB>text<TAB>hour.
     // A compacted weight in hundredths: =NNN<TAB>s|t<TAB>reading<TAB>text<TAB>hour.
     // A forget (CN-07 batch 5): -<TAB>s|t<TAB>reading<TAB>text<TAB>hour;

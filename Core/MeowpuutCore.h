@@ -114,11 +114,18 @@ const char *mpn_exact_pinyin(MPNSession *session, const char *reading);
 // with an empty one, every result is unchanged.
 typedef struct MPNPersonal MPNPersonal;
 MPNPersonal *mpn_personal_create(void);
+// Independent copy of bonuses and user words, or NULL on failure. Cloning
+// may run alongside queries and other clones, not writes on the same handle.
+// Sessions stay attached to their original handle's table.
+MPNPersonal *mpn_personal_clone(const MPNPersonal *source);
 void mpn_personal_destroy(MPNPersonal *personal);
 int mpn_personal_set(MPNPersonal *personal, int simplified, const char *reading, const char *text, double bonus);
 // Same contract as mpn_personal_set. Faster for ascending (reading, text)
 // byte order within each script; arbitrary order and mixed calls are valid.
 int mpn_personal_set_sorted(MPNPersonal *personal, int simplified, const char *reading, const char *text, double bonus);
+// Remove one script's learned reading only. Returns 1 even if already
+// absent; 0 for invalid input or failure. User words are not affected.
+int mpn_personal_clear_reading(MPNPersonal *personal, int simplified, const char *reading);
 void mpn_personal_clear(MPNPersonal *personal);
 // NULL detaches. A session keeps an attached table alive after its handle is destroyed.
 void mpn_set_personal(MPNSession *session, const MPNPersonal *personal);

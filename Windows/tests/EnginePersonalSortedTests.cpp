@@ -20,6 +20,8 @@ static std::string compare(MPNSession *a, MPNSession *b, int script, const char 
             assert(mpn_candidate_consumed(a,i)==mpn_candidate_consumed(b,i));
             assert(mpn_candidate_literal_tail(a,i)==mpn_candidate_literal_tail(b,i));
             assert(mpn_candidate_personal(a,i)==mpn_candidate_personal(b,i));
+            assert(mpn_candidate_fuzzy(a,i)==mpn_candidate_fuzzy(b,i));
+            assert(mpn_candidate_typo(a,i)==mpn_candidate_typo(b,i));
             MPNCandidateInfo x{},y{};
             assert(mpn_candidate_info(a,i,&x,sizeof(x)) && mpn_candidate_info(b,i,&y,sizeof(y)));
             assert(x.kind==y.kind && x.score_kind==y.score_kind && x.score==y.score);
@@ -32,6 +34,65 @@ static std::string compare(MPNSession *a, MPNSession *b, int script, const char 
         assert(round<3 && mpn_expand_candidates(a)==mpn_expand_candidates(b));
     }
     return first;
+}
+
+// Build the reference independently with the ordinary API. Warm user-word
+// indices before cloning, then mutate source and clones in both directions.
+static void cloneIsolation(MPNSession *a, MPNSession *b) {
+    assert(!mpn_personal_clone(nullptr));
+    assert(!mpn_personal_clear_reading(nullptr,1,"gongsi"));
+    auto *source=mpn_personal_create(), *reference=mpn_personal_create();
+    for(auto *t:{source,reference}) {
+        assert(t && mpn_personal_set(t,1,"gongsi","公司",1));
+        assert(mpn_personal_set(t,1,"gongsi","公私",0.3));
+        assert(mpn_personal_set(t,0,"gongsi","公司",1));
+        assert(mpn_personal_set(t,1,"shi","时",1.5));
+        assert(mpn_personal_add_word(t,"shi'jian","试键","試鍵"));
+    }
+    const auto check=[&](const MPNPersonal *actual,const MPNPersonal *expected) {
+        assert(mpn_personal_word_count(actual)==mpn_personal_word_count(expected));
+        mpn_set_personal(a,actual);
+        mpn_set_personal(b,expected);
+        for(int script:{0,1}) for(const auto *q:{"gongsi","gs","gongsishi","shi","shijian","shi'jian","sj"})
+            compare(a,b,script,q);
+    };
+    check(source,reference);
+    assert(compare(a,b,1,"shijian")=="试键" && mpn_candidate_personal(a,0));
+    auto *child=mpn_personal_clone(source), *sibling=mpn_personal_clone(source);
+    assert(child && sibling);
+    check(child,reference);
+    const std::string tooLong(mpn_max_input_bytes()+1,'x');
+    assert(!mpn_personal_clear_reading(child,1,nullptr));
+    for(const auto *bad:{"","Gongsi","gong1si1","gong'si",tooLong.c_str()})
+        assert(!mpn_personal_clear_reading(child,1,bad));
+    assert(mpn_personal_clear_reading(child,1,"absent"));
+    check(child,reference);
+
+    auto *edited=mpn_personal_create();
+    assert(edited && mpn_personal_set(edited,0,"gongsi","公司",1));
+    assert(mpn_personal_set(edited,1,"shi","时",1.5));
+    assert(mpn_personal_add_word(edited,"shi'jian","试键","試鍵"));
+    assert(mpn_personal_clear_reading(child,-1,"gongsi"));
+    assert(mpn_personal_clear_reading(child,1,"gongsi")); // Already absent.
+    check(child,edited);
+    assert(compare(a,b,1,"gongsi")=="攻丝" && compare(a,b,0,"gongsi")=="公司");
+    assert(mpn_personal_set_sorted(child,1,"shi","是",3));
+    assert(mpn_personal_set(edited,1,"shi","是",3));
+    for(auto *t:{child,edited}) {
+        assert(mpn_personal_remove_word(t,"shijian","试键"));
+        assert(mpn_personal_add_word(t,"shi'jian","试间","試間"));
+    }
+    check(child,edited);
+    assert(compare(a,b,0,"shijian")=="試間");
+    check(source,reference);
+    check(sibling,reference);
+    mpn_personal_clear_words(source);
+    mpn_personal_clear(source);
+    assert(!mpn_personal_word_count(source));
+    mpn_personal_destroy(source);
+    check(sibling,reference);
+    check(child,edited);
+    for(auto *t:{reference,sibling,child,edited}) mpn_personal_destroy(t);
 }
 
 int main() {
@@ -100,6 +161,7 @@ int main() {
     check();
     mpn_personal_destroy(regular);
     mpn_personal_destroy(sorted);
+    cloneIsolation(a,b);
     mpn_session_destroy(a);
     mpn_session_destroy(b);
     mpn_lexicon_destroy(lex);

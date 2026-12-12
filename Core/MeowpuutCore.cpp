@@ -11,6 +11,8 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
+#include <functional>
+#include <iterator>
 #include <limits>
 #include <map>
 #include <memory>
@@ -659,17 +661,70 @@ bool user_matches(const Reading &reading, const Word &word, uint32_t loose, size
 
 struct Personal {
     using Texts = std::map<std::string, double, std::less<>>;
-    std::array<std::map<std::string, Texts, std::less<>>, 2> readings; // [hans]
+    // PERF-04g: independent roots, no chain of prior tables. A fork
+    // revokes both roots' write permissions. The next edit detaches
+    // just the touched shard, once per fork.
+    struct Readings {
+        using Table = std::map<std::string, Texts, std::less<>>;
+        std::array<std::shared_ptr<Table>, 64> shards;
+        mutable uint64_t writable = 0; // Only writers and forks inspect this.
+        uint64_t populated = 0;
+        static size_t index(std::string_view key) { return std::hash<std::string_view>{}(key) % 64; }
+        bool empty() const { return !populated; }
+        const Texts *find(std::string_view key) const {
+            if (empty()) return nullptr;
+            const auto &part = shards[index(key)];
+            if (!part) return nullptr;
+            const auto &table = *part;
+            const auto it = table.find(key);
+            return it == table.end() ? nullptr : &it->second;
+        }
+        Table &edit(size_t i) {
+            auto &part = shards[i];
+            const auto bit = uint64_t(1) << i;
+            if (!(writable & bit)) {
+                part = part ? std::make_shared<Table>(*part) : std::make_shared<Table>();
+                writable |= bit;
+            }
+            return *part;
+        }
+    };
+    std::array<Readings, 2> readings; // [hans]
 
     // DICT-02b: user words keyed by untoned reading and simplified text, as
     // given: reading (letters, tone digits, apostrophes), traditional (may be
     // empty: converted per lexicon) and the order added.
     struct UserEntry { std::string reading, traditional; uint64_t order; };
-    std::map<std::pair<std::string, std::string>, UserEntry> userWords;
+    using UserMap = std::map<std::pair<std::string, std::string>, UserEntry>;
+    std::shared_ptr<UserMap> userWords;
+    mutable bool sharedUsers = false;
     uint64_t userOrder = 0, userRevision = 0;
     mutable std::mutex userMutex;
     mutable std::shared_ptr<const UserWords> userCache;
     mutable uint64_t userCacheLexicon = 0, userCacheRevision = 0;
+
+    Personal() = default;
+    Personal(const Personal &source) {
+        // Concurrent forks and lazy user index builds serialize here. Queries
+        // never read the writable masks. Learned writes require exclusive
+        // use of this handle, not of its independent siblings.
+        std::lock_guard<std::mutex> lock(source.userMutex);
+        for (const auto &script : source.readings) script.writable = 0;
+        readings = source.readings;
+        userWords = source.userWords;
+        sharedUsers = source.sharedUsers = bool(userWords);
+        userOrder = source.userOrder;
+        userRevision = source.userRevision;
+        userCache = source.userCache;
+        userCacheLexicon = source.userCacheLexicon;
+        userCacheRevision = source.userCacheRevision;
+    }
+    UserMap &edit_users() { // Under userMutex.
+        if (!userWords) userWords = std::make_shared<UserMap>();
+        else if (sharedUsers) userWords = std::make_shared<UserMap>(*userWords);
+        sharedUsers = false;
+        return *userWords;
+    }
 
     // Splits letters into pinyin syllables known to the lexicon: fewest
     // syllables, then the longest first syllable. Empty when impossible.
@@ -691,11 +746,11 @@ struct Personal {
 
     std::shared_ptr<const UserWords> user_words(const Lexicon &lexicon) const {
         std::lock_guard<std::mutex> lock(userMutex);
-        if (userWords.empty() || !lexicon.pinyin) return nullptr;
+        if (!userWords || userWords->empty() || !lexicon.pinyin) return nullptr;
         if (userCache && userCacheLexicon == lexicon.serial && userCacheRevision == userRevision) return userCache;
         auto built = std::make_shared<UserWords>();
         std::vector<const std::pair<const std::pair<std::string, std::string>, UserEntry> *> entries;
-        for (const auto &entry : userWords) entries.push_back(&entry);
+        for (const auto &entry : *userWords) entries.push_back(&entry);
         std::sort(entries.begin(), entries.end(), [](const auto *a, const auto *b) { return a->second.order < b->second.order; });
         for (const auto *entry : entries) {
             const auto &given = entry->second.reading;
@@ -753,10 +808,7 @@ struct Personal {
     }
 
     const Texts *find(bool hans, std::string_view sounds) const {
-        const auto &table = readings[hans ? 1 : 0];
-        if (table.empty()) return nullptr;
-        const auto found = table.find(sounds);
-        return found == table.end() ? nullptr : &found->second;
+        return readings[hans ? 1 : 0].find(sounds);
     }
     static double bonus(const Texts *texts, std::string_view text) {
         if (!texts) return 0;
@@ -3316,6 +3368,11 @@ const char *mpn_exact_pinyin(MPNSession *session, const char *reading) {
 MPNPersonal *mpn_personal_create(void) {
     try { return new MPNPersonal; } catch (...) { return nullptr; }
 }
+MPNPersonal *mpn_personal_clone(const MPNPersonal *source) {
+    if (!source) return nullptr;
+    try { return new MPNPersonal{std::make_shared<Personal>(*source->value)}; }
+    catch (...) { return nullptr; }
+}
 void mpn_personal_destroy(MPNPersonal *personal) { delete personal; }
 namespace {
 template<bool Sorted>
@@ -3324,37 +3381,50 @@ int set_personal_bonus(MPNPersonal *personal, int simplified, const char *readin
     const std::string_view key(reading);
     if (!std::all_of(key.begin(), key.end(), [](char c) { return c >= 'a' && c <= 'z'; })) return 0;
     try {
-        auto &table = personal->value->readings[simplified ? 1 : 0];
-        if (!text) {
+        auto &script = personal->value->readings[simplified ? 1 : 0];
+        if (text && (!*text || !(bonus == bonus))) return 0;
+        const auto i = Personal::Readings::index(key);
+        const auto bit = uint64_t(1) << i;
+        if (!text || bonus <= 0) {
+            // Missing removals succeed without allocating or detaching.
+            const auto *prior = script.find(key);
+            if (!prior || (text && prior->find(std::string_view(text)) == prior->end())) return 1;
+            auto &table = script.edit(i);
             const auto group = table.find(key);
-            if (group != table.end()) table.erase(group);
+            if (text) group->second.erase(group->second.find(std::string_view(text)));
+            if (!text || group->second.empty()) table.erase(group);
+            if (table.empty()) script.populated &= ~bit;
             return 1;
         }
-        if (!*text || !(bonus == bonus)) return 0;
         bonus = std::min(personal_cap, bonus);
-        if (bonus <= 0) {
-            const auto group = table.find(key);
-            if (group == table.end()) return 1;
-            if (const auto found = group->second.find(std::string_view(text)); found != group->second.end()) group->second.erase(found);
-            if (group->second.empty()) table.erase(group);
-            return 1;
-        }
+        auto &table = script.edit(i);
+        auto group = table.end();
+        bool fresh = false;
         if constexpr (Sorted) {
-            // PERF-04e: an ordered rebuild usually appends a reading or
-            // continues its last group. No cursor survives a mutation.
+            // Globally sorted input is also sorted within each shard.
             const int order = table.empty() ? 1 : key.compare(table.rbegin()->first);
-            if (order >= 0) {
-                auto &texts = order == 0 ? table.rbegin()->second
-                                         : table.try_emplace(table.end(), std::string(key))->second;
-                // The hint is optional: replacements and out-of-order texts
-                // still use normal map semantics.
-                texts.insert_or_assign(texts.end(), text, bonus);
-                return 1;
+            if (order > 0) {
+                group = table.try_emplace(table.end(), std::string(key));
+                fresh = true;
+            } else if (order == 0) group = std::prev(table.end());
+        }
+        if (group == table.end()) {
+            group = table.find(key);
+            if (group == table.end()) {
+                group = table.try_emplace(std::string(key)).first;
+                fresh = true;
             }
         }
-        auto group = table.find(key);
-        if (group == table.end()) group = table.emplace(std::string(key), Personal::Texts{}).first;
-        group->second[text] = bonus;
+        try {
+            auto &texts = group->second;
+            if constexpr (Sorted) texts.insert_or_assign(texts.end(), text, bonus);
+            else texts[text] = bonus;
+        } catch (...) {
+            // An empty group would make the per-script learning gate stale.
+            if (fresh) table.erase(group);
+            throw;
+        }
+        script.populated |= bit;
         return 1;
     } catch (...) { return 0; }
 }
@@ -3366,8 +3436,11 @@ int mpn_personal_set(MPNPersonal *personal, int simplified, const char *reading,
 int mpn_personal_set_sorted(MPNPersonal *personal, int simplified, const char *reading, const char *text, double bonus) {
     return set_personal_bonus<true>(personal, simplified, reading, text, bonus);
 }
+int mpn_personal_clear_reading(MPNPersonal *personal, int simplified, const char *reading) {
+    return set_personal_bonus<false>(personal, simplified, reading, nullptr, 0);
+}
 void mpn_personal_clear(MPNPersonal *personal) {
-    if (personal) for (auto &table : personal->value->readings) table.clear();
+    if (personal) personal->value->readings = {};
 }
 
 namespace {
@@ -3412,19 +3485,20 @@ bool user_text(const char *text) {
 
 int mpn_personal_add_word(MPNPersonal *personal, const char *reading, const char *simplified, const char *traditional) {
     if (!personal || !reading || !user_text(simplified) || (traditional && *traditional && !user_text(traditional))) return 0;
-    auto key = user_reading_key(reading);
-    if (key.empty()) return 0;
     try {
+        auto key = user_reading_key(reading);
+        if (key.empty()) return 0;
         auto &value = *personal->value;
         std::lock_guard<std::mutex> lock(value.userMutex);
-        auto found = value.userWords.find({key, simplified});
-        if (found == value.userWords.end()) {
-            if (value.userWords.size() >= 100000) return 0;
-            value.userWords.emplace(std::make_pair(std::move(key), std::string(simplified)),
-                Personal::UserEntry{reading, traditional ? traditional : "", ++value.userOrder});
+        auto &words = value.edit_users();
+        auto found = words.find({key, simplified});
+        if (found == words.end()) {
+            if (words.size() >= 100000) return 0;
+            words.emplace(std::make_pair(std::move(key), std::string(simplified)),
+                Personal::UserEntry{reading, traditional ? traditional : "", value.userOrder + 1});
+            ++value.userOrder;
         } else {
-            found->second.reading = reading;
-            found->second.traditional = traditional ? traditional : "";
+            found->second = Personal::UserEntry{reading, traditional ? traditional : "", found->second.order};
         }
         ++value.userRevision;
         return 1;
@@ -3432,14 +3506,14 @@ int mpn_personal_add_word(MPNPersonal *personal, const char *reading, const char
 }
 int mpn_personal_remove_word(MPNPersonal *personal, const char *reading, const char *simplified) {
     if (!personal || !reading || !simplified) return 0;
-    const auto key = user_reading_key(reading);
-    if (key.empty()) return 0;
     try {
+        const auto key = user_reading_key(reading);
+        if (key.empty()) return 0;
         auto &value = *personal->value;
         std::lock_guard<std::mutex> lock(value.userMutex);
-        const auto found = value.userWords.find({key, simplified});
-        if (found == value.userWords.end()) return 0;
-        value.userWords.erase(found);
+        const auto id = std::make_pair(key, std::string(simplified));
+        if (!value.userWords || !value.userWords->count(id)) return 0;
+        value.edit_users().erase(id);
         ++value.userRevision;
         return 1;
     } catch (...) { return 0; }
@@ -3448,14 +3522,16 @@ void mpn_personal_clear_words(MPNPersonal *personal) {
     if (!personal) return;
     auto &value = *personal->value;
     std::lock_guard<std::mutex> lock(value.userMutex);
-    if (value.userWords.empty()) return;
-    value.userWords.clear();
+    if (!value.userWords) return;
+    value.userWords.reset();
+    value.sharedUsers = false;
+    value.userCache.reset();
     ++value.userRevision;
 }
 size_t mpn_personal_word_count(const MPNPersonal *personal) {
     if (!personal) return 0;
     std::lock_guard<std::mutex> lock(personal->value->userMutex);
-    return personal->value->userWords.size();
+    return personal->value->userWords ? personal->value->userWords->size() : 0;
 }
 int mpn_candidate_personal(const MPNSession *session, size_t index) {
     return session && index < session->candidates.size() && session->candidates[index].metadata.user ? 1 : 0;
