@@ -1,0 +1,47 @@
+# FF14-03 第一批读音复核卡：先看「水晶都」「长须豹」
+
+**待维护者逐条确认，不是已审结果。** 2026-12-13（UTC+8），本地源码 4b5dcb5，FF14 全量包 0.5.0。只读比对词库源及交付文本，未改词库、未打包、未试装、未录入 reviewed。建议来自语义与词典，不等于国服官方给出的汉语拼音或游戏录音。每项可分别确认、保留或暂缓。
+
+## 哪些已确定，哪些仍要拍板
+
+**确定的是词库事实**：旧键、词条 ID、同名范围、同 ID 日英名称和下方完整键比对。词典给的是通用字义；国服坐骑页支持命名缘由，国际服页面只支持地点、任务或物品身份。**没有一个链接直接为这九个国服专名注出拼音**。全部改读建议均未获人工确认。
+
+- **先核 3 名／4 ID**：水晶都（两个地名）、长须豹（坐骑）、唱诗班长袍（物品）。分别有城市、命名说明、固定服装词语义支持。第一轮只考虑这 4 个精确 ID，任何一项未获确认就留原值。
+- **第二批 6 名／6 ID 待判断**：其余项由同 ID 多语言文本及中文分词推断。地名经确认不代表装备也获准，衣物与鱼名不从同类直接批量继承。尤其 Dated Canvas Gown 没有直接标出形容词读音。
+
+## 为什么先审这批
+
+- 正式包有 **218 条记录／217 个中文名**含「水晶都」，现有触发都含 shuijingdou。仅前缀为「水晶都」或「改良型水晶都」的是 213 条，另有任务名等 5 条。它们包含 6 条已做过其他字的 evidence 修订，不能重新对整串生成拼音。本批仅核地名两个 ID 与一个装备 ID。另有 50 条含「长须豹」的记录均含 zhangxubao，本批只核坐骑。
+- 旧清单按多音字左右各一字聚合，如“晶都治”“晶都咏”分列；这不是按实体计数，也不能把同上下文全局替换。下表 **9 个中文名、10 个 ID**，均以完整中文名与 ID 为界，状态均为 auto，现有修订表里均无条目。地名同名两条保留各自的日文表记。
+- 只核下表的「都／长」。dū 对应城市而非副词，cháng 表长短而非首领或生长，见[教育部《重編國語辭典修訂本》都](https://dict.revised.moe.edu.tw/dictView.jsp?ID=2280&q=1&word=1)、[長](https://dict.revised.moe.edu.tw/dictView.jsp?ID=8446&ver=4)。触发键沿用无声调小写。下表英文／日文为随包同 ID 的消歧线索，不替代中文复核。
+
+| 中文名与精确 ID | 当前拼音键 → 建议试打键 | 复核依据与最小检查 |
+| --- | --- | --- |
+| 水晶都 · placename-516、placename-2951 | shuijingdou → shuijingdu | 同一城市的市街／地名，分别应保留「クリスタリウム市街」「クリスタリウム」。同库 quest-68993 名称有“安宁之城水晶都”，参看[官方主线 City of the First](https://na.finalfantasyxiv.com/lodestone/playguide/db/quest/7f4d35e058a/)。新键核两个表记，不按中文同名删其一。 |
+| 长须豹 · mount-8 | zhangxubao → changxubao | [国服坐骑说明](https://ff.web.sdo.com/date/na/system/game_system.html)将名字解释为嘴边有长如鞭的须。应匹配クァール；不要连带修改同类魔物和物品。 |
+| 唱诗班长袍 · item-24146 | changshibanzhangpao → changshibanchangpao | “唱诗班／长袍”，非“班长／袍”；[官方物品 Choir Robe](https://na.finalfantasyxiv.com/lodestone/playguide/db/item/a3286982746/)与[辞典長袍](https://dict.revised.moe.edu.tw/dictView.jsp?ID=123535&la=0&powerMode=0)互证。只改末段，保留开头 chang。 |
+| 校园长裙 · item-36842 | xiaoyuanzhangqun → xiaoyuanchangqun | Varsity Skirt，拆为“校园／长裙”，不按“园长”；核同 ID 的服饰名称。 |
+| 七狱长靴 · item-22040 | qiyuzhangxue → qiyuchangxue | Seventh Hell Thighboots，拆为“七狱／长靴”，不按“狱长”。只核无后缀版；+1、+2、常风与旧化版另列。 |
+| 水晶都治愈长袍 · item-29228 | shuijingdouzhiyuchangpao → shuijingduzhiyuchangpao | Crystarium Robe of Healing，以城市名修饰装备；只换 dou，已有 changpao 不动，改良型不在范围。 |
+| 长须鱼 · item-43838 | zhangxuyu → changxuyu | 长须表外形，同 ID 的「長髭魚」和 Longwhisker Lungfish 相符。核鱼类而非“生长胡须”动作。 |
+| 长耳太阳鱼 · item-36418 | zhangertaiyangyu → changertaiyangyu | Longear Sunfish，拆“长耳／太阳鱼”。负控 item-41507 宗长耳环仍读 zongzhangerhuan，不能替换连续两字“长耳”。 |
+| 过期帆布长外衣 · item-776 | guoqifanbuzhangwaiyi → guoqifanbuchangwaiyi | Dated Canvas Gown，按衣长解释，核无染色后缀版。系列中另 4 个含该词的不同 ID 不随本行处理。 |
+
+## 已做的只读校验
+
+- 用 Resources/DictionaryPackages/ff14/full/reviewed-source.json 的 entries 按精确中文名和 ID 匹配，取 triggers.pinyin、pinyin_review 和中日英名称；再核同目录 ff14-words.txt 的实际文本行与 DataSources/FF14/reading-audit.tsv 的多音字位置。10/10 记录及旧键一致。文件名 reviewed-source 不表示已经逐项人工复核。
+- 9 个建议新键彼此不同；对照现有包所有英文／拼音触发和本地生成的 native-pinyin.tsv 第一列，**相同完整键匹配均为 0**。不是候选无冲突的证明：简拼、模糊输入、可组合词、别名、排序与上屏未测。
+- 审查的源文件实际字节 SHA-256：reviewed-source.json 为 e4ea26c8aa0bad57d1dcc30644db74db91a96d8028b8bad3626f6646ad6251fc；ff14-words.txt 为 dcfc1a8e3bf179c9db2950d7ed948e8973ffcf429876baad37a8db3d9de76ddc；native-pinyin.tsv 为 2ddbee63379ecb88c511693a17af46eee848f627901458990551f960eb5d9d09。
+
+## 维护者确认后再做
+
+1. 只把获准的完整 (id, text) 与拼音写入 reading-overrides.tsv，并写明依据。自动清单由 scripts/audit-ff14-readings.py 生成，勿手改；该脚本的待审计数按自动结果重新计算，不能仅用清单行数减少判断人工确认是否生效。build-ff14-full.py 优先取精确 ID，再取同名 *；不建议对这些实体用 *。
+2. 另建隔离输出目录重建并复核冲突表，尤其 mount 受常用词过滤。按 ID 比较新旧包，确保只改批准项的键与审查来源，中日英名称、假名、其余 ID 和人工简称不动。当前修订语义为替换，不自动保留旧拼音；是否兼容旧键另作决定。
+3. 用新／旧完整键和主题开／关分别查候选，不要求旧拼音下系统基础候选为空。地名核两种日文表记，检查“宗长耳环”“帝国千夫长”“兄长桥”均保留 zhang，七天长靴保留 chang；旧包普通中文与主题评测同时复跑，独立集只看汇总。正式键盘和游戏内上屏仍需另测。
+
+### 隔离自动验收要点（本次未运行）
+
+- 在独立副本上用已固定的来源和 pypinyin 0.55.0，先存原版结果；按实际获准 ID 建允许变更的列表。新输出必须是不存在的空目标名。脚本读取该副本的修订表。
+- 首轮运行 python scripts/build-ff14-full.py .build/ff14-full-sources Resources/DictionaryPackages/ff14/catalog.json .build/ff14-candidate-1。再用 python scripts/audit-ff14-readings.py .build/ff14-full-sources .build/windows/ime/native-pinyin.tsv --write-overrides --bundle .build/ff14-candidate-1 检查常用词冲突、人工行保留；该步骤会重写审计表与文档，**不要在主树上试**。改用新输出名再构建，并做前后差分。
+- 对两版 entries 按 id 关联，断言集合相同，未批准 ID 整条相同；批准 ID 仅允许 pinyin_review 与 triggers.pinyin 变动，新值等于表中已批准读音，不允许有意外 dropped_triggers，给两个水晶都 ID 各做一次断言。ff14-words.txt 对应行和完整包的直接触发逐条核对。若只批准首批 4 ID，应只见 4 条记录改变、3 个新拼音键、0 条增删。其他触发顺序和拼写不应变。
+- 现有 ff14_full_production、cn10_context 读取源码相对路径 Resources/DictionaryPackages/ff14/full，不能只给旁路目录就称已测新版。须在**隔离副本内**把候选包置于该相对路径，核对候选文本哈希，再运行 ctest --test-dir .build/windows/msvc -C Release --no-tests=error -R "^(ff14_full_production|cn10_context|chinese_evaluation_probe)$"；此步骤不替代全量回归。对照评测可显式给 scripts/evaluate-chinese.py 的 --ff14 指定候选包 manifest.json，分 tuned、holdout 运行，逐条差分只由程序做，独立集不输出明细。

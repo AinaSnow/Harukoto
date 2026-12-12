@@ -1,0 +1,187 @@
+diff --git a/Windows/tests/Perf08Benchmark.cpp b/Windows/tests/Perf08Benchmark.cpp
+--- a/Windows/tests/Perf08Benchmark.cpp
++++ b/Windows/tests/Perf08Benchmark.cpp
+@@ -1,3 +1,3 @@
+-// PERF-08b: one fixed synthetic reading, one real pipe, one host worker.
++// PERF-08e: ordinary control and trial hosts, no host traces.
+ // Only request IDs and timings leave the test. Never open a user's dictionary.
+ #include "../EngineProcess.h"
+@@ -10,5 +10,9 @@
+ namespace {
+ void require(bool ok) { if (!ok) throw std::runtime_error("PERF-08 invariant"); }
++
+ using Reference = std::array<std::vector<uint8_t>, 4>;
++using Extra = std::vector<std::vector<uint8_t>>;
++Extra extraReference;
++
+
+ struct Wire final : tsf::Transport {
+@@ -40,5 +44,5 @@
+ }
+
+-void exercise(const EngineProcess::Config &config, int runs, Reference &reference) {
++void exercise(const EngineProcess::Config &config, int runs, Reference &reference, bool trial) {
+     EngineProcess host(config);
+     waitFor(host, EngineProcess::State::Ready);
+@@ -73,5 +77,5 @@
+             else require(reference[page] == bytes);
+             const auto &id = clock.id;
+-            std::cout << "{\"profile\":" << (!config.trace.empty() ? 1 : 0) << ",\"sample\":" << sample
++            std::cout << "{\"profile\":" << (trial ? 1 : 0) << ",\"sample\":" << sample
+                 << ",\"page\":" << page << ",\"connection\":" << id.connection << ",\"engine\":" << id.engine
+                 << ",\"session\":" << id.session << ",\"composition\":" << id.composition
+@@ -80,4 +84,43 @@
+         }
+         require(total == 180);
++    }
++
++    // Additional controls after all long-reading measurements. Only
++    // elapsed driver durations and protocol page counts leave the process.
++    for (int sample = 0; sample <= runs; ++sample) {
++        size_t index = 0;
++        Extra current;
++        for (std::string text : {"n","ni","nih","niha","nihao","niha","nihao","zhanshi","zhongguo","shi","xi'an"}) {
++            size_t turn = 0;
++            for (;;) {
++                require(turn < 40);
++                clock.requests = 0;
++                const auto deadline = pipe::now() + tsf::DeadlineMs;
++                const auto start = Executor::traceNow();
++                auto result = turn ? client.fetchMore(text,true,settings,deadline) : client.fetch(text,true,settings,deadline);
++                const auto end = Executor::traceNow();
++                require(result.complete && !result.behind && !result.cursorLost && result.identity == client.identity());
++                require(clock.requests > 0 && (!turn || clock.requests == 1));
++                current.push_back({uint8_t(index),uint8_t(turn),uint8_t(clock.requests),uint8_t(result.morePages),
++                                  uint8_t(result.roundComplete),uint8_t(result.maxRound)});
++                auto save = [&](const auto &items) {
++                    for(size_t i = 0; i < items.size(); i += MaxCandidates) {
++                        const auto n = (std::min)(MaxCandidates, items.size() - i);
++                        current.push_back(encodePayload(CandidatePage{text,false,{items.begin()+i,items.begin()+i+n},false,result.identity}));
++                    }
++                    current.emplace_back();
++                };
++                save(result.words);
++                for(auto &round:result.extraRounds) save(round);
++                std::cout << "{\"extra\":1,\"profile\":" << (trial ? 1 : 0) << ",\"sample\":" << sample
++                          << ",\"case\":" << index << ",\"turn\":" << turn << ",\"requests\":" << clock.requests
++                          << ",\"duration\":" << end-start << "}\n";
++                if (!result.morePages || index<6) break;
++                ++turn;
++            }
++            ++index;
++        }
++        if (extraReference.empty()) extraReference = current;
++        else require(extraReference == current);
+     }
+     // Keep the pipe open through the orderly stop and trace flush.
+@@ -98,9 +141,9 @@
+         plain.connections = plain.threads = 1;
+         auto measured = plain;
+-        measured.executable = argv[2]; measured.trace = argv[5];
++        measured.executable = argv[2]; require(std::wstring(argv[5]) == L"-");
+         Reference reference;
+         const int runs = mode == L"smoke" ? 1 : 6;
+-        exercise(mode == L"ba" ? measured : plain, runs, reference);
+-        exercise(mode == L"ba" ? plain : measured, runs, reference);
++        exercise(mode == L"ba" ? measured : plain, runs, reference, mode == L"ba");
++        exercise(mode == L"ba" ? plain : measured, runs, reference, mode != L"ba");
+         return 0;
+     } catch (...) {
+diff --git a/scripts/compare-perf08e.py b/scripts/compare-perf08e.py
+new file mode 100644
+--- /dev/null
++++ b/scripts/compare-perf08e.py
+@@ -0,0 +1,93 @@
++"""PERF-08e archival paired control. Only run in an isolated b6f137a checkout."""
++import argparse
++import hashlib, json, sys, tempfile, subprocess, statistics
++from pathlib import Path
++root=Path(__file__).resolve().parents[1]
++sys.path.insert(0,str(root/'scripts'))
++import base_dictionary
++from japanese_packages import change
++
++def sha(p):
++    return hashlib.sha256(p.read_bytes()).hexdigest()
++
++def run(theme,smoke,folder_path,lexicon):
++    binaries=[folder_path/f'{name}.exe' for name in ('Compare','OldHost','NewHost')]
++    hashes={p.name:sha(p) for p in binaries}
++    raw=[]
++    extra=[]
++    with tempfile.TemporaryDirectory(prefix='harukoto-perf08e-') as temp:
++        folder=Path(temp).resolve()
++        base, themes=folder/'base', folder/'themes'
++        hashes['base']=base_dictionary.create(lexicon,base,'1.0.0-perf08')
++        if theme:
++            change(themes,'import',root/'Resources/DictionaryPackages/ff14/full/manifest.json')
++            change(themes,'enable','harukoto-ff14')
++            snapshot=themes/(themes/'CURRENT').read_text(encoding='ascii')/'enabled.tsv'
++            hashes['theme']=sha(snapshot)
++        for mode in (('smoke',) if smoke else ('ab','ba')):
++            proc=subprocess.run([*binaries,base,themes if theme else '-', '-', mode],stdout=subprocess.PIPE,check=True,timeout=120)
++            records=[json.loads(line) for line in proc.stdout.splitlines()]
++            rows=[r for r in records if 'extra' not in r]
++            small=[r for r in records if 'extra' in r]
++            assert len(small)>0 and len(small)%2 == 0
++            half=len(small)//2
++            for a,b in zip(small[:half],small[half:]):
++                if mode=='ba': a,b=b,a
++                assert a['profile']==0 and b['profile']==1 and min(a['duration'],b['duration'])>0
++                assert all(a[key]==b[key] for key in ('sample','case','turn','requests'))
++                if not a['sample']: continue
++                extra.append(dict(mode=mode,sample=a['sample'],case=a['case'],turn=a['turn'],requests=a['requests'],
++                                  old_ns=a['duration'],new_ns=b['duration']))
++            n=(2 if smoke else 7)*4
++            assert len(rows)==2*n
++            for j,row in enumerate(rows):
++                assert row['profile']==int((j>=n) != (mode=='ba'))
++                assert (row['sample'],row['page'])==divmod(j%n,4)
++                assert row['start']<=row['sent']<=row['received']<=row['end']
++                if j%n: assert row['request']==rows[j-1]['request']+1 and row['start']>=rows[j-1]['end']
++            for j in range(4,n):
++                a,b=rows[j],rows[j+n]
++                if mode=='ba': a,b=b,a
++                raw.append(dict(mode=mode,sample=a['sample'],page=a['page'],old_ns=a['end']-a['start'],new_ns=b['end']-b['start']))
++    assert all(hashes[p.name]==sha(p) for p in binaries)
++    groups={}
++    for page in range(4):
++        rows=[r for r in raw if r['page']==page]
++        a=[r['old_ns']/1e6 for r in rows]
++        b=[r['new_ns']/1e6 for r in rows]
++        delta=[(r['new_ns']-r['old_ns'])/1e6 for r in rows]
++        groups[page]=dict(n=len(rows),old_ms=statistics.median(a),new_ms=statistics.median(b),paired_delta_ms=statistics.median(delta),
++                          old_max=max(a),new_max=max(b),faster=sum(d<0 for d in delta))
++    subsets={}
++    for label,subset in (('typing7',[r for r in extra if r['case']<=6 and not r['turn']]),
++                         ('others4',[r for r in extra if r['case']>6 and not r['turn']]),
++                         ('expansions',[r for r in extra if r['turn']])):
++        grid={}
++        for r in subset:
++            key=r['mode'],r['sample']
++            values=grid.setdefault(key,[0,0,0,0])
++            values[0]+=r['old_ns']; values[1]+=r['new_ns']; values[2]+=1; values[3]+=r['requests']
++        assert len(grid)==(1 if smoke else 12)
++        assert len({(v[2],v[3]) for v in grid.values()})==1
++        a,b,n,m=zip(*grid.values())
++        if label!='expansions': assert n[0]==(7 if label=='typing7' else 4)
++        subsets[label]=dict(n=len(grid),actions=n[0],requests=m[0],old_ms=statistics.median(a)/1e6,new_ms=statistics.median(b)/1e6,
++                            paired_delta_ms=statistics.median([y-x for x,y in zip(a,b)])/1e6,faster=sum(y<x for x,y in zip(a,b)))
++    return dict(controls=subsets,control_pairs=extra,order='AB' if smoke else 'ABBA',ff14=theme,ordinary_hosts=True,mode='direct-pipe',page_bytes_equal=True,hashes=hashes,pages=groups,pairs=raw)
++if __name__=='__main__':
++    if not __debug__:
++        raise RuntimeError('Run without -O to validate benchmark invariants')
++    parser=argparse.ArgumentParser(description=__doc__)
++    parser.add_argument('--bin',type=Path,required=True)
++    parser.add_argument('--lexicon',type=Path,required=True)
++    parser.add_argument('--smoke',action='store_true')
++    args=parser.parse_args()
++    for theme in (False,True):
++        report=run(theme,args.smoke,args.bin.resolve(),args.lexicon.resolve())
++        if args.smoke:
++            print('smoke',theme,'passed: page parity and order')
++            continue
++        out=args.bin/('perf08e-ff14.json' if theme else 'perf08e-base.json')
++        with out.open('x',encoding='utf-8') as stream:
++            print(json.dumps(report,indent=2),file=stream)
++        print(theme,report['pages'],report['controls'])
