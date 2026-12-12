@@ -1,6 +1,6 @@
 # 晴词开发计划
 
-更新：2026-12-12。当前 Windows 0.4.4-alpha.37（源提交 d616a49，[未签名试用包](TRIAL.md)）。[PERF-01 基线](PERF_01.md)已归档，[PERF-02a 游戏 Shift 误切](WINDOWS_VALIDATION.md#perf-02a)修复通过自动回归，待打包与 Apex 实机。[PERF-02b 离屏计时](PERF_02B.md)已归档，实际呈现待测。[PERF-03 冷启动分解](PERF_03.md)已归档；[PERF-04](PERF_04.md)第一批已实现学习快照复用，[PERF-04b](PERF_04B.md)已定位摘要、模型复制与历史淘汰开销，[PERF-04c](PERF_04C.md)已减少摘要开销，[PERF-04d](PERF_04D.md)已验证有界后台回收，[PERF-04e](PERF_04E.md)已减少词频模型复制与个人表重建开销；下一步评估短语模型共享及个人表增量更新。独立引擎自 alpha.34 默认开启，VAL-01、RH-6、检查更新及 FF14-03 人工复核仍待执行。见[开发状态](DEVELOPMENT_STATUS.md)与[变更记录](DEVELOPMENT_CHANGELOG.md)。
+更新：2026-12-13。当前 Windows 0.4.4-alpha.37（源提交 d616a49，[未签名试用包](TRIAL.md)）。[PERF-01 基线](PERF_01.md)已归档，[PERF-02a 游戏 Shift 误切](WINDOWS_VALIDATION.md#perf-02a)修复通过自动回归，待打包与 Apex 实机。[PERF-02b 离屏计时](PERF_02B.md)已归档，实际呈现待测。[PERF-03 冷启动分解](PERF_03.md)已归档；[PERF-04](PERF_04.md)第一批已实现学习快照复用，[PERF-04b](PERF_04B.md)已定位摘要、模型复制与历史淘汰开销，[PERF-04c](PERF_04C.md)已减少摘要开销，[PERF-04d](PERF_04D.md)已验证有界后台回收，[PERF-04e](PERF_04E.md)已减少词频模型复制与个人表重建开销，[PERF-04f](PERF_04F.md)已共享短语组并验证日志回放；下一步评估个人表增量更新，冷启动另见 PERF-05。独立引擎自 alpha.34 默认开启，VAL-01、RH-6、检查更新及 FF14-03 人工复核仍待执行。见[开发状态](DEVELOPMENT_STATUS.md)与[变更记录](DEVELOPMENT_CHANGELOG.md)。
 
 ## 产品定位与本次结论
 

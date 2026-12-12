@@ -41,8 +41,10 @@ class Model {
 public:
     struct Entry { uint32_t count = 0; uint64_t order = 0; };
 private:
-    // reading + '\t' + script -> text -> entry
-    std::map<std::string, std::map<std::string, Entry>> readings_;
+    // PERF-04f: snapshots share immutable groups keyed by reading + script.
+    // Keep both maps ordered for byte-identical state and journal replay.
+    using Texts = std::map<std::string, Entry>;
+    std::map<std::string, std::shared_ptr<const Texts>> readings_;
     uint64_t clock_ = 0;
     size_t entries_ = 0;
     static std::string key(std::string_view reading, bool simplified) {
@@ -60,30 +62,56 @@ public:
     // Returns false when the pair cannot be stored. amount > 1 replays a
     // compacted journal row.
     bool record(std::string_view reading, std::string_view text, bool simplified, uint32_t amount = 1) {
+        std::shared_ptr<Texts> scratch;
+        return recordRow(reading, text, simplified, amount, scratch);
+    }
+private:
+    // Only replay may reuse a writable group, and only one it created in
+    // this call. No mutable handle survives a return to the caller, so
+    // groups held by earlier copies of the model are always read-only.
+    bool recordRow(std::string_view reading, std::string_view text, bool simplified, uint32_t amount,
+                   std::shared_ptr<Texts> &texts) {
         if (!amount || !acceptable(reading, text)) return false;
-        auto &texts = readings_[key(reading, simplified)];
-        auto found = texts.find(std::string(text));
-        if (found == texts.end()) {
-            if (texts.size() == MaxPerReading) {
-                // Drop the least useful alternative of this reading.
-                auto weakest = std::min_element(texts.begin(), texts.end(), [](const auto &a, const auto &b) {
+        auto group = key(reading, simplified);
+        const auto prior = readings_.lower_bound(group);
+        const bool exists = prior != readings_.end() && prior->first == group;
+        const bool reuse = exists && prior->second == texts;
+        if (!reuse) texts = exists ? std::make_shared<Texts>(*prior->second) : std::make_shared<Texts>();
+        const auto before = texts->size();
+        std::string value(text);
+        auto found = texts->find(value);
+        if (found == texts->end()) {
+            auto weakest = texts->end();
+            if (texts->size() == MaxPerReading) {
+                weakest = std::min_element(texts->begin(), texts->end(), [](const auto &a, const auto &b) {
                     return a.second.count != b.second.count ? a.second.count < b.second.count : a.second.order < b.second.order;
                 });
-                texts.erase(weakest); --entries_;
             }
-            found = texts.emplace(std::string(text), Entry{}).first; ++entries_;
+            // Allocate first: failure must not drop an existing alternative.
+            found = texts->emplace(std::move(value), Entry{}).first;
+            if (weakest != texts->end()) texts->erase(weakest);
         }
         found->second.count = (std::min)(MaxCount, found->second.count + amount);
-        found->second.order = ++clock_;
-        if (entries_ > MaxEntries) evict();
+        found->second.order = clock_ + 1;
+        // Publish the replacement before committing its size and clock.
+        const auto after = texts->size();
+        if (!exists) readings_.emplace_hint(prior, std::move(group), texts);
+        else if (!reuse) prior->second = texts;
+        entries_ = entries_ - before + after;
+        ++clock_;
+        if (entries_ > MaxEntries) {
+            texts.reset();
+            evict();
+        }
         return true;
     }
+public:
     // Most selected first; the most recent selection breaks a tie, so one
     // correction is enough to replace one mistake.
     std::vector<std::string> recall(std::string_view reading, bool simplified) const {
         const auto found = readings_.find(key(reading, simplified));
         if (found == readings_.end()) return {};
-        std::vector<std::pair<std::string, Entry>> ranked(found->second.begin(), found->second.end());
+        std::vector<std::pair<std::string, Entry>> ranked(found->second->begin(), found->second->end());
         std::sort(ranked.begin(), ranked.end(), [](const auto &a, const auto &b) {
             return a.second.count != b.second.count ? a.second.count > b.second.count : a.second.order > b.second.order;
         });
@@ -95,10 +123,15 @@ public:
     bool forget(std::string_view reading, std::string_view text, bool simplified) {
         const auto group = readings_.find(key(reading, simplified));
         if (group == readings_.end()) return false;
-        const auto found = group->second.find(std::string(text));
-        if (found == group->second.end()) return false;
-        group->second.erase(found); --entries_;
-        if (group->second.empty()) readings_.erase(group);
+        const auto found = group->second->find(std::string(text));
+        if (found == group->second->end()) return false;
+        if (group->second->size() == 1) readings_.erase(group);
+        else {
+            auto texts = std::make_shared<Texts>(*group->second);
+            texts->erase(found->first);
+            group->second = std::move(texts);
+        }
+        --entries_;
         return true;
     }
     // Journal row: count<TAB>script<TAB>reading<TAB>text<LF>.
@@ -113,6 +146,7 @@ public:
     // Replays complete rows; malformed rows are skipped one by one. Returns
     // the number of bytes consumed, never splitting a row.
     size_t replay(std::string_view data) {
+        std::shared_ptr<Texts> scratch;
         size_t consumed = 0;
         for (;;) {
             const auto end = data.find('\n', consumed);
@@ -123,8 +157,9 @@ public:
             const auto first = line.find('\t');
             const auto second = first == line.npos ? line.npos : line.find('\t', first + 1);
             const auto third = second == line.npos ? line.npos : line.find('\t', second + 1);
-            if (third == line.npos || first == 0 || first > 2) continue;
+            if (third == line.npos || first == 0 || first > 2) { scratch.reset(); continue; }
             if (line.substr(0, first) == "-") {
+                scratch.reset();
                 const auto script = line.substr(first + 1, second - first - 1);
                 if (script == "s" || script == "t") forget(line.substr(second + 1, third - second - 1), line.substr(third + 1), script == "s");
                 continue;
@@ -133,8 +168,9 @@ public:
             bool digits = true;
             for (char c : line.substr(0, first)) { digits = digits && c >= '0' && c <= '9'; count = count * 10 + static_cast<uint32_t>(c - '0'); }
             const auto script = line.substr(first + 1, second - first - 1);
-            if (!digits || !count || (script != "s" && script != "t")) continue;
-            record(line.substr(second + 1, third - second - 1), line.substr(third + 1), script == "s", count);
+            if (!digits || !count || (script != "s" && script != "t") ||
+                !recordRow(line.substr(second + 1, third - second - 1), line.substr(third + 1), script == "s", count, scratch))
+                scratch.reset();
         }
         return consumed;
     }
@@ -143,7 +179,7 @@ public:
     std::string state() const {
         std::string out = "phrases " + std::to_string(clock_) + ' ' + std::to_string(entries_) + '\n';
         for (const auto &reading : readings_)
-            for (const auto &text : reading.second)
+            for (const auto &text : *reading.second)
                 out += reading.first + '\t' + text.first + '\t' + std::to_string(text.second.count) + '\t' + std::to_string(text.second.order) + '\n';
         return out;
     }
@@ -154,7 +190,7 @@ public:
         for (const auto &reading : readings_) {
             const auto tab = reading.first.rfind('\t');
             const bool simplified = reading.first.back() == 's';
-            for (const auto &text : reading.second)
+            for (const auto &text : *reading.second)
                 items.push_back({text.second.order, row(std::string_view(reading.first).substr(0, tab), text.first, simplified, text.second.count)});
         }
         std::sort(items.begin(), items.end(), [](const Item &a, const Item &b) { return a.order < b.order; });
@@ -166,15 +202,24 @@ private:
     void evict() {
         // Rare: remove the oldest tenth rather than one entry per selection.
         std::vector<uint64_t> orders;
-        for (const auto &reading : readings_) for (const auto &text : reading.second) orders.push_back(text.second.order);
+        for (const auto &reading : readings_) for (const auto &text : *reading.second) orders.push_back(text.second.order);
         std::nth_element(orders.begin(), orders.begin() + orders.size() / 10, orders.end());
         const auto threshold = orders[orders.size() / 10];
+        const auto expired = [threshold](const auto &text) { return text.second.order <= threshold; };
         for (auto reading = readings_.begin(); reading != readings_.end();) {
-            for (auto text = reading->second.begin(); text != reading->second.end();) {
-                if (text->second.order <= threshold) { text = reading->second.erase(text); --entries_; }
-                else ++text;
+            const auto &texts = *reading->second;
+            const auto removed = static_cast<size_t>(std::count_if(texts.begin(), texts.end(), expired));
+            if (removed == texts.size()) {
+                reading = readings_.erase(reading);
+            } else {
+                if (removed) {
+                    auto kept = std::make_shared<Texts>();
+                    for (const auto &text : texts) if (!expired(text)) kept->insert(kept->end(), text);
+                    reading->second = std::move(kept);
+                }
+                ++reading;
             }
-            reading = reading->second.empty() ? readings_.erase(reading) : std::next(reading);
+            entries_ -= removed;
         }
     }
 };

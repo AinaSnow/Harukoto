@@ -45,19 +45,39 @@ static void model() {
     Model bounded;
     for (size_t i = 0; i < MaxPerReading; ++i) bounded.record("yi", "text" + std::to_string(i), true);
     bounded.record("yi", "text0", true);
+    const Model beforeReplacement = bounded;
     bounded.record("yi", "new", true);
     const auto kept = bounded.recall("yi", true);
     assert(kept.size() == MaxPerReading && kept.front() == "text0");
     assert(std::find(kept.begin(), kept.end(), "text1") == kept.end() && std::find(kept.begin(), kept.end(), "new") != kept.end());
+    assert(beforeReplacement.recall("yi", true).back() == "text1");
     // The total is bounded as well; the oldest selections are dropped together.
     Model large;
-    for (size_t i = 0; i <= MaxEntries; ++i) {
+    for (size_t i = 0; i < MaxEntries - 1; ++i) {
         std::string reading;
         for (size_t value = i; reading.size() < 4; value /= 26) reading += static_cast<char>('a' + value % 26);
         large.record(reading, "x", true);
     }
-    assert(large.size() < MaxEntries && large.size() > MaxEntries * 8 / 10);
-    assert(large.recall("aaaa", true).empty());
+    // Eviction removes the oldest tenth including the threshold entry. It
+    // must not mutate the shared group whose newer alternative survives.
+    assert(large.record("aaaa", "y", true));
+    const Model full = large;
+    const auto digest = base_dictionary::sha256(full.state());
+    assert(large.record("zzzzz", "z", true));
+    assert(large.size() == MaxEntries - (MaxEntries + 1) / 10);
+    assert(large.recall("aaaa", true) == Texts{"y"} && large.recall("baaa", true).empty());
+    assert(large.recall("zzzzz", true) == Texts{"z"});
+    // In a single replay, the group being written can itself be partially
+    // evicted. The next row must update the surviving group, not its old copy.
+    Model batched = full, direct = full;
+    const std::string burst = "1\ts\taaaa\ty\n1\ts\taaaa\tz\n2\ts\taaaa\ty\n";
+    assert(batched.replay(burst) == burst.size());
+    assert(direct.record("aaaa", "y", true) && direct.record("aaaa", "z", true));
+    assert(direct.record("aaaa", "y", true, 2));
+    assert((batched.recall("aaaa", true) == Texts{"y", "z"}));
+    assert(batched.state() == direct.state() && batched.snapshot() == direct.snapshot());
+    assert((full.size() == MaxEntries && full.recall("aaaa", true) == Texts{"y", "x"}));
+    assert(full.recall("baaa", true) == Texts{"x"} && base_dictionary::sha256(full.state()) == digest);
     // A snapshot replays to the same ranking, and broken rows are skipped singly.
     Model copy;
     const auto rows = memory.snapshot();
@@ -67,6 +87,61 @@ static void model() {
     const std::string mixed = "1\ts\tni\t你\nbroken\n0\ts\tni\t尼\n1\tx\tni\t泥\n\t\t\t\n1\ts\tNI\t你\n2\tt\tni\t妳\r\n1\ts\tni\t拟";
     assert(damaged.replay(mixed) == mixed.rfind('\n') + 1); // The unterminated last row waits for its newline.
     assert(damaged.recall("ni", true) == Texts{"你"} && damaged.recall("ni", false) == Texts{"妳"} && damaged.size() == 2);
+}
+
+// Phrase snapshots retain their exact ranking, journal and digest input
+// while a writer corrects the same reading or removes one of its scripts.
+static void phraseCopies() {
+    Model live;
+    assert(live.record("shi", "是", true, 2));
+    assert(live.record("shi", "式", true));
+    assert(live.record("shi", "時", false));
+    assert(live.record("xi'an", "西安", true));
+    const Model history = live;
+    const std::string state =
+        "phrases 4 4\n"
+        "shi\ts\t式\t1\t2\n"
+        "shi\ts\t是\t2\t1\n"
+        "shi\tt\t時\t1\t3\n"
+        "xi'an\ts\t西安\t1\t4\n";
+    const std::string rows = "2\ts\tshi\t是\n1\ts\tshi\t式\n1\tt\tshi\t時\n1\ts\txi'an\t西安\n";
+    const auto verify = [&] {
+        assert(history.state() == state && history.snapshot() == rows);
+        assert((history.recall("shi", true) == Texts{"是", "式"}));
+        assert(history.recall("shi", false) == Texts{"時"});
+    };
+    verify();
+    auto reader = std::async(std::launch::async, [&] {
+        for (int i = 0; i < 64; ++i) verify();
+    });
+    assert(live.record("shi", "式", true));
+    assert((live.recall("shi", true) == Texts{"式", "是"})); // Tie broken by recency.
+    const Model corrected = live;
+    const std::string edit = "-\ts\tshi\t式\n-\tt\tshi\t時\n8\ts\tshi\t是\n";
+    assert(live.replay(edit) == edit.size());
+    assert(live.state() == "phrases 6 2\nshi\ts\t是\t8\t6\nxi'an\ts\t西安\t1\t4\n");
+    assert(live.snapshot() == "1\ts\txi'an\t西安\n8\ts\tshi\t是\n");
+    live = history;
+    assert(live.forget("shi", "是", true) && !live.forget("shi", "是", true));
+    assert(live.recall("shi", true) == Texts{"式"});
+    live.clear();
+    assert(live.state() == "phrases 0 0\n");
+    reader.get();
+    // Cold replay: consecutive writes, a script switch, an intervening
+    // reading, then removal and recreation of the entire simplified group.
+    Model batched, direct;
+    const std::string burst = "1\ts\tshi\t是\n2\ts\tshi\t式\n1\tt\tshi\t是\n1\ts\txi'an\t西安\n"
+                              "1\ts\tshi\t式\n-\ts\tshi\t是\n-\ts\tshi\t式\n1\ts\tshi\t市\n2\ts\tshi\t市\n";
+    assert(batched.replay(burst) == burst.size());
+    assert(direct.record("shi", "是", true) && direct.record("shi", "式", true, 2));
+    assert(direct.record("shi", "是", false) && direct.record("xi'an", "西安", true));
+    assert(direct.record("shi", "式", true));
+    assert(direct.forget("shi", "是", true) && direct.forget("shi", "式", true));
+    assert(direct.record("shi", "市", true) && direct.record("shi", "市", true, 2));
+    assert(batched.state() == direct.state() && batched.snapshot() == direct.snapshot());
+    verify();
+    assert((corrected.recall("shi", true) == Texts{"式", "是"}));
+    assert(corrected.recall("shi", false) == Texts{"時"});
 }
 
 // Golden bytes from the original WIN-03 serializer, shared by TSF and host.
@@ -593,7 +668,7 @@ static void forgetting(const std::filesystem::path &folder) {
 
 int wmain(int argc, wchar_t **argv) {
     assert(argc == 2);
-    model(); wordState(); wordCopies(); words(); candidates(); preference();
+    model(); phraseCopies(); wordState(); wordCopies(); words(); candidates(); preference();
     const auto folder = std::filesystem::path(argv[1]) / (L"selection-memory-" + std::to_wstring(GetCurrentProcessId()));
     std::filesystem::create_directories(folder);
     store(folder);
