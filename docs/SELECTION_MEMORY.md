@@ -1,6 +1,6 @@
 # 选词记忆
 
-CN-06，2026-11-12；CN-06c 个人词频，2026-11-19。实现位于 `Windows/SelectionMemory.h`，接入点在 `Windows/TextService.cpp`，核心接口在 `Core/MeowpuutCore.h`（`mpn_personal_*`、`mpn_candidate_words`），管理脚本为 `Windows/manage-selection-memory.ps1`。CN-06a／b 从 alpha.24 起随安装包提供，默认开启；CN-06c 随 alpha.26 打包。同一目录、同一个存储对象和管理脚本还承载手动添加的个人词（DICT-02b，2026-11-20，源码完成，未打包），见[个人词](#个人词dict-02b)。
+CN-06，2026-11-12；CN-06c 个人词频，2026-11-19。实现位于 `Windows/SelectionMemory.h`，接入点在 `Windows/TextService.cpp`，核心接口在 `Core/MeowpuutCore.h`（`mpn_personal_*`、`mpn_candidate_words`），管理脚本为 `Windows/manage-selection-memory.ps1`。CN-06a／b 从 alpha.24 起随安装包提供，默认开启；CN-06c 随 alpha.26 打包。同一目录、同一个存储对象和管理脚本还承载手动添加的个人词（DICT-02b，随 alpha.27 打包），见[个人词](#个人词dict-02b)。
 
 选词记忆分两层，共用一个开关、一个目录和同一套查看／清除流程：
 
@@ -70,7 +70,7 @@ CN-06，2026-11-12；CN-06c 个人词频，2026-11-19。实现位于 `Windows/Se
 
 ## 个人词（DICT-02b）
 
-2026-11-20，源码完成，未打包。用户明确添加的中文词（人名、新词等），用法见[操作指南](USER_GUIDE.md#添加自己的词下一个试用包起dict-02b尚未打包)。这里记录设计。
+alpha.27 起随包提供。用户明确添加的中文词（人名、新词等），用法见[操作指南](USER_GUIDE.md#添加自己的词dict-02b)。这里记录设计。
 
 ### 存储：与选词记忆共用什么、不共用什么
 
@@ -249,7 +249,7 @@ $restored = Join-Path $env:LOCALAPPDATA 'Harukoto-learning-restored'
 
 没有验证的部分：真实应用里的实际效果、多个真实应用同时输入。评测探针不加载选词记忆和个人词频，所以两套评测的数字不受影响，也不反映它的效果。
 
-实验中的独立引擎（`Windows/Engine*.h`）没有接入选词记忆和个人词频，行为不变。个人数据目前由接入层持有：接入层读写文件、计算权重，再把加分表交给核心；核心只读这张表。将来接入 TSF（阶段二第 6 步）之前，需要决定由引擎还是接入层负责这份数据：若由引擎负责，`MPNPersonal` 的填充应随引擎迁移，接入层只转发确认的选择。
+[独立引擎接入后](ENGINE_TSF.md)，应用内的接入层负责记录已确认的选择，并随查询发送选词记忆、个人词频和个人词表的状态摘要。引擎只读加载这些数据，按摘要匹配快照。首页查询找不到一致的快照时，接入层用进程内候选回退。开发版[按组更新个人词频表](PERF_04G.md)，旧查询仍使用原快照。
 
 ## 测量（DICT-02b）
 
@@ -281,4 +281,4 @@ $restored = Join-Path $env:LOCALAPPDATA 'Harukoto-learning-restored'
 - `tsf_focus_cancel`：直接调用正式路径，替换文件后下一次检查即生效、句中可用、关闭选词记忆仍可用、选择上屏、修订、繁体（给定与转换）、清空与删除后恢复原样。
 - `selection_memory_tool`：脚本添加（音节拆分、带调字母、同词更新）、拒绝非法读音与文字、修订保留位置与冲突、删除、回退与再回退、导出即原表、清除后导入还原、坏文件不导入、合并导入与替换导入、文件被短暂占用时重试替换、查看与列表、关闭开关和 `-Clear` 不动个人词。
 
-没有验证：真实应用里的效果与两个应用同时生效的时机；设置窗口里没有入口；实验独立引擎（`Windows/Engine*.h`）没有接入个人词。
+没有验证：真实应用里的效果与两个应用同时生效的时机；设置窗口里没有入口。

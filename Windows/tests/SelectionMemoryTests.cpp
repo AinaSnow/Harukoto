@@ -7,6 +7,7 @@
 #include <future>
 #include <iostream>
 #include <optional>
+#include <system_error>
 #include <tuple>
 
 using namespace selection_memory;
@@ -522,15 +523,26 @@ static void userWords(const std::filesystem::path &folder) {
         std::ofstream out(file, std::ios::binary | std::ios::trunc); out << data;
     };
     const auto temporary = folder / L"selection-memory-user.tmp";
+    // A just-closed fixture can briefly return ACCESS_DENIED on replacement.
+    // Retry only that rename, never polling the store or rewriting either file.
+    const auto replaceTable = [&] {
+        for (int attempt = 0; ; ++attempt) {
+            if (MoveFileExW(temporary.c_str(), store.userWordsFile().c_str(), MOVEFILE_REPLACE_EXISTING)) return;
+            const DWORD error = GetLastError();
+            if (error != ERROR_ACCESS_DENIED || attempt == 5)
+                throw std::system_error(error, std::system_category(), "replace test user word table");
+            Sleep(10);
+        }
+    };
     write(temporary, "zhang'san\t张珊\n");
-    assert(MoveFileExW(temporary.c_str(), store.userWordsFile().c_str(), MOVEFILE_REPLACE_EXISTING));
+    replaceTable();
     assert(!store.pollUserWords(1500) && store.userWords().empty()); // Within the interval: not looked at.
     assert(store.pollUserWords(4000) && store.userWords().size() == 1);
     const auto first = store.userWordsRevision();
     assert(first && !store.pollUserWords(7000) && store.userWordsRevision() == first);
     // Same size, replaced: the identity changed.
     write(temporary, "zhang'san\t张姗\n");
-    assert(MoveFileExW(temporary.c_str(), store.userWordsFile().c_str(), MOVEFILE_REPLACE_EXISTING));
+    replaceTable();
     assert(store.pollUserWords(10000) && store.userWords().entries()[0].text == "张姗" && store.userWordsRevision() != first);
     // Edited in place.
     write(store.userWordsFile(), "zhang'san\t张姗\nqing'ci\t晴词\n");
@@ -544,10 +556,10 @@ static void userWords(const std::filesystem::path &folder) {
     }
     // Too large: ignored, the last good table stays.
     write(temporary, std::string(UserWordModel::MaxFile + 1, '#'));
-    assert(MoveFileExW(temporary.c_str(), store.userWordsFile().c_str(), MOVEFILE_REPLACE_EXISTING));
+    replaceTable();
     assert(!store.pollUserWords(19000) && store.userWords().size() == 2);
     write(temporary, "shi\t式\n");
-    assert(MoveFileExW(temporary.c_str(), store.userWordsFile().c_str(), MOVEFILE_REPLACE_EXISTING));
+    replaceTable();
     assert(store.pollUserWords(22000) && store.userWords().size() == 1);
     // Deleted: empty.
     std::filesystem::remove(store.userWordsFile());
@@ -563,7 +575,7 @@ static void userWords(const std::filesystem::path &folder) {
     std::string large;
     for (size_t i = 0; i < UserWordModel::MaxWords; ++i) large += "zhang'san\t张" + std::to_string(i) + "\n";
     write(temporary, large);
-    assert(MoveFileExW(temporary.c_str(), store.userWordsFile().c_str(), MOVEFILE_REPLACE_EXISTING));
+    replaceTable();
     const auto started = Clock::now();
     assert(store.pollUserWords(50000) && store.userWords().size() == UserWordModel::MaxWords);
     const double readMs = since(started);
