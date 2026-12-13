@@ -616,6 +616,9 @@ if(BUILD_TESTING)
                     set_tests_properties(cn09_input_cost PROPERTIES TIMEOUT 90)
                     add_test(NAME cn10_context COMMAND "${Python3_EXECUTABLE}" -X utf8 "${CMAKE_CURRENT_SOURCE_DIR}/../scripts/benchmark-cn10.py" --probe $<TARGET_FILE:harukoto_cn10_probe> --lexicon "${MEOWPUUT_LEXICON_DIR}" --runs 5)
                     set_tests_properties(cn10_context PROPERTIES TIMEOUT 180)
+                    add_test(NAME ff14_reading_preview COMMAND "${Python3_EXECUTABLE}" -B -X utf8 "${CMAKE_CURRENT_SOURCE_DIR}/../scripts/preview-ff14-readings.py"
+                        --probe $<TARGET_FILE:harukoto_cn10_probe> --lexicon "${MEOWPUUT_LEXICON_DIR}")
+                    set_tests_properties(ff14_reading_preview PROPERTIES TIMEOUT 180)
                     add_test(NAME perf09_same_pids_smoke COMMAND "${Python3_EXECUTABLE}" -X utf8 "${CMAKE_CURRENT_SOURCE_DIR}/../scripts/benchmark-cn02.py"
                         --benchmark $<TARGET_FILE:harukoto_engine_cn02_benchmark> --engine $<TARGET_FILE:harukoto_engine_owner_test>
                         --lexicon "${MEOWPUUT_LEXICON_DIR}" --large-only --soak-rounds 2 --soak-idle-ms 1000 --no-themes --large-entries 500)

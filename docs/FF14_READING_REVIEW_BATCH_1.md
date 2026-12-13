@@ -30,8 +30,33 @@
 ## 已做的只读校验
 
 - 用 Resources/DictionaryPackages/ff14/full/reviewed-source.json 的 entries 按精确中文名和 ID 匹配，取 triggers.pinyin、pinyin_review 和中日英名称；再核同目录 ff14-words.txt 的实际文本行与 DataSources/FF14/reading-audit.tsv 的多音字位置。10/10 记录及旧键一致。文件名 reviewed-source 不表示已经逐项人工复核。
-- 9 个建议新键彼此不同；对照现有包所有英文／拼音触发和本地生成的 native-pinyin.tsv 第一列，**相同完整键匹配均为 0**。不是候选无冲突的证明：简拼、模糊输入、可组合词、别名、排序与上屏未测。
+- 9 个建议新键彼此不同；对照现有包所有英文／拼音触发和本地生成的 native-pinyin.tsv 第一列，**相同完整键匹配均为 0**。这不证明候选无冲突。下节补测完整键排序；简拼、模糊输入、别名和实机上屏仍未测。
 - 审查的源文件实际字节 SHA-256：reviewed-source.json 为 e4ea26c8aa0bad57d1dcc30644db74db91a96d8028b8bad3626f6646ad6251fc；ff14-words.txt 为 dcfc1a8e3bf179c9db2950d7ed948e8973ffcf429876baad37a8db3d9de76ddc；native-pinyin.tsv 为 2ddbee63379ecb88c511693a17af46eee848f627901458990551f960eb5d9d09。
+
+## 批准前的隔离试打（2026-12-13）
+
+**只预览键位影响，不判读音。** 基于 b627245 的 Windows x64 Release 测试探针，沿用上方三份文件。用[试打脚本](../scripts/preview-ff14-readings.py)对比关闭主题、正式 0.5.0 和临时试改三组。读入原包并核对审计记录及导出词表；只在内存里按精确 ID 定位到唯一的拼音记录，改键后将运行时快照写在临时目录，退出清理。不写修订表，不产生 reviewed 记录或可分发的新包。
+
+在仓库根运行（已构建 Release 探针及基础词库）：
+
+```powershell
+python -B -X utf8 scripts/preview-ff14-readings.py --probe .build/windows/msvc/Release/harukoto_cn10_probe.exe --lexicon .build/windows/ime
+```
+
+默认只试首批 4 个 ID。命令末尾加 `--trial placename-516` 可只试一个；多个 ID 分别指定 `--trial`，仅允许上表 10 个精确 ID，不能重复。CTest 的 `ff14_reading_preview` 跑默认组。正式批准后若原包不再是这批自动读音，需要先核对并更新固定样本，不能把旧草案当成发布门槛。
+
+下表为默认组的**中／日**名次。简体、纠错开、模糊音关，无个人词和选词记忆；对完整键调用 `WindowsDictionary::query`，仅统计消耗整键的中文和日文直出，并在独立测试会话中逐一 `Select` 核对返回文字与剩余键。0 表示首批引擎结果（最多 128 项）中没有命中该目标，不代表不能分段打出。
+
+| ID 与试打键 | 该键：原包 → 临时 | 旧键：原包 → 临时 |
+| --- | --- | --- |
+| placename-516 · shuijingdu | 0/0 → 1/6 | 1/5 → 1/0 |
+| placename-2951 · shuijingdu | 0/0 → 1/4 | 1/3 → 1/0 |
+| mount-8 · changxubao | 0/0 → 1/4 | 1/4 → 0/0 |
+| item-24146 · changshibanchangpao | 1/0 → 1/3 | 1/4 → 0/0 |
+
+- **兼容性取舍**：关闭主题时，旧键 shuijingdou 仍能选到中文「水晶都」，新键 changshibanchangpao 也已有中文「唱诗班长袍」第 1；只看中文命中会漏掉日文直出的改变。若直接替换，旧键 zhangxubao 和 changshibanzhangpao 都会失去原本的中日目标。是否需要兼容旧键仍待决定。
+- **额外对照**：单独试 placename-516，另一条同名地名仍留在旧键，未随它改读。另一次在临时快照同时试全部 10 个 ID，9 个新键均可整键选出中文第 1，10 种日文表记都在前 7 项。每轮均核 24 组输入与目标（10 个 ID × 新旧键，加 4 个负控）；中文锁定、前缀「使用」下三组首批响应除词库身份外一致，未变键的原包与试改结果一致。
+- 这些是测试会话的引擎结果，不是候选窗实际显示、游戏上屏或发版验收。临时试改没有运行构建时的常用词过滤，获准后仍须按下方步骤重建与比对。
 
 ## 维护者确认后再做
 
@@ -39,7 +64,7 @@
 2. 另建隔离输出目录重建并复核冲突表，尤其 mount 受常用词过滤。按 ID 比较新旧包，确保只改批准项的键与审查来源，中日英名称、假名、其余 ID 和人工简称不动。当前修订语义为替换，不自动保留旧拼音；是否兼容旧键另作决定。
 3. 用新／旧完整键和主题开／关分别查候选，不要求旧拼音下系统基础候选为空。地名核两种日文表记，检查“宗长耳环”“帝国千夫长”“兄长桥”均保留 zhang，七天长靴保留 chang；旧包普通中文与主题评测同时复跑，独立集只看汇总。正式键盘和游戏内上屏仍需另测。
 
-### 隔离自动验收要点（本次未运行）
+### 正式候选包的隔离自动验收要点（本次未运行）
 
 - 在独立副本上用已固定的来源和 pypinyin 0.55.0，先存原版结果；按实际获准 ID 建允许变更的列表。新输出必须是不存在的空目标名。脚本读取该副本的修订表。
 - 首轮运行 python scripts/build-ff14-full.py .build/ff14-full-sources Resources/DictionaryPackages/ff14/catalog.json .build/ff14-candidate-1。再用 python scripts/audit-ff14-readings.py .build/ff14-full-sources .build/windows/ime/native-pinyin.tsv --write-overrides --bundle .build/ff14-candidate-1 检查常用词冲突、人工行保留；该步骤会重写审计表与文档，**不要在主树上试**。改用新输出名再构建，并做前后差分。

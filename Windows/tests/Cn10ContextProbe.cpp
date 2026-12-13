@@ -161,8 +161,59 @@ static void run(const Dictionary &dictionary, bool context, int runs) {
     std::cout << "],\"private_bytes\":" << memory.PrivateUsage << ",\"working_set_bytes\":" << memory.WorkingSetSize
               << ",\"peak_working_set_bytes\":" << memory.PeakWorkingSetSize << "}\n";
 }
+
+// FF14-03: read exact (key, Chinese, Japanese) triples from a fixed offline
+// fixture. Never expose a user's candidates. Ranks refer to the first engine
+// response, not rendered pages. Select each full match in its own test session.
+static void preview(const Dictionary &dictionary) {
+    const auto user = memoryDigest(selection_memory::UserWordModel{});
+    for (std::string line; std::getline(std::cin, line);) {
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        std::istringstream row(line);
+        std::string input, chinese, japanese;
+        check(std::getline(row, input, '\t') && std::getline(row, chinese, '\t') && std::getline(row, japanese)
+              && !input.empty() && input.find_first_not_of("abcdefghijklmnopqrstuvwxyz") == std::string::npos
+              && !chinese.empty() && !japanese.empty() && japanese.find('\t') == std::string::npos, "preview fixture");
+        auto key = set(input.c_str());
+        key.extended = true;
+        key.settings.user = user;
+        const auto query = [&](Client &client) {
+            auto page = client.finish(client.start(key));
+            check(page.input == input && page.identity == dictionary->identity(), "stale preview");
+            return page;
+        };
+        std::string fresh;
+        const auto rank = [&](const std::string &target, bool direct) {
+            Client client(dictionary, 4);
+            const auto page = query(client);
+            if (fresh.empty()) fresh = digest(page);
+            else check(digest(page) == fresh, "preview repeat drift");
+            for (size_t i = 0; i < page.words.size(); ++i) {
+                const auto &word = page.words[i];
+                if (word.text != target || word.consumed != input.size() ||
+                    bool(word.flags & candidate_flag::Japanese) != direct ||
+                    bool(word.flags & candidate_flag::Direct) != direct) continue;
+                const auto commit = client.select(word);
+                check(commit.text == target && commit.remaining.empty() && commit.consumed == input.size(), "preview selection");
+                return i + 1;
+            }
+            return size_t(0);
+        };
+        const auto zh = rank(chinese, false), ja = rank(japanese, true);
+        Client control(dictionary, 5);
+        key.settings.locked = true;
+        key.settings.context = "使用";
+        const auto locked = digest(query(control));
+        std::cout << input << '\t' << zh << '\t' << ja << '\t' << fresh << '\t' << locked << '\n';
+    }
+}
+
 int wmain(int argc, wchar_t **argv) {
     try {
+        if (argc == 4 && std::wstring(argv[3]) == L"--ff14-preview") {
+            preview(WindowsDictionary::load(argv[1], std::wstring(argv[2]) == L"-" ? L"" : argv[2]));
+            return 0;
+        }
         check(argc == 5, "usage: probe BASE THEMES_OR_DASH 0_OR_1 RUNS");
         const int context = std::stoi(argv[3]), runs = std::stoi(argv[4]);
         check((context == 0 || context == 1) && runs >= 1 && runs <= 1000, "arguments");

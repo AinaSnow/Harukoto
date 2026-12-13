@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Documents;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
 
@@ -136,11 +137,45 @@ internal sealed class CandidateFrameQueue
     private readonly Dispatcher dispatcher;
     private readonly Func<IntPtr> foreground;
     private Pending tail;
+    private bool awaitingResume;
+    internal object PowerEpoch { get; private set; }
 
     internal CandidateFrameQueue(Dispatcher dispatcher, Func<IntPtr> foreground)
     {
         this.dispatcher = dispatcher;
         this.foreground = foreground;
+    }
+
+    // The hidden top-level receiver can get a suspend, an automatic resume and
+    // a later interactive resume for a single sleep. An HWND may remain the
+    // foreground through all three. Invalidate every pending batch, not just
+    // the tail, but do not wipe the first fresh frame on the second wake.
+    internal HwndSourceHook PowerHook(Action hide)
+    {
+        return delegate(IntPtr hwnd, int message, IntPtr wParam, IntPtr lParam, ref bool handled)
+        {
+            const int WM_POWERBROADCAST = 0x0218, PBT_APMSUSPEND = 4,
+                PBT_APMRESUMEAUTOMATIC = 18, PBT_APMRESUMESUSPEND = 7;
+            if (message != WM_POWERBROADCAST) return IntPtr.Zero;
+            bool suspend;
+            switch (wParam.ToInt64()) {
+                case PBT_APMSUSPEND: suspend = true; break;
+                case PBT_APMRESUMEAUTOMATIC:
+                case PBT_APMRESUMESUSPEND: suspend = false; break;
+                default: return IntPtr.Zero;
+            }
+            dispatcher.VerifyAccess();
+            // A renderer started during wake has no old frames to invalidate.
+            // Use this bit only to deduplicate, never to gate future input.
+            if (awaitingResume == suspend) return IntPtr.Zero;
+            awaitingResume = suspend;
+            var next = new object();
+            PowerEpoch = next;
+            // Don't call WPF synchronously from inside the hook. The reset
+            // precedes subsequent shows at the same Dispatcher priority.
+            PostBarrier(() => { if (PowerEpoch == next) hide(); });
+            return IntPtr.Zero; // leave the normal window processing intact
+        };
     }
 
     internal bool TryShow(IntPtr sender, Action apply)
@@ -151,13 +186,14 @@ internal sealed class CandidateFrameQueue
             tail.Apply = apply;
             return true;
         }
+        var epoch = PowerEpoch;
         var batch = new Pending { Sender = sender, Apply = apply };
         tail = batch;
         dispatcher.BeginInvoke(new Action(() => {
             // Rendering may re-enter the receiver. Never fold a new update
             // into the running callback or clear a later sender's pending work.
             if (tail == batch) tail = null;
-            if (batch.Sender == foreground()) batch.Apply();
+            if (batch.Sender == foreground() && epoch == PowerEpoch) batch.Apply();
         }));
         return true;
     }

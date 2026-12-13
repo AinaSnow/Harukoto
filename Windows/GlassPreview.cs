@@ -103,6 +103,10 @@ internal static class GlassPreview
                 ChangeWindowMessageFilterEx(receiver.Handle, 0x004A, 1, IntPtr.Zero);
                 IntPtr foreground = IntPtr.Zero;
                 var frames = new CandidateFrameQueue(app.Dispatcher, GetForegroundWindow);
+                receiver.AddHook(frames.PowerHook(() => {
+                    foreground = IntPtr.Zero;
+                    if (window.IsVisible) window.Hide();
+                }));
                 receiver.AddHook(delegate(IntPtr hwnd, int message, IntPtr sender, IntPtr data, ref bool handled)
                 {
                     if (message == 0x0010)
@@ -136,6 +140,7 @@ internal static class GlassPreview
 
                     bool accepted = frames.TryShow(sender, () =>
                     {
+                        var epoch = frames.PowerEpoch;
                         foreground = sender;
                         preedit.Text = parsed.Preedit;
                         header.Visibility = Visibility.Visible;
@@ -144,7 +149,9 @@ internal static class GlassPreview
                         var work = CandidateLayout.Prepare(window, strip, parsed.X, parsed.Y);
                         UpdateCandidates(strip, parsed.RenderFields, parsed.Highlighted, -1, parsed.Expanded, paw);
 
-                        CandidateLayout.Show(window, work, parsed.X, parsed.Y);
+                        // Preparing the HWND and laying out WPF may re-enter the receiver.
+                        if (epoch == frames.PowerEpoch)
+                            CandidateLayout.Show(window, work, parsed.X, parsed.Y);
                     });
                     return accepted ? new IntPtr(1) : IntPtr.Zero;
                 });

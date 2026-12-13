@@ -1,8 +1,11 @@
 // PERF-07b: drive the production queue with a real offscreen WPF Dispatcher.
-// Sender identities and the foreground are synthetic; no IPC or visible HWND.
+// Sender identities and the foreground are synthetic. Power messages only
+// target a private, invisible HWND on this thread; no broadcasts or real sleep.
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.InteropServices;
+using System.Windows.Interop;
 using System.Windows.Threading;
 
 internal static class Perf07FrameTests
@@ -14,6 +17,73 @@ internal static class Perf07FrameTests
         var frame = new DispatcherFrame();
         dispatcher.BeginInvoke(DispatcherPriority.ContextIdle, new Action(() => frame.Continue = false));
         Dispatcher.PushFrame(frame);
+    }
+
+    [DllImport("user32.dll", EntryPoint = "SendMessageW")]
+    static extern IntPtr SendMessage(IntPtr target, int message, IntPtr wParam, IntPtr lParam);
+
+    static void PowerTransitions(Dispatcher dispatcher)
+    {
+        var a = new IntPtr(1);
+        var front = a;
+        var queue = new CandidateFrameQueue(dispatcher, () => front);
+        var seen = new List<int>();
+        Action<int> show = seq => Check(queue.TryShow(a, () => seen.Add(seq)), "unexpected rejection");
+        const int suspend = 4, automatic = 18, interactive = 7;
+        var parameters = new HwndSourceParameters("Harukoto-Power-Test") {
+            WindowStyle = unchecked((int)0x80000000), Width = 1, Height = 1
+        };
+        using (var receiver = new HwndSource(parameters)) {
+            receiver.AddHook(queue.PowerHook(() => seen.Add(0)));
+            Action<int> signal = reason => SendMessage(receiver.Handle, 0x0218, new IntPtr(reason), IntPtr.Zero);
+
+            // Without the hook, the same HWND receives both old frames (11, 12)
+            // even though a power transition happened before Dispatcher dispatch.
+            show(10); Drain(dispatcher);
+            signal(interactive); signal(automatic); Drain(dispatcher);
+            Check(seen.SequenceEqual(new[] { 10 }), "late wake cleared a newly started renderer");
+            show(11);
+            queue.PostBarrier(() => seen.Add(-1));
+            show(12);
+            signal(suspend); signal(suspend); signal(automatic);
+            Check(seen.SequenceEqual(new[] { 10 }), "power hook ran WPF work inline");
+            Drain(dispatcher);
+            Check(seen.SequenceEqual(new[] { 10, -1, 0 }), "stale same-HWND batch crossed sleep or barrier lost");
+
+            // User-present may arrive after the first post-wake frame was already
+            // shown. Neither that nor an unrelated power-status change may hide it.
+            seen.Clear();
+            show(20); signal(automatic); show(21); Drain(dispatcher);
+            signal(interactive); signal(interactive); signal(automatic); signal(10); Drain(dispatcher);
+            Check(seen.SequenceEqual(new[] { 21 }), "duplicate wake cleared a fresh frame");
+
+            // Deliver suspend separately, then wake with only the interactive
+            // signal. Drop a frame pending between notifications. A same-HWND
+            // packet after wake must start a new batch and survive the reset.
+            seen.Clear();
+            signal(suspend); Drain(dispatcher);
+            show(30); signal(interactive); show(31); show(32); signal(automatic);
+            Drain(dispatcher);
+            Check(seen.SequenceEqual(new[] { 0, 0, 32 }), "reset reordered across first fresh frame");
+
+            // Power can re-enter a running render. Model its final pre-show guard.
+            seen.Clear();
+            queue.TryShow(a, () => {
+                var epoch = queue.PowerEpoch;
+                signal(suspend); signal(automatic);
+                show(41);
+                if (epoch == queue.PowerEpoch) seen.Add(40);
+            });
+            Drain(dispatcher);
+            Check(seen.SequenceEqual(new[] { 0, 41 }), "reentrant power did not retire old layout");
+
+            seen.Clear();
+            signal(suspend); signal(automatic); show(50);
+            front = new IntPtr(2);
+            Drain(dispatcher);
+            Check(seen.SequenceEqual(new[] { 0 }), "wake bypassed dispatch foreground check");
+        }
+        Console.WriteLine("PASS: private HWND synthetic sleep/wake, stale batches, duplicate wakes, reentrancy and focus");
     }
 
     [STAThread] static int Main()
@@ -90,6 +160,7 @@ internal static class Perf07FrameTests
             Drain(dispatcher);
             Check(seen.SequenceEqual(new[] { 1, 3 }), "older dispatch cleared newer pending batch");
             Console.WriteLine("PASS: focus checks, ordered barriers, A-B-A, reentrancy and newer pending batch");
+            PowerTransitions(dispatcher);
             return 0;
         } catch (Exception error) {
             Console.Error.WriteLine(error);
