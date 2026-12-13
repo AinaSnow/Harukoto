@@ -9,6 +9,18 @@
 - **先核 3 名／4 ID**：水晶都（两个地名）、长须豹（坐骑）、唱诗班长袍（物品）。分别有城市、命名说明、固定服装词语义支持。第一轮只考虑这 4 个精确 ID，任何一项未获确认就留原值。
 - **第二批 6 名／6 ID 待判断**：其余项由同 ID 多语言文本及中文分词推断。地名经确认不代表装备也获准，衣物与鱼名不从同类直接批量继承。尤其 Dated Canvas Gown 没有直接标出形容词读音。
 
+## 首批审阅意见（待维护者确认）
+
+本轮复核公开资料与既有隔离试打记录，没有新跑测试。建议采纳以下新读音，并按 ID 保留旧键；读音与旧键兼容分别决定。国服资料和辞典能支持语义与通用读法，未找到给这三个国服专名直接注音的官方来源。
+
+| 编号 | 精确范围与推荐 | 为什么 | 当前结论 |
+| --- | --- | --- | --- |
+| 1 | 水晶都，placename-516（クリスタリウム市街）和 placename-2951（クリスタリウム）：都读 dū，新增 `shuijingdu`，保留 `shuijingdou` | [官方主线](https://na.finalfantasyxiv.com/lodestone/playguide/db/quest/7f4d35e058a/)指向城市；[辞典「都」](https://dict.revised.moe.edu.tw/dictView.jsp?ID=2280&q=1&word=1)的城市义读 dū。只审这两个地点，不覆盖含“水晶都”的装备、任务或其他 ID。 | 建议采纳，两个 ID 均待确认 |
+| 2 | 长须豹，mount-8：长读 cháng，新增 `changxubao`，保留 `zhangxubao` | [国服坐骑资料](https://ff.web.sdo.com/date/na/system/game_system.html)明确因须长而得名。直接替换会失去旧键的原中日候选。 | 建议采纳，待确认 |
+| 3 | 唱诗班长袍，item-24146：唱诗班／长袍，新增 `changshibanchangpao`，保留 `changshibanzhangpao` | [官方物品](https://na.finalfantasyxiv.com/lodestone/playguide/db/item/a3286982746/)是 Choir Robe；[辞典「长袍」](https://dict.revised.moe.edu.tw/dictView.jsp?ID=123535&la=0&powerMode=0)读 cháng páo。“班长”不是这里的分词。 | 建议采纳，待确认 |
+
+可逐项写“确认并保留旧键”“只确认读音，旧键待定”或“暂缓”；水晶都如只确认一个，写明 ID。未确认即不改。已有双键试打说明兼容性，但现行正式生成和只读差分门槛仍是整键替换语义；若选择双键，下一轮要先实现并验证精确 ID 的兼容规则，不能把替换白名单当成双键验收。
+
 ## 为什么先审这批
 
 - 正式包有 **218 条记录／217 个中文名**含「水晶都」，现有触发都含 shuijingdou。仅前缀为「水晶都」或「改良型水晶都」的是 213 条，另有任务名等 5 条。它们包含 6 条已做过其他字的 evidence 修订，不能重新对整串生成拼音。本批仅核地名两个 ID 与一个装备 ID。另有 50 条含「长须豹」的记录均含 zhangxubao，本批只核坐骑。
