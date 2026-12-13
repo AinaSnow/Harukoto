@@ -116,7 +116,8 @@ class CandidateBoundaryTests
         int monitors = 0;
         foreach (var screen in System.Windows.Forms.Screen.AllScreens) {
             int x = screen.WorkingArea.Left + 10, y = screen.WorkingArea.Top + 10;
-            var actual = (Rect)layout.GetMethod("Prepare", Flags).Invoke(null, new object[] { window, panel, x, y });
+            var area = layout.GetMethod("Prepare", Flags).Invoke(null, new object[] { window, panel, x, y });
+            var actual = (Rect)area.GetType().GetField("Initial", Flags).GetValue(area);
             var expected = new Rect(fromDevice.Transform(new Point(screen.WorkingArea.Left, screen.WorkingArea.Top)), fromDevice.Transform(new Point(screen.WorkingArea.Right, screen.WorkingArea.Bottom)));
             Close(actual.Left, expected.Left, "monitor selection origin"); Close(actual.Width, expected.Width, "monitor selection width");
             Close(actual.Top, expected.Top, "monitor taskbar origin"); Close(actual.Height, expected.Height, "monitor taskbar height");

@@ -69,15 +69,27 @@ def fixtures(package, selected):
     owners = Counter((trigger(key), r['ja'], r['kana'], 'pinyin', r['zh_cn'])
                      for r in records for key in r['triggers']['pinyin'])
     require(all(owners[t] == 1 for t in targets), '审计中有无法独立替换的同名同键记录')
-    edits = []
+    edits = {}
     new_keys = set(targets.values())
-    for entry in package['entries']:
+    for index, entry in enumerate(package['entries']):
         key, ja, _, kana, kind, zh = entry
         require(key not in new_keys, '建议键与已发布主题触发冲突：' + key)
         if (key, ja, kana, kind, zh) in targets:
-            edits.append((entry, targets[key, ja, kana, kind, zh]))
+            edits[index] = [targets[key, ja, kana, kind, zh], *entry[1:]]
     require(len(edits) == len(targets), '未定位全部试打项')
-    return queries, edits
+    # Near misses should not gain the new or old theme candidate. Test a
+    # shorter prefix, a longer input and the same ID's English triggers when
+    # present. A nearby input that is a full test key is already covered.
+    full = {key for _, key in queries}
+    nearby = {}
+    for eid in selected:
+        row = rows[eid]
+        _, old, new = PROPOSALS[eid]
+        for key in [old[:-1], new[:-1], old + 'a', new + 'a',
+                    *(trigger(k) for k in row['triggers'].get('english', []))]:
+            if key not in full:
+                nearby.setdefault(('', key), (row['zh_cn'], row['ja']))
+    return queries, edits, nearby
 
 
 class Result(NamedTuple):
@@ -101,15 +113,23 @@ def measure(probe, base, theme, queries):
     return result
 
 
-def check(queries, selected, off, current, trial):
+def check(queries, selected, off, current, trial, dual):
     changed_keys = {k for eid in selected for k in PROPOSALS[eid][1:]}
+    added_keys = {PROPOSALS[eid][2] for eid in selected}
     for query in queries:
         eid, key = query
         a, b, c = off[query], current[query], trial[query]
+        # Compare *all* candidates (including their IDs, order and flags)
+        # and both selections. With split IDs the same key is queried twice
+        # for distinct Japanese spellings: choose the reference by key, not ID.
+        reference = c if key in added_keys else b
+        require(dual[query] == reference, '双键试打改变预期响应：' + eid + '/' + key)
         require(a.locked == b.locked == c.locked, '中文锁定段受主题影响：' + key)
-        require(not a.ja, '无主题时也命中了日文直出：' + key)
         if key not in changed_keys:
             require(b == c, '未试改的键发生变化：' + key)
+        if not eid:  # Nearby keys may already have Chinese or Japanese candidates.
+            continue
+        require(not a.ja, '无主题时也命中了日文直出：' + key)
         _, old, new = PROPOSALS.get(eid) or CONTROLS[eid]
         for actual, expected in ((b, old), (c, new if eid in selected else old)):
             if key == expected:
@@ -131,34 +151,35 @@ def main():
     probe = args.probe.resolve(strict=True)
     package = load_package(BUNDLE / 'manifest.json')
     require(package['manifest']['id'] == 'harukoto-ff14' and package['manifest']['version'] == '0.5.0', '需 0.5.0 全量包')
-    queries, edits = fixtures(package, selected)
+    targets, edits, nearby = fixtures(package, selected)
+    queries = {**targets, **nearby}
     with tempfile.TemporaryDirectory(prefix='harukoto-ff14-preview-') as folder:
         base = Path(folder) / 'base'
         base_dictionary.create(args.lexicon, base, '1.0.0-preview')
         off = measure(probe, base, None, queries)
 
-        def enabled(name):
+        def enabled(name, entries):
             path = Path(folder) / name
             path.mkdir()
-            item = dict(enabled=True, current=package, previous=None)
+            item = dict(enabled=True, current=dict(package, entries=entries), previous=None)
             write_state(path, dict(format=1, packages={'harukoto-ff14': item}))
             return measure(probe, base, path, queries)
 
-        current = enabled('current')
-        for entry, new in edits:
-            entry[0] = new
-        trial = enabled('trial')
-        check(queries, selected, off, current, trial)
+        original = package['entries']
+        current = enabled('current', original)
+        trial = enabled('trial', [edits.get(i, row) for i, row in enumerate(original)])
+        dual = enabled('dual', [*original, *edits.values()])
+        check(queries, selected, off, current, trial, dual)
 
     print('临时试打，未批准读音。名次为引擎首批整键选择（中/直出日），0 表示本批未命中。')
-    print('范围\t精确 ID\t中文\t日文\t输入\t关闭\t原包\t试打')
+    print('范围\t精确 ID\t中文\t日文\t输入\t关闭\t原包\t替换\t双键')
     selected_names = {PROPOSALS[eid][0] for eid in selected}
-    for query, (zh, ja) in queries.items():
+    for query, (zh, ja) in targets.items():
         eid, key = query
         if zh in selected_names:
-            ranks = [f'{r[query].zh}/{r[query].ja}' for r in (off, current, trial)]
+            ranks = [f'{r[query].zh}/{r[query].ja}' for r in (off, current, trial, dual)]
             print('试改' if eid in selected else '同名未改', eid, zh, ja, key, *ranks, sep='\t')
-    print(f'通过：{len(selected)} 个试改 ID，{len(queries)} 组输入与目标，各测三种配置；锁定对照一致。')
+    print(f'通过：{len(selected)} 个试改 ID，{len(targets)} 组目标与 {len(nearby)} 组附加对照，各测四种配置；锁定和双键对照一致。')
 
 
 if __name__ == '__main__':

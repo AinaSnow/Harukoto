@@ -47,6 +47,50 @@ internal static class Perf07LayoutTests
         return size;
     }
 
+    // Vary the renderer transform between row preparation and final placement.
+    // Assert in device pixels independently of DeviceWorkArea and Place.
+    static void CheckDpiTransitions(Window window, WrapPanel panel)
+    {
+        var root = (FrameworkElement)window.Content;
+        var options = new LayoutOptions { Width = 1000, Theme = LayoutOptions.ThemeCapsule, ColorMode = 1 };
+        int count = 0, wrong = 0, stableWrong = 0;
+        var scales = new[] { 1.0, 1.25, 1.5, 1.75, 2.0 };
+        foreach (var pixels in new[] { new Rect(-1919, -299, 1852, 1031), new Rect(1920, 41, 1337, 697),
+                                      new Rect(-128, -1080, 120, 160) })
+        foreach (double before in scales) {
+            var start = new Matrix(1 / before, 0, 0, 1 / before, 0, 0);
+            var area = new CandidateLayout.FrameArea(pixels, start);
+            var initial = Update(window, panel, options, area.Initial, true, 6);
+            foreach (double after in scales) {
+                var final = new Matrix(1 / after, 0, 0, 1 / after, 0, 0);
+                foreach (var anchor in new[] { pixels.TopLeft, pixels.TopRight, pixels.BottomLeft, pixels.BottomRight,
+                        new Point(pixels.Left + 107, pixels.Top + 90), new Point(pixels.Left - 70, pixels.Bottom + 70) }) {
+                    var where = CandidateLayout.FitAndPlace(window, area, final, (int)anchor.X, (int)anchor.Y);
+                    double width = window.Width * after, height = root.DesiredSize.Height * after;
+                    double left = Math.Max(pixels.Left, Math.Min(pixels.Right - width, anchor.X - root.Margin.Left * after));
+                    double top = Math.Max(pixels.Top, Math.Min(pixels.Bottom - height, anchor.Y - root.Margin.Top * after));
+                    bool ok = width <= pixels.Width + .1 && height <= pixels.Height + .1 &&
+                              Math.Abs(where.X * after - left) < .1 && Math.Abs(where.Y * after - top) < .1;
+                    if (!ok) {
+                        if (wrong == 0) Console.Error.WriteLine("DPI {0}->{1}, work {2}, expected px {3},{4}, got {5},{6}",
+                            before, after, pixels, left, top, where.X * after, where.Y * after);
+                        ++wrong;
+                        if (before == after) ++stableWrong;
+                    }
+                    ++count;
+                }
+            }
+            CandidateLayout.FitAndPlace(window, area, start, (int)pixels.Left, (int)pixels.Top);
+            Check(Math.Abs(window.Width - initial.Width) < .05 && Math.Abs(root.DesiredSize.Height - initial.Height) < .05,
+                  "DPI round trip changed original fit");
+        }
+        var fallback = new Rect(10, 24, 800, 600);
+        var logical = new CandidateLayout.FrameArea(fallback);
+        Check(logical.At(new Matrix(.5, 0, 0, .5, 0, 0)) == fallback, "logical fallback scaled twice");
+        Console.WriteLine("PERF-07d: {0} simulated placements, {1} wrong ({2} unchanged-scale)", count, wrong, stableWrong);
+        Check(count == 450 && wrong == 0, "inconsistent placement across DPI samples");
+    }
+
     [STAThread] static int Main()
     {
         try {
@@ -84,6 +128,7 @@ internal static class Perf07LayoutTests
             Console.WriteLine("PERF-07: {0} repeated updates, {1} redundant Width changes, {2} expansion/shrink changes",
                               repeats, redundant, transitions);
             Check(redundant == 0 && transitions == 16, "unexpected intermediate panel widths");
+            CheckDpiTransitions(window, panel);
             return 0;
         } catch (Exception error) {
             Console.Error.WriteLine(error);

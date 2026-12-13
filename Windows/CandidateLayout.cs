@@ -25,24 +25,50 @@ internal static class CandidateLayout
         return panel;
     }
 
-    internal static Rect Prepare(Window window, Panel panel, int x, int y)
+    // The renderer's transform can change while WPF is building the row.
+    // Retain the selected monitor's original pixels per frame, never across
+    // frames. The SystemParameters fallback is already in logical units.
+    internal struct FrameArea
+    {
+        private readonly Rect? pixels;
+        internal readonly Rect Initial;
+        internal FrameArea(Rect pixels, Matrix transform)
+        {
+            this.pixels = pixels;
+            Initial = DeviceWorkArea(pixels, transform);
+        }
+        internal FrameArea(Rect logical)
+        {
+            pixels = null;
+            Initial = logical;
+        }
+        internal Rect At(Matrix transform)
+        {
+            return pixels.HasValue ? DeviceWorkArea(pixels.Value, transform) : Initial;
+        }
+    }
+
+    internal static FrameArea Prepare(Window window, Panel panel, int x, int y)
     {
         Current = LayoutOptions.Load(); FontSize = Current.Font; width = Current.Width;
         new WindowInteropHelper(window).EnsureHandle();
         var source = HwndSource.FromHwnd(new WindowInteropHelper(window).Handle);
         var transform = source == null ? Matrix.Identity : source.CompositionTarget.TransformFromDevice;
-        var work = SystemParameters.WorkArea;
+        FrameArea area;
         var info = new MonitorInfo { Size = Marshal.SizeOf(typeof(MonitorInfo)) };
         if (GetMonitorInfo(MonitorFromPoint(new PointI { X = x, Y = y }, 2), ref info))
-            work = DeviceWorkArea(new Rect(info.Work.Left, info.Work.Top, info.Work.Right - info.Work.Left, info.Work.Bottom - info.Work.Top), transform);
+            area = new FrameArea(new Rect(info.Work.Left, info.Work.Top,
+                info.Work.Right - info.Work.Left, info.Work.Bottom - info.Work.Top), transform);
+        else
+            area = new FrameArea(SystemParameters.WorkArea);
         // Retain a readable logical canvas even on an unusually narrow work area;
         // FitToWorkArea scales the entire result, including the header.
         // Only compute the maximum here: resizing the visible window to the maximum and
         // back on every key would flash. FitToWorkArea sets the final width once.
-        double maximum = Math.Max(480, Math.Min(width, work.Width));
+        double maximum = Math.Max(480, Math.Min(width, area.Initial.Width));
         ((FrameworkElement)window.Content).LayoutTransform = Transform.Identity;
         Apply((FrameworkElement)window.Content, panel, Current, maximum);
-        return work;
+        return area;
     }
 
     internal static void Apply(FrameworkElement root, Panel panel, LayoutOptions options, double width)
@@ -53,19 +79,26 @@ internal static class CandidateLayout
         panel.MaxWidth = Math.Max(100, width - 2 * options.Outer - 2);
     }
 
-    internal static void Show(Window window, Rect work, int x, int y)
+    internal static void Show(Window window, FrameArea area, int x, int y)
     {
         var source = HwndSource.FromHwnd(new WindowInteropHelper(window).Handle);
         var transform = source == null ? Matrix.Identity : source.CompositionTarget.TransformFromDevice;
+        var location = FitAndPlace(window, area, transform, x, y);
+        if (window.Left != location.X) window.Left = location.X;
+        if (window.Top != location.Y) window.Top = location.Y;
+        window.Show();
+    }
+
+    internal static Point FitAndPlace(Window window, FrameArea area, Matrix transform, int x, int y)
+    {
+        // Both the fit and the anchor must use the same final transform.
+        var work = area.At(transform);
         var point = transform.Transform(new Point(x, y));
         var content = (FrameworkElement)window.Content;
         FitToWorkArea(window, work.Size);
         // The window includes the shadow margin; keep the visible surface at the anchor.
         point.Offset(-content.Margin.Left, -content.Margin.Top);
-        var location = Place(work, point, new Size(window.Width, content.DesiredSize.Height));
-        if (window.Left != location.X) window.Left = location.X;
-        if (window.Top != location.Y) window.Top = location.Y;
-        window.Show();
+        return Place(work, point, new Size(window.Width, content.DesiredSize.Height));
     }
 
     internal static Rect DeviceWorkArea(Rect pixels, Matrix fromDevice)
