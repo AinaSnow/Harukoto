@@ -1,0 +1,737 @@
+{
+  "format": 1,
+  "notes": [
+    "Only isolated public dictionaries. No production format changes. A is the same verified baseline for both trials.",
+    "SQL ordered rows compare text, weight and toned for every reading; no claim of exhaustive UI, tie stability on other systems or direct testing of the 2048 cutoff.",
+    "bare_positive_control is an artificial EXPLAIN, not a production query. Statement counters are System32 winsqlite3, not milliseconds.",
+    "B is rejected for the two CLI full scans. No startup timings for B. B2 keeps phonetic. Old consumers and external helpers are not validated."
+  ],
+  "AB": {
+    "pin": "7601ff00e5d827b6b43c10eb8a992a4807b845ef",
+    "win_sqlite": "3.53.4",
+    "compiler_sqlite": "3.50.4",
+    "variant": "B",
+    "omitted_nonunique_indexes": [
+      "lexicon_bare",
+      "lexicon_phonetic"
+    ],
+    "equivalent_non_db_files": {
+      "associations.json": "e94e25dce3b8b372e9fceb8b77e5f6bb5ebb7bfcdf888614c6b7fd36c6062563",
+      "japanese-conjugations.bin": "29cc5c3eac69a14e43f16e3a5a094fe69057d648c6c4ca688ec88d1cb844dbba",
+      "japanese.tsv": "34c9274ad3d46364efd1ee804b1ff9c3648091c023c36c6e05e484eab41b653c",
+      "lexicon-merge-report.json": "539c9ee1af146f0143bac3b8aea9778887979fa8a1c78da6a415c43c13efe6ed",
+      "mimo-manifest.json": "cc6e041f9078e51826fed4aaac5470da6a456ce5f43f69c9b33566835250de03",
+      "native-japanese.json": "702ec52cdf7af4f44d4eebbc63f69d6cc57e1d15876b63b17739288126f21814",
+      "native-japanese.tsv": "737043638e5271fc6ca95709da02e465c2acd0603da76347daa28a72f7ac96ad",
+      "native-pinyin.tsv": "2ddbee63379ecb88c511693a17af46eee848f627901458990551f960eb5d9d09",
+      "native-zhuyin.tsv": "17f07c127d41ae5e37a0e56020218c1fa3efde83401da3136d18e72fba12e021",
+      "simplified-pronoun-audit.json": "3e5822091acc4d7195db5e36df9f15f0e64098fc907864df6affe1658f089c88",
+      "simplified-traditional-only-audit.json": "eb2ad03e65c30818ffe110313c73bb1236729173f94ce452f9a48709d6657ae0",
+      "source-reading-audit.json": "2cf4d6bdb5126c66f3ba09a472ef88a467cddd148c2adce61f7c5de2ccfaf8b0"
+    },
+    "typed_rows": {
+      "words": {
+        "count": 331,
+        "ordered_sha256": "6b426e40e043cf914e73a218fca6cb5ffa4978233b49733c6fcf55d81c0d92ad"
+      },
+      "lexicon": {
+        "count": 410625,
+        "ordered_sha256": "8e23da38c39c4f091691293da833ebd689aeadcbfea6ba566ee869672074638e"
+      }
+    },
+    "matching_ordered_sql_groups": {
+      "trad": {
+        "readings": 291752,
+        "rows": 410625,
+        "max_rows": 484,
+        "ties": 14002,
+        "groups_ge2048_unique": 0,
+        "groups_with_duplicates": 9318,
+        "max_unique": 455
+      },
+      "simp": {
+        "readings": 291752,
+        "rows": 410625,
+        "max_rows": 484,
+        "ties": 14791,
+        "groups_ge2048_unique": 0,
+        "groups_with_duplicates": 10139,
+        "max_unique": 455
+      }
+    },
+    "matching_synthetic_sql_groups": {
+      "trad": {
+        "readings": 1,
+        "rows": 4110,
+        "max_rows": 4110,
+        "ties": 1,
+        "groups_ge2048_unique": 1,
+        "groups_with_duplicates": 1,
+        "max_unique": 2055
+      },
+      "simp": {
+        "readings": 1,
+        "rows": 4110,
+        "max_rows": 4110,
+        "ties": 1,
+        "groups_ge2048_unique": 1,
+        "groups_with_duplicates": 1,
+        "max_unique": 2055
+      }
+    },
+    "candidate_smoke_count": {
+      "hans": [
+        29,
+        37,
+        195,
+        30
+      ],
+      "hant": [
+        30,
+        37,
+        196,
+        30
+      ]
+    },
+    "source_sql": {
+      "trad": "SELECT hant,weight,toned FROM lexicon WHERE reading=? ORDER BY weight DESC",
+      "legacy": "SELECT hans,weight,toned FROM lexicon WHERE reading=? ORDER BY weight DESC",
+      "simp": "SELECT hans,hans_weight,toned FROM lexicon WHERE reading=? ORDER BY hans_weight DESC",
+      "transition": "SELECT hans,COALESCE(hans_weight,weight),toned FROM lexicon WHERE reading=? ORDER BY COALESCE(hans_weight,weight) DESC",
+      "cli": "SELECT hant FROM lexicon WHERE hans=? AND phonetic=?",
+      "bare_positive_control": "SELECT hans FROM lexicon WHERE bare=?"
+    },
+    "cli_two_checks": {
+      "A": [
+        {
+          "returned": [
+            "志",
+            "誌"
+          ],
+          "fullscan_steps": 0,
+          "vm_steps": 618
+        },
+        {
+          "returned": [
+            "周",
+            "週"
+          ],
+          "fullscan_steps": 0,
+          "vm_steps": 146
+        }
+      ],
+      "B": [
+        {
+          "returned": [
+            "志",
+            "誌"
+          ],
+          "fullscan_steps": 410624,
+          "vm_steps": 1231891
+        },
+        {
+          "returned": [
+            "周",
+            "週"
+          ],
+          "fullscan_steps": 410624,
+          "vm_steps": 1231891
+        }
+      ]
+    },
+    "verification_binaries": "existing local Release; exact source not asserted",
+    "checks": {
+      "A": {
+        "native": {
+          "native_production": "pass",
+          "rejected": [
+            "generation mismatch",
+            "-wal",
+            "-shm",
+            "-journal",
+            "hash mismatch",
+            "same-size bit flip",
+            "overlap bad index"
+          ],
+          "overlap": "old synthetic session retained, next synthetic generation loaded"
+        },
+        "native_snapshot": {
+          "snapshot": "accepted, not activated",
+          "cli": "OK",
+          "rehash_bad_index": "quick_check OK, integrity_check failed; native checker rejected on integrity"
+        }
+      },
+      "B": {
+        "native": {
+          "native_production": "pass",
+          "rejected": [
+            "generation mismatch",
+            "-wal",
+            "-shm",
+            "-journal",
+            "hash mismatch",
+            "same-size bit flip",
+            "overlap bad index"
+          ],
+          "overlap": "old synthetic session retained, next synthetic generation loaded"
+        },
+        "native_snapshot": {
+          "snapshot": "accepted, not activated",
+          "cli": "OK",
+          "rehash_bad_index": "quick_check OK, integrity_check failed; native checker rejected on integrity"
+        }
+      }
+    },
+    "layout": {
+      "A": {
+        "sha256": "d825eb1c4ac55133e5ece68b00da2320275443e060755afb6351d39889fa4b7f",
+        "size": 90390528,
+        "page_count": 22068,
+        "page_size": 4096,
+        "freelist_count": 0,
+        "pages": {
+          "sqlite_master": {
+            "pages": 1,
+            "inner": 0,
+            "leaves": 1,
+            "entries": 5,
+            "bytes": 4096
+          },
+          "words": {
+            "pages": 4,
+            "inner": 1,
+            "leaves": 3,
+            "entries": 331,
+            "bytes": 16384
+          },
+          "lexicon": {
+            "pages": 7971,
+            "inner": 172,
+            "leaves": 7799,
+            "entries": 410625,
+            "bytes": 32649216
+          },
+          "lexicon_phonetic": {
+            "pages": 4349,
+            "inner": 55,
+            "leaves": 4294,
+            "entries": 410625,
+            "bytes": 17813504
+          },
+          "lexicon_bare": {
+            "pages": 5090,
+            "inner": 75,
+            "leaves": 5015,
+            "entries": 410625,
+            "bytes": 20848640
+          },
+          "lexicon_reading_hans_weight": {
+            "pages": 4653,
+            "inner": 61,
+            "leaves": 4592,
+            "entries": 410625,
+            "bytes": 19058688
+          }
+        },
+        "dbstat_verified": true,
+        "win_plan": {
+          "trad": [
+            "SEARCH lexicon USING PRIMARY KEY (reading=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "legacy": [
+            "SEARCH lexicon USING PRIMARY KEY (reading=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "simp": [
+            "SEARCH lexicon USING INDEX lexicon_reading_hans_weight (reading=?)"
+          ],
+          "transition": [
+            "SEARCH lexicon USING PRIMARY KEY (reading=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "cli": [
+            "SEARCH lexicon USING COVERING INDEX lexicon_phonetic (phonetic=?)"
+          ],
+          "bare_positive_control": [
+            "SEARCH lexicon USING COVERING INDEX lexicon_bare (bare=?)"
+          ]
+        },
+        "python_plan": {
+          "trad": [
+            "SEARCH lexicon USING PRIMARY KEY (reading=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "legacy": [
+            "SEARCH lexicon USING PRIMARY KEY (reading=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "simp": [
+            "SEARCH lexicon USING INDEX lexicon_reading_hans_weight (reading=?)"
+          ],
+          "transition": [
+            "SEARCH lexicon USING PRIMARY KEY (reading=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "cli": [
+            "SEARCH lexicon USING COVERING INDEX lexicon_phonetic (phonetic=?)"
+          ],
+          "bare_positive_control": [
+            "SEARCH lexicon USING COVERING INDEX lexicon_bare (bare=?)"
+          ]
+        }
+      },
+      "B": {
+        "sha256": "9b5a6ff71edb1cc4e7e5660c940aaff60090aeb3bb5ca14ceb3c7a7bca8dd4db",
+        "size": 51728384,
+        "page_count": 12629,
+        "page_size": 4096,
+        "freelist_count": 0,
+        "pages": {
+          "sqlite_master": {
+            "pages": 1,
+            "inner": 0,
+            "leaves": 1,
+            "entries": 3,
+            "bytes": 4096
+          },
+          "words": {
+            "pages": 4,
+            "inner": 1,
+            "leaves": 3,
+            "entries": 331,
+            "bytes": 16384
+          },
+          "lexicon": {
+            "pages": 7971,
+            "inner": 172,
+            "leaves": 7799,
+            "entries": 410625,
+            "bytes": 32649216
+          },
+          "lexicon_reading_hans_weight": {
+            "pages": 4653,
+            "inner": 61,
+            "leaves": 4592,
+            "entries": 410625,
+            "bytes": 19058688
+          }
+        },
+        "dbstat_verified": true,
+        "win_plan": {
+          "trad": [
+            "SEARCH lexicon USING PRIMARY KEY (reading=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "legacy": [
+            "SEARCH lexicon USING PRIMARY KEY (reading=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "simp": [
+            "SEARCH lexicon USING INDEX lexicon_reading_hans_weight (reading=?)"
+          ],
+          "transition": [
+            "SEARCH lexicon USING PRIMARY KEY (reading=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "cli": [
+            "SCAN lexicon USING COVERING INDEX lexicon_reading_hans_weight"
+          ],
+          "bare_positive_control": [
+            "SCAN lexicon"
+          ]
+        },
+        "python_plan": {
+          "trad": [
+            "SEARCH lexicon USING PRIMARY KEY (reading=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "legacy": [
+            "SEARCH lexicon USING PRIMARY KEY (reading=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "simp": [
+            "SEARCH lexicon USING INDEX lexicon_reading_hans_weight (reading=?)"
+          ],
+          "transition": [
+            "SEARCH lexicon USING PRIMARY KEY (reading=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "cli": [
+            "SCAN lexicon USING COVERING INDEX lexicon_reading_hans_weight"
+          ],
+          "bare_positive_control": [
+            "SCAN lexicon"
+          ]
+        }
+      }
+    }
+  },
+  "AB2": {
+    "pin": "7601ff00e5d827b6b43c10eb8a992a4807b845ef",
+    "win_sqlite": "3.53.4",
+    "compiler_sqlite": "3.50.4",
+    "variant": "B2",
+    "omitted_nonunique_indexes": [
+      "lexicon_bare"
+    ],
+    "equivalent_non_db_files": {
+      "associations.json": "e94e25dce3b8b372e9fceb8b77e5f6bb5ebb7bfcdf888614c6b7fd36c6062563",
+      "japanese-conjugations.bin": "29cc5c3eac69a14e43f16e3a5a094fe69057d648c6c4ca688ec88d1cb844dbba",
+      "japanese.tsv": "34c9274ad3d46364efd1ee804b1ff9c3648091c023c36c6e05e484eab41b653c",
+      "lexicon-merge-report.json": "539c9ee1af146f0143bac3b8aea9778887979fa8a1c78da6a415c43c13efe6ed",
+      "mimo-manifest.json": "cc6e041f9078e51826fed4aaac5470da6a456ce5f43f69c9b33566835250de03",
+      "native-japanese.json": "702ec52cdf7af4f44d4eebbc63f69d6cc57e1d15876b63b17739288126f21814",
+      "native-japanese.tsv": "737043638e5271fc6ca95709da02e465c2acd0603da76347daa28a72f7ac96ad",
+      "native-pinyin.tsv": "2ddbee63379ecb88c511693a17af46eee848f627901458990551f960eb5d9d09",
+      "native-zhuyin.tsv": "17f07c127d41ae5e37a0e56020218c1fa3efde83401da3136d18e72fba12e021",
+      "simplified-pronoun-audit.json": "3e5822091acc4d7195db5e36df9f15f0e64098fc907864df6affe1658f089c88",
+      "simplified-traditional-only-audit.json": "eb2ad03e65c30818ffe110313c73bb1236729173f94ce452f9a48709d6657ae0",
+      "source-reading-audit.json": "2cf4d6bdb5126c66f3ba09a472ef88a467cddd148c2adce61f7c5de2ccfaf8b0"
+    },
+    "typed_rows": {
+      "words": {
+        "count": 331,
+        "ordered_sha256": "6b426e40e043cf914e73a218fca6cb5ffa4978233b49733c6fcf55d81c0d92ad"
+      },
+      "lexicon": {
+        "count": 410625,
+        "ordered_sha256": "8e23da38c39c4f091691293da833ebd689aeadcbfea6ba566ee869672074638e"
+      }
+    },
+    "matching_ordered_sql_groups": {
+      "trad": {
+        "readings": 291752,
+        "rows": 410625,
+        "max_rows": 484,
+        "ties": 14002,
+        "groups_ge2048_unique": 0,
+        "groups_with_duplicates": 9318,
+        "max_unique": 455
+      },
+      "simp": {
+        "readings": 291752,
+        "rows": 410625,
+        "max_rows": 484,
+        "ties": 14791,
+        "groups_ge2048_unique": 0,
+        "groups_with_duplicates": 10139,
+        "max_unique": 455
+      }
+    },
+    "matching_synthetic_sql_groups": {
+      "trad": {
+        "readings": 1,
+        "rows": 4110,
+        "max_rows": 4110,
+        "ties": 1,
+        "groups_ge2048_unique": 1,
+        "groups_with_duplicates": 1,
+        "max_unique": 2055
+      },
+      "simp": {
+        "readings": 1,
+        "rows": 4110,
+        "max_rows": 4110,
+        "ties": 1,
+        "groups_ge2048_unique": 1,
+        "groups_with_duplicates": 1,
+        "max_unique": 2055
+      }
+    },
+    "candidate_smoke_count": {
+      "hans": [
+        29,
+        37,
+        195,
+        30
+      ],
+      "hant": [
+        30,
+        37,
+        196,
+        30
+      ]
+    },
+    "source_sql": {
+      "trad": "SELECT hant,weight,toned FROM lexicon WHERE reading=? ORDER BY weight DESC",
+      "legacy": "SELECT hans,weight,toned FROM lexicon WHERE reading=? ORDER BY weight DESC",
+      "simp": "SELECT hans,hans_weight,toned FROM lexicon WHERE reading=? ORDER BY hans_weight DESC",
+      "transition": "SELECT hans,COALESCE(hans_weight,weight),toned FROM lexicon WHERE reading=? ORDER BY COALESCE(hans_weight,weight) DESC",
+      "cli": "SELECT hant FROM lexicon WHERE hans=? AND phonetic=?",
+      "bare_positive_control": "SELECT hans FROM lexicon WHERE bare=?"
+    },
+    "cli_two_checks": {
+      "A": [
+        {
+          "returned": [
+            "志",
+            "誌"
+          ],
+          "fullscan_steps": 0,
+          "vm_steps": 618
+        },
+        {
+          "returned": [
+            "周",
+            "週"
+          ],
+          "fullscan_steps": 0,
+          "vm_steps": 146
+        }
+      ],
+      "B2": [
+        {
+          "returned": [
+            "志",
+            "誌"
+          ],
+          "fullscan_steps": 0,
+          "vm_steps": 618
+        },
+        {
+          "returned": [
+            "周",
+            "週"
+          ],
+          "fullscan_steps": 0,
+          "vm_steps": 146
+        }
+      ]
+    },
+    "verification_binaries": "fresh 7601ff0 Release",
+    "checks": {
+      "A": {
+        "native": {
+          "native_production": "pass",
+          "rejected": [
+            "generation mismatch",
+            "-wal",
+            "-shm",
+            "-journal",
+            "hash mismatch",
+            "same-size bit flip",
+            "overlap bad index"
+          ],
+          "overlap": "old synthetic session retained, next synthetic generation loaded"
+        },
+        "native_snapshot": {
+          "snapshot": "accepted, not activated",
+          "cli": "OK",
+          "rehash_bad_index": "quick_check OK, integrity_check failed; native checker rejected on integrity"
+        }
+      },
+      "B2": {
+        "native": {
+          "native_production": "pass",
+          "rejected": [
+            "generation mismatch",
+            "-wal",
+            "-shm",
+            "-journal",
+            "hash mismatch",
+            "same-size bit flip",
+            "overlap bad index"
+          ],
+          "overlap": "old synthetic session retained, next synthetic generation loaded"
+        },
+        "native_snapshot": {
+          "snapshot": "accepted, not activated",
+          "cli": "OK",
+          "rehash_bad_index": "quick_check OK, integrity_check failed; native checker rejected on integrity"
+        }
+      }
+    },
+    "layout": {
+      "A": {
+        "sha256": "d825eb1c4ac55133e5ece68b00da2320275443e060755afb6351d39889fa4b7f",
+        "size": 90390528,
+        "page_count": 22068,
+        "page_size": 4096,
+        "freelist_count": 0,
+        "pages": {
+          "sqlite_master": {
+            "pages": 1,
+            "inner": 0,
+            "leaves": 1,
+            "entries": 5,
+            "bytes": 4096
+          },
+          "words": {
+            "pages": 4,
+            "inner": 1,
+            "leaves": 3,
+            "entries": 331,
+            "bytes": 16384
+          },
+          "lexicon": {
+            "pages": 7971,
+            "inner": 172,
+            "leaves": 7799,
+            "entries": 410625,
+            "bytes": 32649216
+          },
+          "lexicon_phonetic": {
+            "pages": 4349,
+            "inner": 55,
+            "leaves": 4294,
+            "entries": 410625,
+            "bytes": 17813504
+          },
+          "lexicon_bare": {
+            "pages": 5090,
+            "inner": 75,
+            "leaves": 5015,
+            "entries": 410625,
+            "bytes": 20848640
+          },
+          "lexicon_reading_hans_weight": {
+            "pages": 4653,
+            "inner": 61,
+            "leaves": 4592,
+            "entries": 410625,
+            "bytes": 19058688
+          }
+        },
+        "dbstat_verified": true,
+        "win_plan": {
+          "trad": [
+            "SEARCH lexicon USING PRIMARY KEY (reading=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "legacy": [
+            "SEARCH lexicon USING PRIMARY KEY (reading=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "simp": [
+            "SEARCH lexicon USING INDEX lexicon_reading_hans_weight (reading=?)"
+          ],
+          "transition": [
+            "SEARCH lexicon USING PRIMARY KEY (reading=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "cli": [
+            "SEARCH lexicon USING COVERING INDEX lexicon_phonetic (phonetic=?)"
+          ],
+          "bare_positive_control": [
+            "SEARCH lexicon USING COVERING INDEX lexicon_bare (bare=?)"
+          ]
+        },
+        "python_plan": {
+          "trad": [
+            "SEARCH lexicon USING PRIMARY KEY (reading=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "legacy": [
+            "SEARCH lexicon USING PRIMARY KEY (reading=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "simp": [
+            "SEARCH lexicon USING INDEX lexicon_reading_hans_weight (reading=?)"
+          ],
+          "transition": [
+            "SEARCH lexicon USING PRIMARY KEY (reading=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "cli": [
+            "SEARCH lexicon USING COVERING INDEX lexicon_phonetic (phonetic=?)"
+          ],
+          "bare_positive_control": [
+            "SEARCH lexicon USING COVERING INDEX lexicon_bare (bare=?)"
+          ]
+        }
+      },
+      "B2": {
+        "sha256": "7b5c64747953e1d326690c880abb9fc6038736a5d8152f80cf83267092a91c97",
+        "size": 69541888,
+        "page_count": 16978,
+        "page_size": 4096,
+        "freelist_count": 0,
+        "pages": {
+          "sqlite_master": {
+            "pages": 1,
+            "inner": 0,
+            "leaves": 1,
+            "entries": 4,
+            "bytes": 4096
+          },
+          "words": {
+            "pages": 4,
+            "inner": 1,
+            "leaves": 3,
+            "entries": 331,
+            "bytes": 16384
+          },
+          "lexicon": {
+            "pages": 7971,
+            "inner": 172,
+            "leaves": 7799,
+            "entries": 410625,
+            "bytes": 32649216
+          },
+          "lexicon_phonetic": {
+            "pages": 4349,
+            "inner": 55,
+            "leaves": 4294,
+            "entries": 410625,
+            "bytes": 17813504
+          },
+          "lexicon_reading_hans_weight": {
+            "pages": 4653,
+            "inner": 61,
+            "leaves": 4592,
+            "entries": 410625,
+            "bytes": 19058688
+          }
+        },
+        "dbstat_verified": true,
+        "win_plan": {
+          "trad": [
+            "SEARCH lexicon USING PRIMARY KEY (reading=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "legacy": [
+            "SEARCH lexicon USING PRIMARY KEY (reading=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "simp": [
+            "SEARCH lexicon USING INDEX lexicon_reading_hans_weight (reading=?)"
+          ],
+          "transition": [
+            "SEARCH lexicon USING PRIMARY KEY (reading=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "cli": [
+            "SEARCH lexicon USING COVERING INDEX lexicon_phonetic (phonetic=?)"
+          ],
+          "bare_positive_control": [
+            "SCAN lexicon"
+          ]
+        },
+        "python_plan": {
+          "trad": [
+            "SEARCH lexicon USING PRIMARY KEY (reading=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "legacy": [
+            "SEARCH lexicon USING PRIMARY KEY (reading=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "simp": [
+            "SEARCH lexicon USING INDEX lexicon_reading_hans_weight (reading=?)"
+          ],
+          "transition": [
+            "SEARCH lexicon USING PRIMARY KEY (reading=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ],
+          "cli": [
+            "SEARCH lexicon USING COVERING INDEX lexicon_phonetic (phonetic=?)"
+          ],
+          "bare_positive_control": [
+            "SCAN lexicon"
+          ]
+        }
+      }
+    }
+  }
+}

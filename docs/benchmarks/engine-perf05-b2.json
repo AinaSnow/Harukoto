@@ -1,0 +1,629 @@
+{
+  "format": 1,
+  "protocol": "ordinary resident --perf03-control; no personal or learning data; fresh processes; warm filesystem possible",
+  "input": "n then ihao; time includes client initialization through first visible candidate assembly, not presentation",
+  "metric": "ms, bytes; private at end, peak working set includes following four keys; memory_behind not reported",
+  "order": [
+    "A",
+    "B2",
+    "B2",
+    "A",
+    "A",
+    "B2",
+    "B2",
+    "A"
+  ],
+  "start_utc": "2026-12-13T00:47:32+00:00",
+  "metadata": {
+    "pin": "7601ff00e5d827b6b43c10eb8a992a4807b845ef",
+    "integrity": "Medium",
+    "system_sqlite": "3.53.4",
+    "configuration": "Visual Studio 18 2026 x64 Release",
+    "driver_sha256": "8d1edd6c474abd69f344c596605561415ed4962177a7adfc7dd25bb49bc8477f",
+    "binaries_sha256": {
+      "engine_host": "c24de946a716f4852c87e2a422654fd418a0253c79a83e6d1847e5af529ffc3d",
+      "engine_owner_test": "d7e7ed33e0b5ca1b80bb699744d059718d4bd1101a585464bf24f297c3981e21",
+      "engine_cn02_benchmark": "0660e86703e1caa4f0bf78cff58667bf610d5087e7922272a12ece6259f46d6d",
+      "base_dictionary_test": "ebf85154d165fa6e3e274f1f02eabd1840b3966bbc47f42aa6ad3d3e57579f71",
+      "base_dictionary_check": "9d68574ee667f56c5d65b240ffb988f41fcee993a03327cb5b2caf1eaad608f2",
+      "candidate_probe": "f9114d62426a6d8b330bd7b6a3009421f982ce6ea87b7d5c07cc4f34695801d3"
+    },
+    "theme_sha256": {
+      "manifest.json": "9d147a47468b2dde045d99d25b6e6e70b319cf86e2247c660b700abd2007af70",
+      "ff14-words.txt": "dcfc1a8e3bf179c9db2950d7ed948e8973ffcf429876baad37a8db3d9de76ddc"
+    },
+    "original_files": {
+      "A": {
+        "native-pinyin.tsv": {
+          "size": 59311756,
+          "sha256": "2ddbee63379ecb88c511693a17af46eee848f627901458990551f960eb5d9d09"
+        },
+        "language-evidence.sqlite": {
+          "size": 90390528,
+          "sha256": "d825eb1c4ac55133e5ece68b00da2320275443e060755afb6351d39889fa4b7f"
+        },
+        "japanese.tsv": {
+          "size": 8933,
+          "sha256": "34c9274ad3d46364efd1ee804b1ff9c3648091c023c36c6e05e484eab41b653c"
+        },
+        "japanese-conjugations.bin": {
+          "size": 4376,
+          "sha256": "29cc5c3eac69a14e43f16e3a5a094fe69057d648c6c4ca688ec88d1cb844dbba"
+        }
+      },
+      "B2": {
+        "native-pinyin.tsv": {
+          "size": 59311756,
+          "sha256": "2ddbee63379ecb88c511693a17af46eee848f627901458990551f960eb5d9d09"
+        },
+        "language-evidence.sqlite": {
+          "size": 69541888,
+          "sha256": "7b5c64747953e1d326690c880abb9fc6038736a5d8152f80cf83267092a91c97"
+        },
+        "japanese.tsv": {
+          "size": 8933,
+          "sha256": "34c9274ad3d46364efd1ee804b1ff9c3648091c023c36c6e05e484eab41b653c"
+        },
+        "japanese-conjugations.bin": {
+          "size": 4376,
+          "sha256": "29cc5c3eac69a14e43f16e3a5a094fe69057d648c6c4ca688ec88d1cb844dbba"
+        }
+      }
+    }
+  },
+  "matched": {
+    "version": "0.0.0-perf05b2",
+    "generations": {
+      "A": "8bf78560cc6819682a0b025633bd74b2fe2492ec1cb2c43de6d00757807ce203",
+      "B2": "4fd240744517a1f043e35012b89f25e2b5292d7a9772697caff004fc55dd3a84"
+    },
+    "theme": {
+      "state.json": "67c2eb993ae9d34fb3c3e18d9fcdd0bd70934c928b31591fff987b30617d42c5",
+      "enabled.tsv": "5ef6c5ac2d7316348b020ffcb02709e1d8ad1c3d2018317371df7aece47a62ac"
+    },
+    "theme_pointer_sha256": "6ae14e11f86ae10fca2984de9cceeb52ad06faf87e43bbfd18a9ad3863a695e5"
+  },
+  "groups": {
+    "base": {
+      "rows": [
+        {
+          "arm": "A",
+          "client": {
+            "init_ms": 0.4814,
+            "first_key_ms": 1086.1765,
+            "total_to_first_ms": 1086.6579,
+            "next_key_median_ms": 0.7173,
+            "thin": true,
+            "fallbacks": 0,
+            "digest": 101539156048375495
+          },
+          "host": {
+            "private": 136568832,
+            "working_set": 137650176,
+            "peak_working_set": 202805248,
+            "handles": 95
+          },
+          "owner": {
+            "private": 1740800,
+            "working_set": 9977856,
+            "peak_working_set": 10031104,
+            "handles": 146
+          },
+          "client_end": {
+            "private": 2486272,
+            "working_set": 14581760,
+            "peak_working_set": 19484672,
+            "handles": 200
+          }
+        },
+        {
+          "arm": "B2",
+          "client": {
+            "init_ms": 0.4268,
+            "first_key_ms": 804.5422,
+            "total_to_first_ms": 804.969,
+            "next_key_median_ms": 0.7013,
+            "thin": true,
+            "fallbacks": 0,
+            "digest": 101539156048375495
+          },
+          "host": {
+            "private": 136679424,
+            "working_set": 137744384,
+            "peak_working_set": 202792960,
+            "handles": 95
+          },
+          "owner": {
+            "private": 1736704,
+            "working_set": 9986048,
+            "peak_working_set": 10031104,
+            "handles": 146
+          },
+          "client_end": {
+            "private": 2555904,
+            "working_set": 14647296,
+            "peak_working_set": 19558400,
+            "handles": 200
+          }
+        },
+        {
+          "arm": "B2",
+          "client": {
+            "init_ms": 0.4206,
+            "first_key_ms": 804.5592,
+            "total_to_first_ms": 804.9798,
+            "next_key_median_ms": 0.6838,
+            "thin": true,
+            "fallbacks": 0,
+            "digest": 101539156048375495
+          },
+          "host": {
+            "private": 136626176,
+            "working_set": 137646080,
+            "peak_working_set": 202813440,
+            "handles": 95
+          },
+          "owner": {
+            "private": 1736704,
+            "working_set": 9986048,
+            "peak_working_set": 10031104,
+            "handles": 146
+          },
+          "client_end": {
+            "private": 2490368,
+            "working_set": 14585856,
+            "peak_working_set": 19505152,
+            "handles": 200
+          }
+        },
+        {
+          "arm": "A",
+          "client": {
+            "init_ms": 0.4564,
+            "first_key_ms": 1080.6775,
+            "total_to_first_ms": 1081.1339,
+            "next_key_median_ms": 0.7175,
+            "thin": true,
+            "fallbacks": 0,
+            "digest": 101539156048375495
+          },
+          "host": {
+            "private": 136560640,
+            "working_set": 137617408,
+            "peak_working_set": 202801152,
+            "handles": 95
+          },
+          "owner": {
+            "private": 1728512,
+            "working_set": 9973760,
+            "peak_working_set": 10027008,
+            "handles": 146
+          },
+          "client_end": {
+            "private": 2572288,
+            "working_set": 14659584,
+            "peak_working_set": 19554304,
+            "handles": 200
+          }
+        },
+        {
+          "arm": "A",
+          "client": {
+            "init_ms": 0.4314,
+            "first_key_ms": 1072.2207,
+            "total_to_first_ms": 1072.6521,
+            "next_key_median_ms": 0.6729,
+            "thin": true,
+            "fallbacks": 0,
+            "digest": 101539156048375495
+          },
+          "host": {
+            "private": 136544256,
+            "working_set": 137637888,
+            "peak_working_set": 202829824,
+            "handles": 95
+          },
+          "owner": {
+            "private": 1748992,
+            "working_set": 9994240,
+            "peak_working_set": 10047488,
+            "handles": 146
+          },
+          "client_end": {
+            "private": 2502656,
+            "working_set": 14589952,
+            "peak_working_set": 19488768,
+            "handles": 200
+          }
+        },
+        {
+          "arm": "B2",
+          "client": {
+            "init_ms": 0.4161,
+            "first_key_ms": 804.9561,
+            "total_to_first_ms": 805.3722,
+            "next_key_median_ms": 0.6834,
+            "thin": true,
+            "fallbacks": 0,
+            "digest": 101539156048375495
+          },
+          "host": {
+            "private": 136605696,
+            "working_set": 137707520,
+            "peak_working_set": 202870784,
+            "handles": 95
+          },
+          "owner": {
+            "private": 1744896,
+            "working_set": 9990144,
+            "peak_working_set": 10035200,
+            "handles": 146
+          },
+          "client_end": {
+            "private": 2482176,
+            "working_set": 14581760,
+            "peak_working_set": 19496960,
+            "handles": 200
+          }
+        },
+        {
+          "arm": "B2",
+          "client": {
+            "init_ms": 0.4109,
+            "first_key_ms": 801.5315,
+            "total_to_first_ms": 801.9424,
+            "next_key_median_ms": 0.6902,
+            "thin": true,
+            "fallbacks": 0,
+            "digest": 101539156048375495
+          },
+          "host": {
+            "private": 136642560,
+            "working_set": 137711616,
+            "peak_working_set": 202878976,
+            "handles": 95
+          },
+          "owner": {
+            "private": 1744896,
+            "working_set": 9994240,
+            "peak_working_set": 10039296,
+            "handles": 146
+          },
+          "client_end": {
+            "private": 2576384,
+            "working_set": 14655488,
+            "peak_working_set": 19558400,
+            "handles": 200
+          }
+        },
+        {
+          "arm": "A",
+          "client": {
+            "init_ms": 0.4186,
+            "first_key_ms": 1083.1944,
+            "total_to_first_ms": 1083.613,
+            "next_key_median_ms": 0.6888,
+            "thin": true,
+            "fallbacks": 0,
+            "digest": 101539156048375495
+          },
+          "host": {
+            "private": 136540160,
+            "working_set": 137699328,
+            "peak_working_set": 202895360,
+            "handles": 95
+          },
+          "owner": {
+            "private": 1748992,
+            "working_set": 9981952,
+            "peak_working_set": 10039296,
+            "handles": 146
+          },
+          "client_end": {
+            "private": 2621440,
+            "working_set": 14589952,
+            "peak_working_set": 19472384,
+            "handles": 200
+          }
+        }
+      ],
+      "summary": {
+        "A": {
+          "median_ms": 1082.3735,
+          "max_ms": 1086.6579,
+          "median_init_ms": 0.4439,
+          "median_first_key_ms": 1081.936,
+          "median_private_end": 136552448.0,
+          "median_peak_working_set": 202817536.0,
+          "max_peak_working_set": 202895360
+        },
+        "B2": {
+          "median_ms": 804.9744,
+          "max_ms": 805.3722,
+          "median_init_ms": 0.4183,
+          "median_first_key_ms": 804.5507,
+          "median_private_end": 136634368.0,
+          "median_peak_working_set": 202842112.0,
+          "max_peak_working_set": 202878976
+        },
+        "B2_minus_A_paired_ms": [
+          -281.6889,
+          -276.1541,
+          -267.2799,
+          -281.6706
+        ]
+      }
+    },
+    "ff14": {
+      "rows": [
+        {
+          "arm": "A",
+          "client": {
+            "init_ms": 0.4329,
+            "first_key_ms": 1272.3755,
+            "total_to_first_ms": 1272.8084,
+            "next_key_median_ms": 0.6886,
+            "thin": true,
+            "fallbacks": 0,
+            "digest": 103160581252768556
+          },
+          "host": {
+            "private": 216555520,
+            "working_set": 215572480,
+            "peak_working_set": 219656192,
+            "handles": 96
+          },
+          "owner": {
+            "private": 1773568,
+            "working_set": 10010624,
+            "peak_working_set": 10059776,
+            "handles": 146
+          },
+          "client_end": {
+            "private": 2486272,
+            "working_set": 14577664,
+            "peak_working_set": 19488768,
+            "handles": 200
+          }
+        },
+        {
+          "arm": "B2",
+          "client": {
+            "init_ms": 0.4511,
+            "first_key_ms": 991.7287,
+            "total_to_first_ms": 992.1798,
+            "next_key_median_ms": 0.7248,
+            "thin": true,
+            "fallbacks": 0,
+            "digest": 103160581252768556
+          },
+          "host": {
+            "private": 216514560,
+            "working_set": 215580672,
+            "peak_working_set": 219688960,
+            "handles": 96
+          },
+          "owner": {
+            "private": 1744896,
+            "working_set": 9994240,
+            "peak_working_set": 10039296,
+            "handles": 146
+          },
+          "client_end": {
+            "private": 2588672,
+            "working_set": 14659584,
+            "peak_working_set": 19562496,
+            "handles": 200
+          }
+        },
+        {
+          "arm": "B2",
+          "client": {
+            "init_ms": 0.4159,
+            "first_key_ms": 1017.0551,
+            "total_to_first_ms": 1017.471,
+            "next_key_median_ms": 0.6999,
+            "thin": true,
+            "fallbacks": 0,
+            "digest": 103160581252768556
+          },
+          "host": {
+            "private": 216494080,
+            "working_set": 215519232,
+            "peak_working_set": 219631616,
+            "handles": 96
+          },
+          "owner": {
+            "private": 1753088,
+            "working_set": 9994240,
+            "peak_working_set": 10039296,
+            "handles": 146
+          },
+          "client_end": {
+            "private": 2560000,
+            "working_set": 14651392,
+            "peak_working_set": 19562496,
+            "handles": 200
+          }
+        },
+        {
+          "arm": "A",
+          "client": {
+            "init_ms": 0.4151,
+            "first_key_ms": 1270.9874,
+            "total_to_first_ms": 1271.4025,
+            "next_key_median_ms": 0.6931,
+            "thin": true,
+            "fallbacks": 0,
+            "digest": 103160581252768556
+          },
+          "host": {
+            "private": 216465408,
+            "working_set": 215490560,
+            "peak_working_set": 219623424,
+            "handles": 96
+          },
+          "owner": {
+            "private": 1740800,
+            "working_set": 9981952,
+            "peak_working_set": 10031104,
+            "handles": 146
+          },
+          "client_end": {
+            "private": 2473984,
+            "working_set": 14573568,
+            "peak_working_set": 19492864,
+            "handles": 200
+          }
+        },
+        {
+          "arm": "A",
+          "client": {
+            "init_ms": 0.41,
+            "first_key_ms": 1269.5335,
+            "total_to_first_ms": 1269.9435,
+            "next_key_median_ms": 0.69,
+            "thin": true,
+            "fallbacks": 0,
+            "digest": 103160581252768556
+          },
+          "host": {
+            "private": 216485888,
+            "working_set": 215556096,
+            "peak_working_set": 219701248,
+            "handles": 96
+          },
+          "owner": {
+            "private": 1761280,
+            "working_set": 9998336,
+            "peak_working_set": 10051584,
+            "handles": 146
+          },
+          "client_end": {
+            "private": 2490368,
+            "working_set": 14581760,
+            "peak_working_set": 19501056,
+            "handles": 200
+          }
+        },
+        {
+          "arm": "B2",
+          "client": {
+            "init_ms": 0.4246,
+            "first_key_ms": 1019.6277,
+            "total_to_first_ms": 1020.0523,
+            "next_key_median_ms": 0.7134,
+            "thin": true,
+            "fallbacks": 0,
+            "digest": 103160581252768556
+          },
+          "host": {
+            "private": 216502272,
+            "working_set": 215515136,
+            "peak_working_set": 219615232,
+            "handles": 96
+          },
+          "owner": {
+            "private": 1744896,
+            "working_set": 9981952,
+            "peak_working_set": 10035200,
+            "handles": 146
+          },
+          "client_end": {
+            "private": 2498560,
+            "working_set": 14589952,
+            "peak_working_set": 19488768,
+            "handles": 200
+          }
+        },
+        {
+          "arm": "B2",
+          "client": {
+            "init_ms": 0.4156,
+            "first_key_ms": 1020.2064,
+            "total_to_first_ms": 1020.622,
+            "next_key_median_ms": 0.6981,
+            "thin": true,
+            "fallbacks": 0,
+            "digest": 103160581252768556
+          },
+          "host": {
+            "private": 216489984,
+            "working_set": 215470080,
+            "peak_working_set": 219582464,
+            "handles": 96
+          },
+          "owner": {
+            "private": 1748992,
+            "working_set": 9994240,
+            "peak_working_set": 10035200,
+            "handles": 146
+          },
+          "client_end": {
+            "private": 2502656,
+            "working_set": 14598144,
+            "peak_working_set": 19496960,
+            "handles": 200
+          }
+        },
+        {
+          "arm": "A",
+          "client": {
+            "init_ms": 0.4166,
+            "first_key_ms": 1269.5887,
+            "total_to_first_ms": 1270.0053,
+            "next_key_median_ms": 0.7254,
+            "thin": true,
+            "fallbacks": 0,
+            "digest": 103160581252768556
+          },
+          "host": {
+            "private": 216535040,
+            "working_set": 215609344,
+            "peak_working_set": 219693056,
+            "handles": 96
+          },
+          "owner": {
+            "private": 1744896,
+            "working_set": 9973760,
+            "peak_working_set": 10031104,
+            "handles": 146
+          },
+          "client_end": {
+            "private": 2486272,
+            "working_set": 14577664,
+            "peak_working_set": 19488768,
+            "handles": 200
+          }
+        }
+      ],
+      "summary": {
+        "A": {
+          "median_ms": 1270.7039,
+          "max_ms": 1272.8084,
+          "median_init_ms": 0.4159,
+          "median_first_key_ms": 1270.2881,
+          "median_private_end": 216510464.0,
+          "median_peak_working_set": 219674624.0,
+          "max_peak_working_set": 219701248
+        },
+        "B2": {
+          "median_ms": 1018.7616,
+          "max_ms": 1020.622,
+          "median_init_ms": 0.4203,
+          "median_first_key_ms": 1018.3414,
+          "median_private_end": 216498176.0,
+          "median_peak_working_set": 219623424.0,
+          "max_peak_working_set": 219688960
+        },
+        "B2_minus_A_paired_ms": [
+          -280.6286,
+          -253.9315,
+          -249.8912,
+          -249.3833
+        ]
+      }
+    }
+  },
+  "end_utc": "2026-12-13T00:47:52+00:00"
+}

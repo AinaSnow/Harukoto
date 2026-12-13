@@ -1,0 +1,79 @@
+{
+  "source": "d616a49d05c60de8435b6cbaae7b52d664139bc5",
+  "configuration": "unmodified C++ rebuilt locally; VS 18 2026 x64 Release",
+  "scope": "A and B2 compared within alpha.37 only, not against current ranking; no installed package or unknown external helper",
+  "generation": {
+    "A": "8bf78560cc6819682a0b025633bd74b2fe2492ec1cb2c43de6d00757807ce203",
+    "B2": "4fd240744517a1f043e35012b89f25e2b5292d7a9772697caff004fc55dd3a84"
+  },
+  "checks": {
+    "A": {
+      "valid_snapshot": "native accepted, not activated; --production PASS",
+      "wrong_sha": "rejected for file hash mismatch",
+      "synthetic_NOCASE_index": "rehash and container verification passed; quick_check OK; full check identifies probe_index; old checker rejects on integrity",
+      "control": "same disposable copy accepted after REINDEX and new manifest"
+    },
+    "B2": {
+      "valid_snapshot": "native accepted, not activated; --production PASS",
+      "wrong_sha": "rejected for file hash mismatch",
+      "synthetic_NOCASE_index": "rehash and container verification passed; quick_check OK; full check identifies probe_index; old checker rejects on integrity",
+      "control": "same disposable copy accepted after REINDEX and new manifest"
+    }
+  },
+  "binaries": {
+    "base_dictionary_check": "5b2e3a9d9932946b39c1c2abfb6940593d9fa932100b23e029f6a60e5cd04873",
+    "base_dictionary_test": "dd125474abad8d4618c8845456e409f829ad3c514e2d2f6bd4cea6dd71a920d8",
+    "candidate_probe": "0d03be83227a1826b57ec96f2d42c3afa88f7f82d673f17a70e6a7f5713cac49"
+  },
+  "public_inputs": [
+    "nihao",
+    "zhidaole",
+    "chi",
+    "riben",
+    "shi",
+    "zhi",
+    "zhong",
+    "xian",
+    "lve",
+    "zhou",
+    "luxingniaoshouju",
+    "chocobotailsaw",
+    "guoqiluxingniaoshouju",
+    "datedchocobotailsaw"
+  ],
+  "groups": {
+    "base_hans": {
+      "theme_rows": 0,
+      "samples": 14,
+      "exact_candidate_rows": 1372,
+      "changed_lists": 0,
+      "ff14_target_hits_last_four": 0,
+      "ordered_candidate_sha256": "bdd42dc9e687bbc0de3176933e6aae7b8274489929c892bbbc46d3cac2e56bc8"
+    },
+    "base_hant": {
+      "theme_rows": 0,
+      "samples": 14,
+      "exact_candidate_rows": 1389,
+      "changed_lists": 0,
+      "ff14_target_hits_last_four": 0,
+      "ordered_candidate_sha256": "ed8d11e0581a5a88dc9bec908fd7a2b9e46507c322d1748e113281c3d339e8ca"
+    },
+    "ff14_hans": {
+      "theme_rows": 176400,
+      "samples": 14,
+      "exact_candidate_rows": 1388,
+      "changed_lists": 0,
+      "ff14_target_hits_last_four": 4,
+      "ordered_candidate_sha256": "0662ea770aa0b24d61c89a7bc213ae11eb7d1ae17f653b03a0f65b31a9df8c01"
+    },
+    "ff14_hant": {
+      "theme_rows": 176400,
+      "samples": 14,
+      "exact_candidate_rows": 1405,
+      "changed_lists": 0,
+      "ff14_target_hits_last_four": 4,
+      "ordered_candidate_sha256": "4bf6d241393049a8724622e6ec020ef2dab2514cbeecc506cbf3bd7157826c09"
+    }
+  },
+  "inputs_note": "14 public inputs x 2 script modes x 2 theme states; --scores; text/kind/consumed/score/typo where reported, in order. Counts per arm. No user data."
+}
