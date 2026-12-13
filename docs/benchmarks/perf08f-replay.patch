@@ -1,0 +1,1042 @@
+diff --git a/.build/e/Bounds.cpp b/.build/e/Bounds.cpp
+new file mode 100644
+index 0000000..f77f65c
+--- /dev/null
++++ b/.build/e/Bounds.cpp
+@@ -0,0 +1,74 @@
++// Independent boundary construction, no production metadata or profiles.
++#include "../../Core/ExpandedBeam.h"
++#include <stdexcept>
++#include <string>
++#include <iostream>
++struct P {
++    size_t id;
++    double score;
++    std::string text;
++    bool operator==(const P& b)const{return id==b.id && score==b.score && text==b.text;}
++};
++using V = std::vector<P>;
++void check(bool b){if(!b)throw std::runtime_error("budget bound");}
++const auto better=[](const P& a,const P& b){return a.score==b.score?a.text<b.text:a.score>b.score;};
++unsigned trials;
++void test(size_t k,size_t n,size_t replacements,size_t tied,bool ok) {
++    const size_t m=k*2+1;
++    V base,actual,expected;
++    for(size_t i=0;i<n;++i) {
++        // Items beyond the initial m are either definite replacements (in
++        // increasing order of score) or cannot enter the heap at any point.
++        const double s=i>=m && i<m+replacements ? double(i+1) : -double(i);
++        if(i<tied)base.push_back({i,-1e9,"x"});
++        else base.push_back({i,s,std::to_string(i)});
++    }
++    auto copy=base;
++    size_t comparisons=0;
++    const auto counted=[&](const P& a,const P& b){++comparisons; return better(a,b);};
++    using namespace harukoto::beam_detail;
++    const bool fast=tryExpandedPrefix(copy,k,counted,actual);
++    check(fast==ok && comparisons<=3*n);
++    if(!ok)check(copy==base && actual.empty());
++    if(n>65536 || tied==8 || n<=4*k+1)check(!comparisons);
++    else if(fast) {
++        std::sort(base.begin(),base.end(),better);
++        std::unordered_set<std::string> unique;
++        for(auto& p:base) {
++            if(unique.insert(p.text).second)expected.push_back(p);
++            if(expected.size()==k)break;
++        }
++        check(expected.size()==k && actual==expected);
++    }
++    ++trials;
++}
++int main() {
++    for(size_t k:{32u,64u,128u}) {
++        const size_t m=k*2+1;
++        size_t h=0;
++        while ((size_t(1)<<h)<m) ++h;
++        const size_t c=8+2*m+2*m*h+k;
++        const size_t minN=(c+1)/2;
++        test(k,4*k,0,0,false);
++        test(k,4*k+1,0,0,false);
++        test(k,minN-1,0,0,false);
++        test(k,minN,0,0,true);
++        test(k,minN,1,0,false);
++        const size_t first=(c+3*h+1)/2;
++        test(k,first-1,1,0,false);
++        test(k,first,1,0,true);
++        test(k,first,2,0,false);
++        for(size_t n:{size_t(8192),size_t(33920),size_t(65536)}) {
++            const size_t r=(std::min)(8*m,(2*n-c)/(3*h));
++            test(k,n,r-1,0,true);
++            test(k,n,r,0,true);
++            test(k,n,r+1,0,false);
++        }
++        test(k,65537,0,0,false);
++        test(k,33920,0,7,true);
++        test(k,33920,0,8,false);
++        std::cout<<"K="<<k<<" first eligible N="<<minN<<" first replacement N="<<first<<'\n';
++    }
++    check(trials==60);
++    std::cout<<trials<<" exact budget boundary checks passed\n";
++}
+diff --git a/.build/e/CMakeLists.txt b/.build/e/CMakeLists.txt
+new file mode 100644
+index 0000000..d7a7bf8
+--- /dev/null
++++ b/.build/e/CMakeLists.txt
+@@ -0,0 +1,48 @@
++cmake_minimum_required(VERSION 3.16)
++project(BeamExperiment LANGUAGES CXX)
++set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
++find_package(Threads REQUIRED)
++set(ROOT "../..")
++add_library(OldCore STATIC MeowpuutCore.cpp)
++add_library(NewCore STATIC ../../Core/MeowpuutCore.cpp)
++foreach(ARM Old New)
++    target_compile_features(${ARM}Core PUBLIC cxx_std_17)
++    target_include_directories(${ARM}Core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/${ROOT}/Core")
++    target_compile_options(${ARM}Core PRIVATE /utf-8)
++    add_executable(${ARM}Host ../../Windows/EngineHost.cpp)
++    target_link_libraries(${ARM}Host PRIVATE ${ARM}Core advapi32 bcrypt Threads::Threads)
++    target_compile_features(${ARM}Host PRIVATE cxx_std_17)
++    target_compile_options(${ARM}Host PRIVATE /utf-8 /W4)
++endforeach()
++add_executable(Compare Compare.cpp)
++target_link_libraries(Compare PRIVATE OldCore advapi32 bcrypt Threads::Threads)
++target_compile_features(Compare PRIVATE cxx_std_17)
++target_compile_options(Compare PRIVATE /utf-8 /UNDEBUG)
++if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/Parity.cpp")
++    add_executable(Parity Parity.cpp)
++    target_compile_features(Parity PRIVATE cxx_std_17)
++    target_compile_options(Parity PRIVATE /utf-8)
++endif()
++add_executable(Fault Fault.cpp)
++target_compile_features(Fault PRIVATE cxx_std_17)
++target_compile_options(Fault PRIVATE /utf-8)
++
++add_executable(Pressure Pressure.cpp)
++target_compile_features(Pressure PRIVATE cxx_std_17)
++target_compile_options(Pressure PRIVATE /utf-8)
++
++add_executable(Case34 Case34.cpp)
++target_compile_features(Case34 PRIVATE cxx_std_17)
++target_compile_options(Case34 PRIVATE /utf-8)
++
++add_executable(Micro ../../Core/tests/ExpandedBeamTests.cpp)
++target_compile_features(Micro PRIVATE cxx_std_17)
++target_compile_options(Micro PRIVATE /utf-8 /W4)
++add_executable(Bounds Bounds.cpp)
++target_compile_features(Bounds PRIVATE cxx_std_17)
++target_compile_options(Bounds PRIVATE /utf-8 /W4)
++if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/Edge.cpp")
++    add_executable(Edge Edge.cpp)
++    target_compile_features(Edge PRIVATE cxx_std_17)
++    target_compile_options(Edge PRIVATE /utf-8)
++endif()
+diff --git a/.build/e/Case34.cpp b/.build/e/Case34.cpp
+new file mode 100644
+index 0000000..f9a67cc
+--- /dev/null
++++ b/.build/e/Case34.cpp
+@@ -0,0 +1,65 @@
++#include <cstdlib>
++#include <cstring>
++#include <cstdint>
++#include <iostream>
++#include <fstream>
++#include <array>
++#include <set>
++#include <string>
++#include "../../Core/ExpandedBeam.h"
++void check(bool ok) { if (!ok) { std::cerr << "differential check failed\n"; std::exit(3); } }
++bool bits(double a, double b) { return !std::memcmp(&a,&b,sizeof a); }
++unsigned measured=0, observed=0;
++namespace harukoto::beam_detail {
++template<class P> bool identical(const P &a,const P &b) {
++    return a.text==b.text && a.traditional==b.traditional && bits(a.score,b.score) &&
++           a.spelled==b.spelled && a.verified==b.verified && a.first==b.first && a.fuzzy==b.fuzzy &&
++           a.whole==b.whole && bits(a.weight,b.weight) && a.abbreviated==b.abbreviated &&
++           a.trailing==b.trailing && a.typo==b.typo && a.user==b.user;
++}
++
++
++template<class P,class F> bool inspect(std::vector<P> &paths,size_t k,F better,std::vector<P> &out) {
++    if(k!=128 || paths.size()!=33920) return false;
++    ++measured;
++    std::vector<size_t> v(paths.size());
++    for(size_t i=0;i<paths.size();++i) v[i]=i;
++    std::sort(v.begin(),v.end(),[&](size_t a,size_t b){return better(paths[a],paths[b]);});
++    std::unordered_set<std::string> unique;
++    for(size_t i=0;i+1<v.size();++i){
++        const auto&a=paths[v[i]];const auto&b=paths[v[i+1]];
++        if (!unique.insert(a.text).second)continue;
++        if(!better(a,b)) {
++            ++observed;
++            check(!identical(a,b) && i>0);
++            check(paths.front().score != paths.back().score || paths.front().text!=paths.back().text);
++            std::cout << "rank=" << unique.size() << " sorted=" << i+1 << " a=" << v[i] << " b=" << v[i+1]
++                      << " full_identical=" << identical(a,b) << " best=" << (i==0) << " equal_ends=" <<
++                      (paths.front().score == paths.back().score && paths.front().text==paths.back().text) << "\n";
++        }
++        if (unique.size()==k)break;
++    }
++    return false;
++}
++}
++#define tryExpandedPrefix inspect
++#include "../../Core/MeowpuutCore.cpp"
++#undef tryExpandedPrefix
++int main(int argc,char**argv){
++    check(argc==3);
++    check(std::string(argv[2])=="smoke");
++    std::ifstream f(argv[1],std::ios::binary|std::ios::ate); check(!!f);
++    std::string raw(static_cast<size_t>(f.tellg()),'\0'); f.seekg(0); f.read(raw.data(),raw.size()); check(!!f);
++    auto*lex=mpn_lexicon_create(raw.data(),raw.size()); check(lex!=nullptr);
++    // Default pressure fixture and exact host case #20 (traditional, no typo).
++    for(bool simplified:{true,false}) {
++    std::cout << "simplified=" << simplified << " typo=" << simplified << " ";
++    auto*s=mpn_session_create(lex);check(s!=nullptr);
++    mpn_set_simplified(s,simplified);mpn_set_typo_correction(s,simplified);
++    check(mpn_set_input(s,"xiexiexie"));
++    for(int i=0;i<3;++i)mpn_expand_candidates(s);
++    mpn_session_destroy(s);
++    }
++    check(measured==2 && observed==2);
++    mpn_lexicon_destroy(lex);
++}
+diff --git a/.build/e/Compare.cpp b/.build/e/Compare.cpp
+new file mode 100644
+index 0000000..f91d25b
+--- /dev/null
++++ b/.build/e/Compare.cpp
+@@ -0,0 +1,145 @@
++// PERF-08e2: 27 synthetic operations, one real pipe and one worker per host.
++// Only request IDs and timings leave the test. Never open a user's dictionary.
++#include "../../Windows/EngineProcess.h"
++#include "../../Windows/EngineTsf.h"
++#include "../../Windows/EngineExecutor.h"
++#include <iostream>
++
++using namespace harukoto::engine;
++namespace tsf = harukoto::tsf_engine;
++namespace {
++void require(bool ok) { if (!ok) throw std::runtime_error("PERF-08 invariant"); }
++
++using Extra = std::vector<std::vector<uint8_t>>;
++Extra extraReference;
++
++
++struct Wire final : tsf::Transport {
++    tsf::PipeTransport pipe;
++    size_t requests = 0;
++    explicit Wire(EngineProcess &host) : pipe(host.claim(harukoto::engine::pipe::now())) {}
++    Frame exchange(const Frame &frame, uint64_t deadline) override {
++        ++requests;
++        return pipe.exchange(frame, deadline);
++    }
++};
++
++void waitFor(EngineProcess &host, EngineProcess::State expected) {
++    const auto deadline = pipe::now() + 60000;
++    while (host.poll(pipe::now()) != expected) {
++        const auto handles = host.waitHandles();
++        const auto now = pipe::now();
++        require(!handles.empty() && now < deadline);
++        const auto wait = WaitForMultipleObjects(static_cast<DWORD>(handles.size()), handles.data(),
++            FALSE, static_cast<DWORD>(deadline - now));
++        require(wait < handles.size());
++    }
++}
++
++void exercise(const EngineProcess::Config &config, int runs, bool trial) {
++    EngineProcess host(config);
++    waitFor(host, EngineProcess::State::Ready);
++    auto wire = std::make_unique<Wire>(host);
++    auto &clock = *wire;
++    tsf::Driver client(std::move(wire));
++    client.open(pipe::now() + tsf::DeadlineMs);
++    require(!client.identity().empty());
++    std::optional<QuerySettings> settings(std::in_place);
++    settings->user = memoryDigest(selection_memory::UserWordModel{});
++    struct Case { std::string text; bool hans, fuzzy, correct, expand; };
++    const Case cases[] = {
++        {"n", true, false, true, false},
++        {"ni", true, false, true, false},
++        {"nih", true, false, true, false},
++        {"niha", true, false, true, false},
++        {"nihao", true, false, true, false},
++        {"niha", true, false, true, false},
++        {"nihao", true, false, true, true},
++        {"wozaiditieshang", true, false, true, true},
++        {"woxianghuijia", false, false, true, true},
++        {"womenyihui", true, false, false, true},
++        {"jintiantianqi", false, false, true, true},
++        {"qingdengdeng", true, false, true, true},
++        {"mingtianjiandian", false, false, false, true},
++        {"dajiahaoya", true, false, true, true},
++        {"zhanshi", true, false, true, true},
++        {"qishi", false, false, true, true},
++        {"wuerdaha", true, false, true, true},
++        {"xinkule", false, false, true, true},
++        {"shishishi", false, false, false, true},
++        {"hahaha", true, false, false, true},
++        {"xiexiexie", false, false, false, true},
++        {"nini", true, false, false, true},
++        {"zongguo", false, true, true, true},
++        {"zhogn", true, true, true, true},
++        {"nihaoo", false, true, true, true},
++        {"shagnban", true, true, false, true},
++        {"nihaonihaonihaonihaonihaonihaonihao", true, false, true, true}
++    };
++    // Sample zero warms up the host. Keep canonical pages in memory only.
++    for (int sample = 0; sample <= runs; ++sample) {
++        size_t index = 0;
++        Extra current;
++        for (const auto &item : cases) {
++            const auto &text=item.text;
++            settings->typo = item.correct;
++            settings->fuzzy = item.fuzzy ? 2047 : 0;
++            size_t turn = 0;
++            for (;;) {
++                require(turn < 40);
++                clock.requests = 0;
++                const auto deadline = pipe::now() + tsf::DeadlineMs;
++                const auto start = Executor::traceNow();
++                auto result = turn ? client.fetchMore(text,item.hans,settings,deadline) : client.fetch(text,item.hans,settings,deadline);
++                const auto end = Executor::traceNow();
++                require(result.complete && !result.behind && !result.cursorLost && result.identity == client.identity());
++                require(clock.requests > 0 && (!turn || clock.requests == 1));
++                current.push_back({uint8_t(index),uint8_t(turn),uint8_t(clock.requests),uint8_t(result.morePages),
++                                  uint8_t(result.roundComplete),uint8_t(result.maxRound)});
++                auto save = [&](const auto &items) {
++                    for(size_t i = 0; i < items.size(); i += MaxCandidates) {
++                        const auto n = (std::min)(MaxCandidates, items.size() - i);
++                        current.push_back(encodePayload(CandidatePage{text,false,{items.begin()+i,items.begin()+i+n},false,result.identity}));
++                    }
++                    current.emplace_back();
++                };
++                save(result.words);
++                for(auto &round:result.extraRounds) save(round);
++                std::cout << "{\"extra\":1,\"profile\":" << (trial ? 1 : 0) << ",\"sample\":" << sample
++                          << ",\"case\":" << index << ",\"turn\":" << turn << ",\"requests\":" << clock.requests
++                          << ",\"more\":" << result.morePages << ",\"round\":" << unsigned(result.maxRound) << ",\"duration\":" << end-start << "}\n";
++                if (!result.morePages || !item.expand) break;
++                ++turn;
++            }
++            ++index;
++        }
++        if (extraReference.empty()) extraReference = current;
++        else require(extraReference == current);
++    }
++    // Keep the pipe open through the orderly stop.
++    host.requestStop(pipe::now());
++    waitFor(host, EngineProcess::State::Exited);
++    require(host.status().failure == EngineProcess::Failure::None && host.status().exitCode == 0);
++}
++} // namespace
++
++int wmain(int argc, wchar_t **argv) {
++    try {
++        require(argc == 7);
++        const std::wstring mode = argv[6];
++        require(mode == L"ab" || mode == L"ba" || mode == L"smoke");
++        EngineProcess::Config plain;
++        plain.executable = argv[1]; plain.base = argv[3];
++        if (std::wstring(argv[4]) != L"-") plain.themes = argv[4];
++        plain.connections = plain.threads = 1;
++        auto measured = plain;
++        measured.executable = argv[2]; require(std::wstring(argv[5]) == L"-");
++        const int runs = mode == L"smoke" ? 1 : 3;
++        exercise(mode == L"ba" ? measured : plain, runs, mode == L"ba");
++        exercise(mode == L"ba" ? plain : measured, runs, mode != L"ba");
++        return 0;
++    } catch (...) {
++        std::cerr << "PERF-08 host/client or candidate parity check failed\n";
++        return 1;
++    }
++}
+diff --git a/.build/e/Fault.cpp b/.build/e/Fault.cpp
+new file mode 100644
+index 0000000..9c486b8
+--- /dev/null
++++ b/.build/e/Fault.cpp
+@@ -0,0 +1,76 @@
++// Isolated executable only. Fail successive scratch allocations; the old input
++// must be reusable after every failure. Never link this hook into a client.
++#include "../../Core/ExpandedBeam.h"
++#include <cstdlib>
++#include <cstdint>
++#include <random>
++#include <iostream>
++#include <string>
++#include <limits>
++static long remaining = -1;
++void *operator new(size_t n) {
++    if (remaining >= 0 && remaining-- == 0) {
++        remaining = -1;
++        throw std::bad_alloc();
++    }
++    if(void *p=std::malloc(n ? n : 1)) return p;
++    throw std::bad_alloc();
++}
++void operator delete(void *p) noexcept { std::free(p); }
++void operator delete(void *p, size_t) noexcept { std::free(p); }
++void check(bool ok) { if(!ok) std::exit(3); }
++struct P {
++    std::string text, traditional;
++    double score;
++    uint64_t id;
++    bool operator==(const P& b) const { return text==b.text && traditional==b.traditional && score==b.score && id==b.id; }
++};
++struct Better {
++    size_t &count;
++    bool operator()(const P &a, const P &b) const {
++        ++count;
++        return a.score == b.score ? a.text < b.text : a.score > b.score;
++    }
++};
++int main() {
++    std::mt19937 rng(247);
++    for (size_t k : {32u,64u,128u}) {
++        std::vector<P> v;
++        for (uint64_t i=0;i<64*k;++i) v.push_back({std::to_string(i),"extra metadata for fault tests",-double(i),i});
++        for (long n=0;n<1024;++n) {
++            auto a=v;
++            std::vector<P> out;
++            size_t count=0;
++            remaining=n;
++            const bool ok=harukoto::beam_detail::tryExpandedPrefix(a,k,Better{count},out);
++            remaining=-1;
++            if (ok) {
++                check(n>static_cast<long>(k) && out.size()==k);
++                std::cout<<"K "<<k<<": "<<n<<" injected allocation faults safely refused\n";
++                break;
++            }
++            check(a==v && out.empty() && n < 1023);
++        }
++        for (size_t size : {4*k+1,size_t(25468)}) {
++            for (int mode=0;mode<4;++mode) {
++                std::vector<P> x;
++                for (size_t i=0;i<size;++i) {
++                    auto text=std::to_string(mode==0 ? 0 : mode==1 ? i%(k/2) : i);
++                    x.push_back({text,"metadata", mode==0 ? 1.0 : double(i),i});
++                }
++                if(mode==2 || mode==3) {
++                    x[0].score=x.back().score;
++                    x[0].text=x.back().text;
++                }
++                if (mode!=3) std::shuffle(x.begin(),x.end(),rng);
++                auto ref=x;
++                size_t count=0, old=0;
++                std::vector<P> out;
++                check(!harukoto::beam_detail::tryExpandedPrefix(x,k,Better{count},out));
++                check(x==ref && out.empty());
++                std::sort(ref.begin(),ref.end(),Better{old});
++                std::cout<<"K "<<k<<" N "<<size<<" mode "<<mode<<" attempted "<<count<<" original "<<old<<" ratio "<<100.0*count/old<<"%\n";
++            }
++        }
++    }
++}
+diff --git a/.build/e/Parity.cpp b/.build/e/Parity.cpp
+new file mode 100644
+index 0000000..9b215df
+--- /dev/null
++++ b/.build/e/Parity.cpp
+@@ -0,0 +1,128 @@
++#include <cstdlib>
++#include <cstring>
++#include <cstdint>
++#include <iostream>
++#include <fstream>
++#include <array>
++#include <set>
++#include <string>
++#include "../../Core/ExpandedBeam.h"
++void check(bool ok) { if (!ok) { std::cerr << "differential check failed\n"; std::exit(3); } }
++bool bits(double a, double b) { return !std::memcmp(&a,&b,sizeof a); }
++struct Count {
++    size_t layers = 0, generated = 0, maxGenerated = 0, kept = 0;
++    size_t fast = 0, fastPaths = 0, small = 0, ambiguous = 0, refused = 0;
++    void report(size_t k) {
++        std::cout << "beam " << k << ": layers " << layers << ", paths " << generated << ", max " << maxGenerated <<
++        ", kept " << kept << ", fast " << fast << ", fast paths " << fastPaths << ", size fallbacks " << small <<
++        ", proof fallbacks " << ambiguous << ", total non-size fallbacks " << refused << "\n";
++    }
++};
++std::array<Count,129> counts;
++bool enabled = true;
++size_t selectedInput = 0;
++namespace harukoto::beam_detail {
++template<class P> bool identical(const P &a,const P &b) {
++    return a.text==b.text && a.traditional==b.traditional && bits(a.score,b.score) &&
++           a.spelled==b.spelled && a.verified==b.verified && a.first==b.first && a.fuzzy==b.fuzzy &&
++           a.whole==b.whole && bits(a.weight,b.weight) && a.abbreviated==b.abbreviated &&
++           a.trailing==b.trailing && a.typo==b.typo && a.user==b.user;
++}
++template<class P,class F> bool inspect(std::vector<P> &paths,size_t k,F better,std::vector<P> &out) {
++    if (!enabled) return false;
++    auto &c = counts.at(k);
++    ++c.layers; c.generated += paths.size(); c.maxGenerated = std::max(c.maxGenerated,paths.size());
++    auto original = paths;
++    const bool ok = tryExpandedPrefix(paths,k,better,out);
++    if (!ok) {
++        check(original.size()==paths.size() && out.empty());
++        for (size_t i=0;i<paths.size();++i) check(identical(original[i],paths[i]));
++        if (paths.size()<=k*4 || k<32) ++c.small; else {
++           ++c.refused;
++           auto sorted=original;
++           std::sort(sorted.begin(),sorted.end(),better);
++           std::unordered_set<std::string> chosen;
++           size_t ties=0;
++           for(size_t i=0;i<k*2;++i){
++               if(!chosen.insert(sorted[i].text).second) continue;
++               if(!better(sorted[i],sorted[i+1])) ++ties;
++               if(chosen.size()==k) break;
++           }
++           if (ties) ++c.ambiguous;
++           if (ties) std::cout << "fallback case=" << selectedInput << " n=" << paths.size() << " winners=" << chosen.size() << " ties=" << ties << "\n";
++        }
++    } else { ++c.fast; c.fastPaths += paths.size(); }
++    std::sort(original.begin(),original.end(),better);
++    std::unordered_set<std::string> keys;
++    size_t j=0;
++    for (const auto &p: original) if (keys.insert(p.text).second) {
++        if (ok) check(j<out.size() && identical(p,out[j]));
++        if (++j==k) break;
++    }
++    c.kept += j;
++    check(!ok || j == out.size());
++    return ok;
++}
++}
++#define tryExpandedPrefix inspect
++#include "../../Core/MeowpuutCore.cpp"
++#undef tryExpandedPrefix
++void compare(MPNSession *a, MPNSession *b) {
++    check(a->input==b->input && a->preedit==b->preedit && a->expansion==b->expansion &&
++          a->page==b->page && a->sentenceCount==b->sentenceCount && a->literalTail==b->literalTail &&
++          a->candidates.size()==b->candidates.size());
++    for (size_t i=0;i<a->candidates.size();++i) {
++        const auto &x=a->candidates[i], &y=b->candidates[i];
++        const auto &u=x.metadata,&v=y.metadata;
++        check(x.text==y.text && x.consumed==y.consumed && x.literalTail==y.literalTail &&
++              u.kind==v.kind && u.scoreKind==v.scoreKind && bits(u.score,v.score) && u.fuzzy==v.fuzzy &&
++              u.abbreviated==v.abbreviated && u.trailing==v.trailing && u.typo==v.typo && u.user==v.user);
++    }
++}
++int main(int argc, char** argv) {
++    check(argc==2);
++    std::ifstream f(argv[1],std::ios::binary|std::ios::ate); check(!!f);
++    std::string raw(static_cast<size_t>(f.tellg()),'\0'); f.seekg(0); f.read(raw.data(),raw.size());check(!!f);
++    auto *lex=mpn_lexicon_create(raw.data(),raw.size()); check(lex!=nullptr);
++    auto *personal=mpn_personal_create(); check(personal!=nullptr);
++    check(mpn_personal_add_word(personal,"ditie","地帖","地帖"));
++    check(mpn_personal_set(personal,1,"shi","诗",2.4));
++    size_t inputs = 0, pages = 0, candidates = 0;
++    for (unsigned scenario=0;scenario<6;++scenario) {
++        auto *a=mpn_session_create(lex), *b=mpn_session_create(lex);check(a && b);
++        for (auto s : {a,b}) {
++            mpn_set_simplified(s,scenario%2==0);
++            if (scenario>=2 && scenario<5) mpn_set_fuzzy_pinyin(s,MPN_FUZZY_ALL);
++            if (scenario>=2) mpn_set_personal(s,personal);
++            mpn_set_typo_correction(s,scenario!=3 && scenario!=4);
++        }
++        for (auto reading : {"wozaiditieshang", "woxianghuijia", "womenyihui", "jintiantianqi", "qingdengdeng", "mingtianjiandian", "dajiahaoya", "xiexiedajia", "zhongguorenmin", "woyaoshangban", "wananpengyou", "hulianwang", "n", "ni", "nih", "niha", "nihao", "niha", "nihao", "zhanshi", "qishi", "shi", "xi'an", "shui", "qing", "long", "tianqi", "zhongguo", "wzdts", "xiexie", "beijing", "taotao", "hahaha", "xiexiexie", "shishishi", "nini", "wozaizai", "kankan", "haohaohao", "zaijianzaijian", "kekeke", "shishishishishi", "zongguo", "zhogn", "nihaoo", "woxia", "shagnban", "qinzai", "zaijain", "dajihao", "zongguoren", "nihaonihaonihaonihaonihaonihaonihao", "nininininininininininininininininini", "youxikaishi", "tuanfu", "shuijingdou", "wuerdaha", "xinkule", "jiaodu", "ditie", "xian", "shangwu", "shiyan", "zhongxin"}) {
++            ++inputs; selectedInput=inputs;
++            enabled=false; check(mpn_set_input(a,reading));
++            enabled=true; check(mpn_set_input(b,reading));
++            compare(a,b);
++            for (size_t step=0;step<3;++step) {
++                check(mpn_candidates_can_expand(a)==mpn_candidates_can_expand(b));
++                if(!mpn_candidates_can_expand(a)) break;
++                enabled=false; auto n=mpn_expand_candidates(a);
++                enabled=true; check(mpn_expand_candidates(b)==n);
++                compare(a,b); ++pages;
++            }
++            candidates+=mpn_candidate_count(b);
++            if(inputs==1) {
++                counts[32].report(32); counts[64].report(64); counts[128].report(128);
++                check(counts[128].layers==15 && counts[128].generated==109933 && counts[128].kept==1406);
++            }
++        }
++        mpn_session_destroy(a); mpn_session_destroy(b);
++    }
++    mpn_personal_destroy(personal); mpn_lexicon_destroy(lex);
++    std::cout << "All: " << inputs << " inputs, " << pages << " expansions, " << candidates << " final candidates\n";
++    for (size_t k : {5,32,64,128}) counts[k].report(k);
++    check(inputs==384 && pages==1152 && candidates==98938);
++    check(counts[5].layers==1278 && counts[5].small==1278);
++    for(size_t k:{32u,64u,128u}) {
++        check(counts[k].layers==2808 && counts[k].fast>0 && counts[k].fast+counts[k].refused==(k==128?1371:1416));
++        check(counts[k].ambiguous==(k==128?6:0));
++    }
++}
+diff --git a/.build/e/Pressure.cpp b/.build/e/Pressure.cpp
+new file mode 100644
+index 0000000..d6e96a3
+--- /dev/null
++++ b/.build/e/Pressure.cpp
+@@ -0,0 +1,141 @@
++#include <cstdlib>
++#include <cstring>
++#include <cstdint>
++#include <iostream>
++#include <fstream>
++#include <array>
++#include <set>
++#include <string>
++#include "../../Core/ExpandedBeam.h"
++void check(bool ok) { if (!ok) { std::cerr << "differential check failed\n"; std::exit(3); } }
++bool bits(double a, double b) { return !std::memcmp(&a,&b,sizeof a); }
++#include <random>
++#include <chrono>
++#define tryExpandedPrefix tryUnbounded
++#include "Unbounded.h"
++#undef tryExpandedPrefix
++struct Work {
++    size_t phase[5]{}, step=0, visits=0, replacements=0, hashes=0, start=0, reason=0, allow=0;
++    void emit() const {
++        std::cout << ' ' << reason << ' ' << visits << ' ' << start;
++        for (auto n:phase) std::cout << ' ' << n;
++        std::cout << ' ' << replacements << ' ' << hashes << ' ' << allow;
++    }
++};
++#include "Meter0.h"
++#include "Meter1.h"
++bool smoke=false;
++unsigned measured=0;
++namespace harukoto::beam_detail {
++template<class P> bool identical(const P &a,const P &b) {
++    return a.text==b.text && a.traditional==b.traditional && bits(a.score,b.score) &&
++           a.spelled==b.spelled && a.verified==b.verified && a.first==b.first && a.fuzzy==b.fuzzy &&
++           a.whole==b.whole && bits(a.weight,b.weight) && a.abbreviated==b.abbreviated &&
++           a.trailing==b.trailing && a.typo==b.typo && a.user==b.user;
++}
++
++template<class P, class F> void run(const std::vector<P>& base,size_t k,F better,int scenario,bool expected) {
++    const auto n=base.size();
++    std::vector<P> reference;
++    auto verify=[&](const std::vector<P>& out) {
++        check(out.size()==reference.size());
++        for(size_t i=0;i<out.size();++i)check(identical(out[i],reference[i]));
++    };
++    Work work[2];
++    auto once=[&](int method,int sample) {
++        auto paths=base;
++        std::vector<P> out;
++        auto t=std::chrono::steady_clock::now();
++        bool fast=method==2 ? tryUnbounded(paths,k,better,out) :
++                  method==3 && tryExpandedPrefix(paths,k,better,out);
++        if(!fast) {
++            std::sort(paths.begin(),paths.end(),better);
++            std::unordered_set<std::string> unique;
++            for(auto& x:paths) {
++                if(unique.insert(x.text).second) out.push_back(std::move(x));
++                if(out.size()==k)break;
++            }
++        }
++        auto ns=std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now()-t).count();
++        if(method==2) check(fast==expected);
++        if(method==3) check(fast==(work[1].reason==0));
++        if(reference.empty())reference=out;
++        verify(out);
++        if(sample>=0) std::cout<<scenario<<' '<<k<<' '<<n<<' '<<sample<<' '<<method<<' '<<ns<<' '<<fast<<'\n';
++    };
++    once(0,-1);
++    size_t full=0;
++    {
++        auto paths=base;
++        std::sort(paths.begin(),paths.end(),[&](const P& a,const P& b){ ++full; return better(a,b); });
++    }
++    for(size_t b=0;b<2;++b) {
++        std::vector<P> out,paths=base;
++        auto& w=work[b];
++        const bool fast=b ? measure1(paths,k,better,out,w) : measure0(paths,k,better,out,w);
++        check(fast==(w.reason==0));
++        if(fast) verify(out);
++        else {
++            check(out.empty() && paths.size()==base.size());
++            for(size_t i=0;i<n;++i)check(identical(paths[i],base[i]));
++        }
++    }
++    std::cout << "work " << scenario << ' ' << k << ' ' << n << ' ' << full;
++    for(const auto& w:work)w.emit();
++    std::cout << '\n';
++    for(int i=1;i<4;++i)once(i,-1);
++    std::array<int,4> order{0,1,2,3};
++    int sample=0;
++    do {
++        for(auto method:order)once(method,sample);
++        ++sample;
++    } while(!smoke && std::next_permutation(order.begin(),order.end()));
++}
++template<class P,class F> bool inspect(std::vector<P> &paths,size_t k,F better,std::vector<P> &out) {
++    if (k!=128 || paths.size()!=33920 || measured) return false;
++    ++measured;
++    run(paths,k,better,0,false);
++    std::mt19937 rng(3);
++    for(size_t width:{32u,64u,128u}) {
++        for(size_t n:{width*4+1,paths.size()}) {
++            for(int mode=1;mode<=7;++mode) {
++                std::vector<P> v(paths.begin(),paths.begin()+n);
++                for(size_t j=0;j<n;++j) {
++                    v[j].text=std::to_string(mode==1?0:mode==2?j%(width/2):j);
++                    v[j].score=mode==1?1.0:double(j);
++                    v[j].first=uint32_t(j);
++                }
++                if(mode==3 || mode==4){v.front().score=v.back().score;v.front().text=v.back().text;}
++                if(mode==6) { // rank K: the last winner has an equivalent copy
++                    v.front().score=v[n-width].score;
++                    v.front().text=v[n-width].text;
++                }
++                if(mode==7) { // Endpoint test must scan almost all of N. Top K remain strict.
++                    v.back().score=v.front().score;
++                    v.back().text=v.front().text;
++                    for(size_t j=1;j<n-width-1;++j) v[j].score=-double(j);
++                }
++                if(mode!=4 && mode!=7)std::shuffle(v.begin(),v.end(),rng);
++                run(v,width,better,mode,mode==5 || mode==7);
++            }
++        }
++    }
++    return false;
++}
++}
++#define tryExpandedPrefix inspect
++#include "../../Core/MeowpuutCore.cpp"
++#undef tryExpandedPrefix
++int main(int argc,char**argv){
++    check(argc==3);
++    smoke=std::string(argv[2])=="smoke";
++    std::ifstream f(argv[1],std::ios::binary|std::ios::ate); check(!!f);
++    std::string raw(static_cast<size_t>(f.tellg()),'\0'); f.seekg(0); f.read(raw.data(),raw.size()); check(!!f);
++    auto*lex=mpn_lexicon_create(raw.data(),raw.size()); check(lex!=nullptr);
++    auto*s=mpn_session_create(lex);check(s!=nullptr);
++    mpn_set_simplified(s,true);mpn_set_typo_correction(s,true);
++    check(mpn_set_input(s,"xiexiexie"));
++    for(int i=0;i<3;++i)mpn_expand_candidates(s);
++    check(measured==1);
++    mpn_session_destroy(s);mpn_lexicon_destroy(lex);
++}
+diff --git a/.build/e/Unbounded.h b/.build/e/Unbounded.h
+new file mode 100644
+index 0000000..55b1bf7
+--- /dev/null
++++ b/.build/e/Unbounded.h
+@@ -0,0 +1,64 @@
++#pragma once
++#include <algorithm>
++#include <cmath>
++#include <new>
++#include <string_view>
++#include <type_traits>
++#include <unordered_set>
++#include <utility>
++#include <vector>
++
++namespace harukoto::beam_detail {
++
++// The old decoder sorts paths by descending score / ascending text, then
++// keeps the first path for each distinct text. Never permute the original
++// array until the same K winners are certain: std::sort is not stable, and
++// equal (score, text) can carry different next-word, learning or script data.
++template<class Path, class Better>
++bool tryExpandedPrefix(std::vector<Path> &paths, size_t limit, Better better,
++                       std::vector<Path> &winners) {
++    if ((limit != 32 && limit != 64 && limit != 128) ||
++        paths.size() <= 4 * limit || !winners.empty()) return false;
++    const auto before = [&](const Path *a, const Path *b) { return better(*a, *b); };
++    const auto capacity = 2 * limit + 1;
++    std::vector<Path *> prefix;
++    static_assert(std::is_nothrow_move_constructible_v<Path>);
++    size_t count = 0;
++    try {
++        prefix.reserve(capacity);
++        for (auto &path : paths) {
++            if (!std::isfinite(path.score)) return false;
++            if (prefix.size() < capacity) {
++                prefix.push_back(&path);
++                if (prefix.size() == capacity) std::make_heap(prefix.begin(), prefix.end(), before);
++            } else if (before(&path, prefix.front())) {
++                std::pop_heap(prefix.begin(), prefix.end(), before);
++                prefix.back() = &path;
++                std::push_heap(prefix.begin(), prefix.end(), before);
++            }
++        }
++        std::sort_heap(prefix.begin(), prefix.end(), before);
++        {
++            std::unordered_set<std::string_view> unique;
++            unique.reserve(limit);
++            for (size_t i = 0; i + 1 < prefix.size(); ++i) {
++                if (!unique.insert(prefix[i]->text).second) continue;
++                // The first occurrence is the best for its text. Its successor
++                // must be strictly worse, including at the Kth distinct text:
++                // this excludes ties both inside and just outside the prefix.
++                if (!before(prefix[i], prefix[i + 1])) return false;
++                prefix[count++] = prefix[i];
++                if (count == limit) break;
++            }
++        }
++        if (count != limit) return false;
++        winners.reserve(limit);
++    } catch (const std::bad_alloc &) {
++        // The optional scratch space must not turn a viable expansion into
++        // an empty round. No path has moved, so the old sort can still run.
++        return false;
++    }
++    for (size_t i = 0; i < count; ++i) winners.push_back(std::move(*prefix[i]));
++    return true;
++}
++} // namespace harukoto::beam_detail
+diff --git a/.build/e/cases.json b/.build/e/cases.json
+new file mode 100644
+index 0000000..025f621
+--- /dev/null
++++ b/.build/e/cases.json
+@@ -0,0 +1 @@
++[["n", true, false, true, false, "edit"], ["ni", true, false, true, false, "edit"], ["nih", true, false, true, false, "edit"], ["niha", true, false, true, false, "edit"], ["nihao", true, false, true, false, "edit"], ["niha", true, false, true, false, "edit"], ["nihao", true, false, true, true, "edit"], ["wozaiditieshang", true, false, true, true, "long"], ["woxianghuijia", false, false, true, true, "long"], ["womenyihui", true, false, false, true, "long"], ["jintiantianqi", false, false, true, true, "long"], ["qingdengdeng", true, false, true, true, "long"], ["mingtianjiandian", false, false, false, true, "long"], ["dajiahaoya", true, false, true, true, "long"], ["zhanshi", true, false, true, true, "theme"], ["qishi", false, false, true, true, "theme"], ["wuerdaha", true, false, true, true, "theme"], ["xinkule", false, false, true, true, "theme"], ["shishishi", false, false, false, true, "repeated"], ["hahaha", true, false, false, true, "repeated"], ["xiexiexie", false, false, false, true, "repeated"], ["nini", true, false, false, true, "repeated"], ["zongguo", false, true, true, true, "fuzzy"], ["zhogn", true, true, true, true, "fuzzy"], ["nihaoo", false, true, true, true, "fuzzy"], ["shagnban", true, true, false, true, "fuzzy"], ["nihaonihaonihaonihaonihaonihaonihao", true, false, true, true, "narrow"]]
+diff --git a/.build/genedge.py b/.build/genedge.py
+new file mode 100644
+index 0000000..c04adaa
+--- /dev/null
++++ b/.build/genedge.py
+@@ -0,0 +1,20 @@
++"""Replicate mode 1 including its shuffle; only text of element 1 changes."""
++from pathlib import Path
++d=Path(__file__).resolve().parent
++def replace(s,a,b):
++    if s.count(a)!=1:raise ValueError(a)
++    return s.replace(a,b)
++src=(d/'e/Pressure.cpp').read_text(encoding='utf-8')
++src=replace(src,'    run(paths,k,better,0,false);','')
++src=replace(src,'                run(v,width,better,mode,mode==5 || mode==7);','''                // Consume all original shuffles, but measure only the new negative control.
++                if(mode==1 && n==33920) {
++                    v[1].text="1";
++                    run(v,width,better,8,false);
++                }''')
++(d/'e/Edge.cpp').write_text(src,encoding='utf-8')
++code=(d/'pressure.py').read_text(encoding='utf-8')
++for a,b in [('Release/Pressure.exe','Release/Edge.exe'),('43*(expected','3*(expected'),('len(meters)==43','len(meters)==3'),
++            ('len(records)-43','len(records)-3'),('PERF-08f-pressure','PERF-08f-edge'),("'.build/pressure.json'","'.build/edge.json'"),
++            ('            assert n==33920','            assert n==33920 and mode==8 and w["reason"]==4 and w["start"]==1 and w["visits"]==n and w["replacements"]==1')]:
++    code=replace(code,a,b)
++(d/'edge.py').write_text(code,encoding='utf-8')
+diff --git a/.build/genprobe.py b/.build/genprobe.py
+new file mode 100644
+index 0000000..3609e11
+--- /dev/null
++++ b/.build/genprobe.py
+@@ -0,0 +1,28 @@
++# Separate generated counters: never link into an ordinary host or time them.
++from pathlib import Path
++root=Path(__file__).resolve().parents[1]
++e=root/'.build/e'
++for bounded,p in [(0,e/'Unbounded.h'),(1,root/'Core/ExpandedBeam.h')]:
++    code=p.read_text(encoding='utf-8')
++    def sub(a,b):
++        global code
++        if code.count(a)!=1:raise ValueError(a)
++        code=code.replace(a,b)
++    sub('bool tryExpandedPrefix','bool measure'+str(bounded))
++    sub('std::vector<Path> &winners)', 'std::vector<Path> &winners, Work &w)')
++    sub('{ return better(*a, *b); }','{ ++w.phase[w.step]; return better(*a, *b); }')
++    sub('if (!std::isfinite(path.score))','++w.visits; w.step=0;\n            if (!std::isfinite(path.score))')
++    sub('} else if (before(&path, prefix.front())) {','} else if ((w.step=1, before(&path, prefix.front()))) {')
++    sub('std::pop_heap(', '++w.replacements; w.step=2; std::pop_heap(')
++    sub('std::sort_heap(', 'w.step=3; std::sort_heap(')
++    sub('unique.reserve(limit);','unique.reserve(limit); w.step=4;')
++    sub('if (!unique.insert(', '++w.hashes; if (!unique.insert(')
++    sub('if (!before(prefix[i], prefix[i + 1])) return false;', 'if (!before(prefix[i], prefix[i + 1])) { w.reason=4; return false; }')
++    sub('if (count != limit) return false;', 'if (count != limit) { w.reason=5; return false; }')
++    if bounded:
++        code=code.replace('PrefixBudget','MeterBudget')
++        sub('if (!budget.reserve(paths.size(), limit)) return false;', 'if (!budget.reserve(paths.size(), limit)) { w.reason=1; return false; } w.allow=budget.replacements;')
++        sub('run < budget.probe && paths[run].score == paths[0].score','run < budget.probe && (++w.start, paths[run].score == paths[0].score)')
++        sub('if (run == budget.probe) return false;', 'if (run == budget.probe) { w.reason=2; return false; }')
++        sub('if (!budget.replacements) return false;', 'if (!budget.replacements) { w.reason=3; return false; }')
++    (e/f'Meter{bounded}.h').write_text(code,encoding='utf-8')
+diff --git a/.build/pressure.py b/.build/pressure.py
+new file mode 100644
+index 0000000..fc30d80
+--- /dev/null
++++ b/.build/pressure.py
+@@ -0,0 +1,79 @@
++from pathlib import Path
++import os,json,statistics as st,subprocess,hashlib,sys,itertools
++root=Path(__file__).resolve().parents[1]
++exe=root/'.build/runner/Release/Pressure.exe'
++lex=Path(os.environ['HARUKOTO_SYNTH_LEXICON']).resolve(strict=True)/'native-pinyin.tsv'
++resources=(exe,lex,root/'Core/ExpandedBeam.h',root/'.build/e/Unbounded.h')
++fields='reason visits start make admit adjust sort prove replacements insert allowance'.split()
++def work(values,k,n,mode,bound):
++    assert len(values)==11
++    w=dict(zip(fields,values))
++    h=k.bit_length()+1
++    m=k*2+1
++    assert w['visits']<=n and w['start']<8
++    assert w['make']<=3*m and w['admit']<=n-m
++    assert w['adjust']<=3*h*w['replacements'] and w['sort']<=2*h*m
++    assert w['prove']<=k and w['insert']<=m-1
++    w['key_checks']=sum(values[2:8])
++    if bound:
++        assert w['key_checks']<=3*n and w['replacements']<=w['allowance']<=8*m
++        if n==4*k+1: assert w['reason']==1 and w['visits']==0 and w['key_checks']==0
++        else:
++            assert n==33920
++            expected=min(8*m,(3*n-8-3*m-(n-m)-2*m*h-k)//(3*h))
++            assert w['allowance']==expected
++            if mode==4:assert w['reason']==3 and w['replacements']==expected and w['visits']==expected+m+1
++            if mode==1:assert w['reason']==2 and w['visits']==0 and w['start']==7
++            if mode in (0,3,6):assert w['reason']==4
++            if mode==2:assert w['reason']==5
++            if mode in (5,7):assert w['reason']==0
++    else:
++        assert w['visits']==n and w['start']==w['allowance']==0
++        assert (w['reason']==0)==(mode in (5,7))
++    return w
++def run(smoke=False):
++    arm='smoke' if smoke else 'formal'
++    records=subprocess.run([exe,lex,arm],capture_output=True,check=True,timeout=180).stdout.splitlines()
++    expected=1 if smoke else 24
++    orders=list(itertools.permutations(range(4)))
++    assert len(records)==43*(expected*4+1)
++    grid={}
++    meters={}
++    for line in records:
++        if line.startswith(b'work '):
++            mode,k,n,full,*counts=map(int,line.split()[1:])
++            assert (mode,k,n) not in meters and len(counts)==22
++            meters[(mode,k,n)]=dict(sort_A=full,B=work(counts[:11],k,n,mode,False),D=work(counts[11:],k,n,mode,True))
++            continue
++        mode,k,n,sample,method,duration,fast=map(int,line.split())
++        key=mode,k,n
++        group=grid.setdefault(key,{})
++        assert sample==len(group)//4 and method==orders[sample][len(group)%4] and duration>0
++        assert fast==(method==2 and mode in (5,7) or method==3 and mode in (5,7) and n==33920)
++        group[(method,sample)]=duration
++    assert len(grid)==len(meters)==43
++    out=[]
++    for (mode,k,n),group in grid.items():
++        assert len(group)==expected*4
++        ns=[[group[(method,i)] for method in range(4)] for i in range(expected)]
++        med=[round(st.median(t)/1e6,6) for t in zip(*ns)]
++        delta=[st.median([row[m]-row[0] for row in ns]) for m in (1,2,3)]
++        relative=[st.median([100*(row[m]-row[0])/row[0] for row in ns]) for m in (1,2,3)]
++        slower=[sum(row[m]>row[0] for row in ns) for m in (1,2,3)]
++        noise=sorted(abs(row[1]-row[0]) for row in ns)[(expected*95+99)//100-1]
++        stable=slower[2]>=20 and delta[2]>noise
++        veto=stable and relative[2]>10 and delta[2]>100000
++        out.append(dict(mode=mode,k=k,n=n,work=meters[mode,k,n],median_ms=med,
++                        delta_ms=[round(x/1e6,6) for x in delta],relative_pct=[round(x,4) for x in relative],
++                        slower=slower,aa_abs_p95_ms=noise/1e6,stable=stable,veto=veto,samples_ns=ns))
++        if not smoke:print(mode,k,n,med,out[-1]['delta_ms'],out[-1]['relative_pct'],slower,stable,veto)
++    report=dict(name='PERF-08f-pressure',base_revision='7601ff0',order=['A','AA','B','D'],
++                reasons=['selected','prepay','start_run','replacements','tied_key','not_enough_distinct'],
++                layers=out,n=expected,sha256={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in resources})
++    if not smoke:
++        (root/'.build/pressure.json').write_text(json.dumps(report,indent=2)+'\n')
++    print('pressure',len(records)-43,'selections and',len(meters),'metered cases validated')
++if __name__=='__main__':
++    if not __debug__: raise ValueError('assertions required')
++    assert sys.argv[1:] in (['smoke'],['formal'])
++    run(sys.argv[1]=='smoke')
+diff --git a/.build/wide.py b/.build/wide.py
+new file mode 100644
+index 0000000..eb2ae58
+--- /dev/null
++++ b/.build/wide.py
+@@ -0,0 +1,95 @@
++from pathlib import Path
++import os,re,hashlib,json,statistics as st,sys,tempfile,subprocess
++root=Path(__file__).resolve().parents[1]
++lexicon=Path(os.environ['HARUKOTO_SYNTH_LEXICON']).resolve(strict=True)
++sys.path.insert(0,str(root/'scripts'))
++import base_dictionary
++from japanese_packages import change
++cases=json.loads((root/'.build/e/cases.json').read_text())
++# The labels used to group results must match the actual C++ requests and options.
++fixture=(root/'.build/e/Compare.cpp').read_text(encoding='utf-8')
++dec=re.findall(r'^        \{("[a-z]+", (?:true|false), (?:true|false), (?:true|false), (?:true|false))\},?$',fixture,re.M)
++assert [json.loads('['+r+']') for r in dec]==[row[:5] for row in cases]
++assert cases[20][0]=='xiexiexie' and len(cases)==27
++def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
++def summary(pairs):
++    a,b=map(list,zip(*pairs))
++    return dict(n=len(pairs),old_ms=round(st.median(a)/1e6,4),new_ms=round(st.median(b)/1e6,4),
++                paired_delta_ms=round(st.median([b-a for a,b in pairs])/1e6,4),
++                max_old_ms=round(max(a)/1e6,4),max_new_ms=round(max(b)/1e6,4),
++                faster=sum(b<a for a,b in pairs),pairs_ns=pairs)
++def run(theme,smoke,aa):
++    binaries=[root/'.build/runner/Release'/f'{name}.exe' for name in ('Compare','OldHost','NewHost')]
++    if aa:binaries[2]=binaries[1]
++    hashes={p.name:sha(p) for p in binaries}
++    hashes['cases.json']=sha(root/'.build/e/cases.json')
++    count=1 if smoke else 3
++    grid={}
++    shape=None
++    with tempfile.TemporaryDirectory(prefix='hk08ewide-') as temp:
++        folder=Path(temp).resolve()
++        base, themes=folder/'base',folder/'themes'
++        hashes['base']=base_dictionary.create(lexicon,base,'1.0.0-perf08')
++        if theme:
++            change(themes,'import',root/'Resources/DictionaryPackages/ff14/full/manifest.json')
++            change(themes,'enable','harukoto-ff14')
++            snapshot=themes/(themes/'CURRENT').read_text(encoding='ascii')/'enabled.tsv'
++            hashes['theme']=sha(snapshot)
++        for mode in (('smoke',) if smoke else ('ab','ba')):
++            proc=subprocess.run([*binaries,base,themes if theme else '-', '-', mode],stdout=subprocess.PIPE,check=True,timeout=240)
++            rows=[json.loads(line) for line in proc.stdout.splitlines()]
++            assert rows and len(rows)%(2*(count+1))==0
++            arm=len(rows)//2
++            for j,(a,b) in enumerate(zip(rows[:arm],rows[arm:])):
++                if mode=='ba':a,b=b,a
++                assert a['profile']==0 and b['profile']==1 and min(a['duration'],b['duration'])>0
++                assert all(a[key]==b[key] for key in ('sample','case','turn','requests','more','round'))
++                assert 0<=a['sample']<=count and 0<=a['case']<len(cases)
++                key=mode,a['sample']
++                grid.setdefault(key,[]).append((a['case'],a['turn'],a['round'],a['requests'],a['more'],a['duration'],b['duration']))
++    assert all(hashes[p.name]==sha(p) for p in binaries)
++    assert len(grid)==(1 if smoke else 2)*(count+1)
++    for k,v in grid.items():
++        action=[r[:5] for r in v]
++        if shape is None:shape=action
++        assert action==shape and [r[0] for r in action if r[1]==0]==list(range(len(cases)))
++        for i,case in enumerate(cases):
++            seq=[r for r in action if r[0]==i]
++            assert [r[1] for r in seq]==list(range(len(seq)))
++            if case[4]:
++                assert not seq[-1][4] and all(r[4] for r in seq[:-1])
++            else:assert len(seq)==1
++    grid={k:v for k,v in grid.items() if k[1]}
++    groups={}
++    def add(name,pred):
++        indices=[j for j,r in enumerate(shape) if pred(*r)]
++        if not indices:return
++        pairs=[[sum(v[j][side] for j in indices) for side in (5,6)] for v in grid.values()]
++        groups[name]=dict(**summary(pairs),calls=len(indices),requests=sum(shape[j][3] for j in indices))
++    for label in sorted(set(t[-1] for t in cases)):
++        for suffix,val in [('initial',False),('more',True)]:
++            add(f'{label}_{suffix}',lambda i,t,*_:cases[i][-1]==label and bool(t)==val)
++        if label=='long':
++            for rnum in range(1,4):
++                add(f'{label}_round{rnum}',lambda i,t,r,*_:cases[i][-1]==label and t and r==rnum)
++    for rnum in range(1,4):
++        add(f'tie_round{rnum}',lambda i,t,r,*_:i==20 and t and r==rnum)
++        assert f'tie_round{rnum}' in groups
++    for i in range(len(cases)):
++        add(f'case{i}_initial',lambda n,t,*_:i==n and not t)
++        add(f'case{i}_more',lambda n,t,*_:i==n and t)
++    return dict(arms='AA' if aa else 'AD',base_revision='7601ff0',order='AB' if smoke else 'ABBA',fixture='wide_27',theme=theme,
++                sample_order=list(grid),ordinary_hosts=True,same_client=True,page_bytes_equal=True,hashes=hashes,
++                columns=['case','turn','round','requests','more'],shape=shape,groups=groups)
++if __name__=='__main__':
++    if not __debug__: raise ValueError('assertions required')
++    assert sys.argv[1:] in (['smoke'],['formal'])
++    for aa in ([False] if sys.argv[1]=='smoke' else [True,False]):
++      for theme in (False,True):
++        report=run(theme,sys.argv[1]=='smoke',aa)
++        print('passed',theme,len(report['shape']),'calls; groups',len(report['groups']))
++        if sys.argv[1]=='formal':
++            path=root/'.build'/(('aa-' if aa else '')+('wide-ff14.json' if theme else 'wide-base.json'))
++            path.write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
++            for k,x in report['groups'].items():
++                print(k,x['calls'],x['old_ms'],x['new_ms'],x['faster'])
